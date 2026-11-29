@@ -134,4 +134,4 @@ jobs:
             dist/${{ matrix.asset }}
             dist/${{ matrix.asset }}.sha256
           prerelease: ${{ contains(github.ref_name, '-') }}
-          generate_release_notes: true
+          body_path: .github/release-notes.md     # the same text from every job, so it is not repeated (generated notes were added four times)
