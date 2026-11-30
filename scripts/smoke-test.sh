@@ -31,10 +31,87 @@ checkok() {   # name, actual: any success code (200, 201 or 204) will do
 checksetup() {   # name, actual: as checkok, and also a 400 ("already set up", which the demo data has done before this runs)
     case "$2" in 200|201|204|400) echo "PASS  $1" ;; *) failed "$1" "got $2" ;; esac
 }
+ok4() {   # name, actual: a success or a refusal (4xx) is fine; a 5xx or no answer means the app crashed on the call
+    case "$2" in 2??|4??) echo "PASS  $1" ;; *) failed "$1" "got $2 (5xx or no answer: the app crashed on this call)" ;; esac
+}
 H=(-H "X-Requested-With: FinancialDashboard" -H "Content-Type: application/json")
 AUTH=(-u "admin:$PASS_WORD")
 code() { curl -s -o last.body -w '%{http_code}' "$@"; }
 json() { "$PY" -c "import sys,json; print(json.load(sys.stdin)$1)" 2>/dev/null; }
+
+# What a person does in the dashboard after the data is there: edit, delete, settle, write off, rename. The demo loader only creates things,
+# and a native image fails on a code path it has never run, so these run each of them once. Any answer but a crash (5xx) passes: this is
+# about the app not falling over, not about business rules.
+mutation_checks() {
+    today="$(date +%F)"
+    # a plain expense: edit it, then delete it
+    row="$(curl -s "${AUTH[@]}" "$URL/api/transactions" | "$PY" -c "
+import sys, json
+for t in json.load(sys.stdin):
+    if t['kind'] == 'EXPENSE' and t.get('fromAccountId') and not t.get('toAccountId') and not t.get('splits') and t.get('categoryId') \
+            and t.get('borrowerId') is None and t.get('paidByBorrowerId') is None:
+        keep = ['date', 'kind', 'fromAccountId', 'toAccountId', 'amount', 'fee', 'categoryId', 'note', 'description', 'borrowerId', 'toAmount']
+        body = {k: t.get(k) for k in keep}
+        body['note'] = 'Edited by the smoke test'
+        body['tags'] = None
+        print(t['id'], json.dumps(body))
+        break
+" 2>/dev/null)"
+    txid="${row%% *}"; txbody="${row#* }"
+    if [ -n "$txid" ]; then
+        ok4 "edit a transaction" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/transactions/$txid" -d "$txbody")"
+        ok4 "delete a transaction" "$(code "${AUTH[@]}" "${H[@]}" -X DELETE "$URL/api/transactions/$txid")"
+    else
+        failed "find a plain expense to edit" "none in the demo data"
+    fi
+    # an account: switch off and on, reset its balance
+    ok4 "deactivate an account" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/accounts/$acc/deactivate")"
+    ok4 "activate it again" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/accounts/$acc/activate")"
+    ok4 "reset an account's balance" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/accounts/$acc/reset-balance" -d '{"note":"smoke test"}')"
+    # people: lend, write off, change and take back the write-off, settle a balance with the demo friend
+    person="$(curl -s "${AUTH[@]}" "$URL/api/loans" | "$PY" -c "import sys,json; print(next(b['id'] for b in json.load(sys.stdin)['borrowers'] if b['name']=='Smoke Test Person'))" 2>/dev/null)"
+    given="$(curl -s "${AUTH[@]}" "$URL/api/categories?kind=EXPENSE" | "$PY" -c "import sys,json; print(next(c['id'] for c in json.load(sys.stdin) if c.get('systemKey')=='LOANS_GIVEN'))" 2>/dev/null)"
+    if [ -n "$person" ] && [ -n "$given" ]; then
+        ok4 "lend to a person" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/transactions" -d "{\"date\":\"$today\",\"kind\":\"EXPENSE\",\"fromAccountId\":$acc,\"amount\":100,\"categoryId\":$given,\"borrowerId\":$person}")"
+        ok4 "write the loan off" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/borrowers/$person/write-off" -d '{"note":"smoke test"}')"
+        wo="$(curl -s "${AUTH[@]}" "$URL/api/loans/write-offs" | json "[0]['id']")"
+        ok4 "list the write-offs" "$(code "${AUTH[@]}" "$URL/api/loans/write-offs")"
+        if [ -n "$wo" ]; then
+            ok4 "change a write-off" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/loans/write-offs/$wo" -d "{\"date\":\"$today\",\"note\":\"changed by the smoke test\"}")"
+            ok4 "take a write-off back" "$(code "${AUTH[@]}" "${H[@]}" -X DELETE "$URL/api/loans/write-offs/$wo")"
+        fi
+        ok4 "rename a person" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/borrowers/$person" -d '{"name":"Smoke Test Person 2","openingAmount":0}')"
+    fi
+    friend="$(curl -s "${AUTH[@]}" "$URL/api/loans" | "$PY" -c "import sys,json; print(next(b['id'] for b in json.load(sys.stdin)['borrowers'] if b['name']=='Teja'))" 2>/dev/null)"
+    if [ -n "$friend" ]; then
+        ok4 "settle the balance with a person" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/borrowers/$friend/settle-balance" -d "{\"date\":\"$today\",\"accountId\":$acc,\"amount\":1,\"note\":null}")"
+        ok4 "settle shared expenses (older call)" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/borrowers/$friend/settle-splits" -d "{\"date\":\"$today\",\"toAccountId\":$acc,\"amount\":1}")"
+        ok4 "pay a person back (older call)" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/borrowers/$friend/repay-splits" -d "{\"date\":\"$today\",\"fromAccountId\":$acc,\"amount\":1}")"
+    fi
+    # notes: edit one, a folder made, renamed and removed
+    note="$(curl -s "${AUTH[@]}" "$URL/api/notes?page=0&size=1" | json "['notes'][0]['id']")"
+    [ -n "$note" ] && ok4 "edit a note" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/notes/$note" -d "{\"date\":\"$today\",\"title\":\"Edited\",\"body\":\"Edited by the smoke test\",\"tags\":null,\"folderId\":null}")"
+    folder="$(curl -s "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/notes/folders" -d '{"name":"Smoke folder"}' | json "['id']")"
+    if [ -n "$folder" ]; then
+        ok4 "rename a note folder" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/notes/folders/$folder" -d '{"name":"Smoke folder 2"}')"
+        ok4 "remove a note folder" "$(code "${AUTH[@]}" "${H[@]}" -X DELETE "$URL/api/notes/folders/$folder")"
+    fi
+    # reminders, budgets, categories
+    rem="$(curl -s "${AUTH[@]}" "$URL/api/reminders" | json "[0]['id']")"
+    [ -n "$rem" ] && ok4 "tick a reminder" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/reminders/$rem/done" -d '{"done":true,"doneOn":null}')"
+    bud="$(curl -s "${AUTH[@]}" "$URL/api/budgets" | json "[0]['id']")"
+    [ -n "$bud" ] && ok4 "delete a budget" "$(code "${AUTH[@]}" "${H[@]}" -X DELETE "$URL/api/budgets/$bud")"
+    cat2="$(curl -s "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/categories" -d '{"name":"Smoke category","kind":"EXPENSE"}' | json "['id']")"
+    if [ -n "$cat2" ]; then
+        ok4 "rename a category" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/categories/$cat2" -d '{"name":"Smoke category 2","kind":"EXPENSE"}')"
+        ok4 "delete a category" "$(code "${AUTH[@]}" "${H[@]}" -X DELETE "$URL/api/categories/$cat2")"
+    fi
+    ok4 "exchange rate list" "$(code "${AUTH[@]}" "$URL/api/exchange-rates")"
+    ok4 "backup settings read" "$(code "${AUTH[@]}" "$URL/api/backups")"
+    # the password: change it and change it back (the checks after this use the old one again)
+    ok4 "change the password" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/auth/password" -d "{\"currentPassword\":\"$PASS_WORD\",\"newPassword\":\"another-pw-2\"}")"
+    ok4 "change it back" "$(code -u "admin:another-pw-2" "${H[@]}" -X PUT "$URL/api/auth/password" -d "{\"currentPassword\":\"another-pw-2\",\"newPassword\":\"$PASS_WORD\"}")"
+}
 
 smoke_checks() {
     checkok "dashboard page (GET /)" "$(code "$URL/")"
@@ -88,6 +165,7 @@ smoke_checks() {
             /api/import/progress; do
         checkok "the dashboard loads GET $path" "$(code "${AUTH[@]}" "$URL$path")"
     done
+    mutation_checks
     checkok "write a backup now (SQL script, zip, verify)" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/backups")"
     checkok "backup status" "$(code "${AUTH[@]}" "$URL/api/backups")"
     checkok "client log" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/client-log" -d '{"level":"INFO","event":"smoke","detail":"x"}')"
