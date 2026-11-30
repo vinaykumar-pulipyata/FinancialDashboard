@@ -223,7 +223,8 @@ class ApiTest {
     @Test
     void theVersionIsAnswered() throws Exception {
         String body = get("/api/version");
-        assertTrue(body.matches("\\{\"version\":\"[^\"@]+\"\\}"), "a version number, not the unfiltered @version@: " + body);
+        assertTrue(body.contains("\"version\":\"") && !body.contains("@"), "a version number, not the unfiltered @version@: " + body);
+        assertTrue(body.matches(".*\"published\":\"\\d{4}-\\d{2}-\\d{2}\".*"), "the build day: " + body);
     }
 
     @Test

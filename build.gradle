@@ -8,11 +8,13 @@ plugins {
 
 group = 'com.learning.spring'
 // version: set in gradle.properties
-// app-info.properties carries it into the app (shown top right; GET /api/version)
+// app-info.properties carries it and the build day into the app (Menu > About; GET /api/version)
 processResources {
+    def published = java.time.LocalDate.now().toString()   // the day this build was made = the day a release was published
     inputs.property('appVersion', project.version.toString())
+    inputs.property('published', published)
     filesMatching('app-info.properties') {
-        filter(org.apache.tools.ant.filters.ReplaceTokens, tokens: [version: project.version.toString()])
+        filter(org.apache.tools.ant.filters.ReplaceTokens, tokens: [version: project.version.toString(), published: published])
     }
 }
 description = 'FinancialDashboard'

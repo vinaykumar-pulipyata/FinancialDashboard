@@ -10,26 +10,33 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Which version of the application this is (the number in gradle.properties, copied into app-info.properties at build time). */
+/**
+ * Which version of the application this is and the day it was built (a release is built the day it is published). Both are copied at
+ * build time from gradle.properties and the clock into app-info.properties; run without that filter (an IDE) they read "dev" and "".
+ */
 @RestController
 @RequestMapping("/api/version")
 public class VersionController {
 
-    private final String version = read();
+    private final Map<String, String> info = read();
 
     @GetMapping
     public Map<String, String> get() {
-        return Map.of("version", version);
+        return info;
     }
 
-    private static String read() {
+    private static Map<String, String> read() {
+        Properties p = new Properties();
         try (InputStream in = new ClassPathResource("app-info.properties").getInputStream()) {
-            Properties p = new Properties();
             p.load(in);
-            String v = p.getProperty("version", "").trim();
-            return v.isEmpty() || v.startsWith("@") ? "dev" : v;   // "@version@" = not filtered (run from an IDE)
         } catch (IOException e) {
-            return "dev";
+            // leave it empty: the About button then keeps its plain title
         }
+        return Map.of("version", value(p, "version", "dev"), "published", value(p, "published", ""));
+    }
+
+    private static String value(Properties p, String key, String fallback) {
+        String v = p.getProperty(key, "").trim();
+        return v.isEmpty() || v.startsWith("@") ? fallback : v;   // "@key@" = not filtered
     }
 }

@@ -108,6 +108,14 @@
                     <button class="btn btn-secondary side-item" id="changePasswordButton" title="Change password"><span class="side-icon" aria-hidden="true">&#128273;</span><span class="side-label">Change password</span></button>
                 </div>
             </div>
+            <div class="menu-group" role="group" aria-labelledby="menuGroupAbout">
+                <h3 class="menu-group-title">
+                    <button class="menu-group-toggle" id="menuGroupAbout" aria-expanded="false" aria-controls="menuGroupAboutItems"><span class="menu-chevron" aria-hidden="true">&#9656;</span><span class="side-label">About</span></button>
+                </h3>
+                <div class="menu-sub" id="menuGroupAboutItems">
+                    <button class="btn btn-secondary side-item" id="aboutButton" title="Version"><span class="side-icon" aria-hidden="true">&#8505;&#65039;</span><span class="side-label" id="aboutText">Version</span></button>
+                </div>
+            </div>
         </div>
     </nav>
 
@@ -116,7 +124,6 @@
             <h1>Personal Financial Dashboard</h1>
             <p id="dashboardDate">Loading...</p>
         </div>
-        <span class="app-version" id="appVersion" title="Version of Financial Dashboard"></span>
     </header>
 
     <!-- Under the header, above Coming up. Shown when the data is not safely backed up; clicking it opens the Backups popup -->
