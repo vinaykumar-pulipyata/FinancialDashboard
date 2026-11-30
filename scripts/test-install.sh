@@ -40,6 +40,13 @@ case "$out" in "fake app in $D with: --server.port=1") ok "the command starts th
 HOME="$H" sh "$SCRIPT" >/dev/null 2>&1; check "installing again (an upgrade) succeeds" 0 $?
 check "the data survives an upgrade" "my data" "$(cat "$D/data/financialdb.mv.db")"
 
+# the PATH hint names the file the user's shell really reads
+for spec in "/bin/zsh:~/.zshrc" "/bin/bash:~/.bash" "/usr/bin/fish:~/.profile"; do
+    sh_path="${spec%%:*}"; want="${spec#*:}"
+    hint="$(SHELL="$sh_path" HOME="$TMP/hp-$(basename "$sh_path")" sh "$SCRIPT" 2>&1 | grep ">> " )"
+    case "$hint" in *"$want"*) ok "the PATH hint for $(basename "$sh_path") names $want" ;; *) bad "the PATH hint for $(basename "$sh_path") was: $hint" ;; esac
+done
+
 # a wrong checksum: nothing may be installed
 echo "deadbeef  x" > "$REL/$asset.sha256"
 HOME="$TMP/h2" sh "$SCRIPT" >/dev/null 2>&1; rc=$?

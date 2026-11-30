@@ -194,7 +194,14 @@ say "Installed. Start it with:  financial-dashboard"
 say "It opens http://localhost:8080/ ; on the first run it asks you to set a password."
 case ":$PATH:" in
     *":$BIN_DIR:"*) ;;
-    *) say ""; say "Note: $BIN_DIR is not on your PATH. Add it (then open a new terminal):"
-       say "  echo 'export PATH=\"$BIN_DIR:\$PATH\"' >> ~/.profile" ;;
+    *) # which file the shell reads: zsh (the macOS default) reads ~/.zshrc and ignores ~/.profile
+       case "${SHELL:-}" in
+           */zsh) rc="~/.zshrc" ;;
+           */bash) if [ "$os" = macos ]; then rc="~/.bash_profile"; else rc="~/.bashrc"; fi ;;
+           *) rc="~/.profile" ;;
+       esac
+       say ""; say "Note: $BIN_DIR is not on your PATH. Add it (then open a new terminal):"
+       say "  echo 'export PATH=\"$BIN_DIR:\$PATH\"' >> $rc"
+       say "Until then you can start it with the full path: $BIN_DIR/financial-dashboard" ;;
 esac
 say "Your data lives in $HOME_DIR/data (and backups/, logs/). To remove the program later: re-run this script with --uninstall."
