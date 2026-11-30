@@ -72,25 +72,30 @@ for t in json.load(sys.stdin):
     person="$(curl -s "${AUTH[@]}" "$URL/api/loans" | "$PY" -c "import sys,json; print(next(b['id'] for b in json.load(sys.stdin)['borrowers'] if b['name']=='Smoke Test Person'))" 2>/dev/null)"
     given="$(curl -s "${AUTH[@]}" "$URL/api/categories?kind=EXPENSE" | "$PY" -c "import sys,json; print(next(c['id'] for c in json.load(sys.stdin) if c.get('systemKey')=='LOANS_GIVEN'))" 2>/dev/null)"
     if [ -n "$person" ] && [ -n "$given" ]; then
-        ok4 "lend to a person" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/transactions" -d "{\"date\":\"$today\",\"kind\":\"EXPENSE\",\"fromAccountId\":$acc,\"amount\":100,\"categoryId\":$given,\"borrowerId\":$person}")"
+        body="{\"date\":\"$today\",\"kind\":\"EXPENSE\",\"fromAccountId\":$acc,\"amount\":100,\"categoryId\":$given,\"borrowerId\":$person}"
+        ok4 "lend to a person" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/transactions" -d "$body")"
         ok4 "write the loan off" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/borrowers/$person/write-off" -d '{"note":"smoke test"}')"
         wo="$(curl -s "${AUTH[@]}" "$URL/api/loans/write-offs" | json "[0]['id']")"
         ok4 "list the write-offs" "$(code "${AUTH[@]}" "$URL/api/loans/write-offs")"
         if [ -n "$wo" ]; then
-            ok4 "change a write-off" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/loans/write-offs/$wo" -d "{\"date\":\"$today\",\"note\":\"changed by the smoke test\"}")"
+            body="{\"date\":\"$today\",\"note\":\"changed by the smoke test\"}"
+            ok4 "change a write-off" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/loans/write-offs/$wo" -d "$body")"
             ok4 "take a write-off back" "$(code "${AUTH[@]}" "${H[@]}" -X DELETE "$URL/api/loans/write-offs/$wo")"
         fi
         ok4 "rename a person" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/borrowers/$person" -d '{"name":"Smoke Test Person 2","openingAmount":0}')"
     fi
     friend="$(curl -s "${AUTH[@]}" "$URL/api/loans" | "$PY" -c "import sys,json; print(next(b['id'] for b in json.load(sys.stdin)['borrowers'] if b['name']=='Teja'))" 2>/dev/null)"
     if [ -n "$friend" ]; then
-        ok4 "settle the balance with a person" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/borrowers/$friend/settle-balance" -d "{\"date\":\"$today\",\"accountId\":$acc,\"amount\":1,\"note\":null}")"
-        ok4 "settle shared expenses (older call)" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/borrowers/$friend/settle-splits" -d "{\"date\":\"$today\",\"toAccountId\":$acc,\"amount\":1}")"
-        ok4 "pay a person back (older call)" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/borrowers/$friend/repay-splits" -d "{\"date\":\"$today\",\"fromAccountId\":$acc,\"amount\":1}")"
+        body="{\"date\":\"$today\",\"accountId\":$acc,\"amount\":1,\"note\":null}"
+        ok4 "settle the balance with a person" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/borrowers/$friend/settle-balance" -d "$body")"
+        body="{\"date\":\"$today\",\"toAccountId\":$acc,\"amount\":1}"
+        ok4 "settle shared expenses (older call)" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/borrowers/$friend/settle-splits" -d "$body")"
+        body="{\"date\":\"$today\",\"fromAccountId\":$acc,\"amount\":1}"
+        ok4 "pay a person back (older call)" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/borrowers/$friend/repay-splits" -d "$body")"
     fi
     # notes: edit one, a folder made, renamed and removed
     note="$(curl -s "${AUTH[@]}" "$URL/api/notes?page=0&size=1" | json "['notes'][0]['id']")"
-    [ -n "$note" ] && ok4 "edit a note" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/notes/$note" -d "{\"date\":\"$today\",\"title\":\"Edited\",\"body\":\"Edited by the smoke test\",\"tags\":null,\"folderId\":null}")"
+    [ -n "$note" ] && { body="{\"date\":\"$today\",\"title\":\"Edited\",\"body\":\"Edited by the smoke test\",\"tags\":null,\"folderId\":null}"; ok4 "edit a note" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/notes/$note" -d "$body")"; }
     folder="$(curl -s "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/notes/folders" -d '{"name":"Smoke folder"}' | json "['id']")"
     if [ -n "$folder" ]; then
         ok4 "rename a note folder" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/notes/folders/$folder" -d '{"name":"Smoke folder 2"}')"
@@ -109,8 +114,10 @@ for t in json.load(sys.stdin):
     ok4 "exchange rate list" "$(code "${AUTH[@]}" "$URL/api/exchange-rates")"
     ok4 "backup settings read" "$(code "${AUTH[@]}" "$URL/api/backups")"
     # the password: change it and change it back (the checks after this use the old one again)
-    ok4 "change the password" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/auth/password" -d "{\"currentPassword\":\"$PASS_WORD\",\"newPassword\":\"another-pw-2\"}")"
-    ok4 "change it back" "$(code -u "admin:another-pw-2" "${H[@]}" -X PUT "$URL/api/auth/password" -d "{\"currentPassword\":\"another-pw-2\",\"newPassword\":\"$PASS_WORD\"}")"
+    body="{\"currentPassword\":\"$PASS_WORD\",\"newPassword\":\"another-pw-2\"}"
+    ok4 "change the password" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/auth/password" -d "$body")"
+    body="{\"currentPassword\":\"another-pw-2\",\"newPassword\":\"$PASS_WORD\"}"
+    ok4 "change it back" "$(code -u "admin:another-pw-2" "${H[@]}" -X PUT "$URL/api/auth/password" -d "$body")"
 }
 
 smoke_checks() {
@@ -224,6 +231,12 @@ missing="$(grep -ho "Missing[A-Za-z]*Error: [^']*'[^']*'" app.log 2>/dev/null | 
 if [ -n "$missing" ]; then
     echo "Native-image registrations missing (count, what):"
     echo "$missing" | sed 's/^/  /'
+    fails=$((fails+1))
+fi
+# A request body the app could not read at all means the test sent garbage (or, in a native image, a record lost its parameter names).
+unreadable="$(grep -c "HttpMessageNotReadableException" app.log 2>/dev/null || true)"
+if [ "${unreadable:-0}" -gt 0 ]; then
+    echo "$unreadable request(s) had a body the app could not read (HttpMessageNotReadableException); see app.log"
     fails=$((fails+1))
 fi
 echo "Full log: $WORK/app.log"
