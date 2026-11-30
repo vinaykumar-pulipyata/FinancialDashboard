@@ -8,6 +8,13 @@ plugins {
 
 group = 'com.learning.spring'
 // version: set in gradle.properties
+// app-info.properties carries it into the app (shown top right; GET /api/version)
+processResources {
+    inputs.property('appVersion', project.version.toString())
+    filesMatching('app-info.properties') {
+        filter(org.apache.tools.ant.filters.ReplaceTokens, tokens: [version: project.version.toString()])
+    }
+}
 description = 'FinancialDashboard'
 
 java {

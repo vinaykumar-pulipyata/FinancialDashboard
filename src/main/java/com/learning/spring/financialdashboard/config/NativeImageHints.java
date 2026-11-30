@@ -24,6 +24,7 @@ public class NativeImageHints implements RuntimeHintsRegistrar {
 
     @Override
     public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
+        hints.resources().registerPattern("app-info.properties");   // the version shown in the header
         try {
             PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver(classLoader);
             for (Resource resource : resolver.getResources("classpath*:org/hibernate/**/*_$logger.class")) {

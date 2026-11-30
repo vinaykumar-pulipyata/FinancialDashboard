@@ -221,6 +221,12 @@ class ApiTest {
     }
 
     @Test
+    void theVersionIsAnswered() throws Exception {
+        String body = get("/api/version");
+        assertTrue(body.matches("\\{\"version\":\"[^\"@]+\"\\}"), "a version number, not the unfiltered @version@: " + body);
+    }
+
+    @Test
     void whileNoPasswordIsSetEvenARequestThatSendsALoginIsAccepted() throws Exception {
         // A script or tool that always sends credentials must still work on a fresh database.
         auth = "Basic " + Base64.getEncoder().encodeToString("admin:".getBytes(StandardCharsets.UTF_8));
