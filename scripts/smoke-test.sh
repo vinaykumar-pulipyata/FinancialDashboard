@@ -140,5 +140,13 @@ trap - EXIT
 kill $APP 2>/dev/null; wait $APP 2>/dev/null
 echo
 if [ $fails -eq 0 ]; then echo "ALL CHECKS PASSED"; else echo "$fails CHECK(S) FAILED. Errors in the app log:"; grep -i -m20 "exception\|error\|ClassNotFound\|NoSuchMethod\|MissingReflection" app.log | cut -c1-240; fi
+# Every distinct "missing from the native image" message in the app's log, once each with how often it happened. These are not always visible
+# as a failed check (a background task can hit one), so they are listed whether or not a check failed.
+missing="$(grep -ho "Missing[A-Za-z]*Error: [^']*'[^']*'" app.log 2>/dev/null | sort | uniq -c | sort -rn | head -40)"
+if [ -n "$missing" ]; then
+    echo "Native-image registrations missing (count, what):"
+    echo "$missing" | sed 's/^/  /'
+    fails=$((fails+1))
+fi
 echo "Full log: $WORK/app.log"
 exit $fails
