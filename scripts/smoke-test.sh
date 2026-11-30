@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
-# Smoke test of the running application: starts the given command, waits for the dashboard page, runs about thirty calls against it
-# (pages, password, accounts, transactions, the encrypted diary, backups, Excel export and import) and stops it again.
+# Smoke test of the running application: starts the given command, waits for the dashboard page, runs about sixty calls against it
+# (pages, password, accounts, transactions, the encrypted diary, backups, Excel export and import), loads a year of demo data through the API
+# (about 2,000 more calls: every area of the app, so every kind of response is built with data in it) and calls every endpoint the dashboard
+# loads, then stops it again.
 #   scripts/smoke-test.sh COMMAND [ARGS...]        e.g. scripts/smoke-test.sh build/native/nativeCompile/FinancialDashboard
 # "--server.port=PORT" (PORT from the environment, default 8099) is added to the command. The command runs from a temporary folder with
 # its own database, so your real data is never touched. Exit status: the number of failed checks (0 = all passed), 1 if it did not start.
 # Needs bash, curl and Python 3; it works in Git Bash on Windows, on macOS (bash 3.2) and on Linux.
 set -u
 [ $# -ge 1 ] || { echo "usage: $0 COMMAND [ARGS...]"; exit 2; }
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"      # where scripts/load-demo-data.py is (the checks run from another folder)
 PORT="${PORT:-8099}"
 URL="http://127.0.0.1:$PORT"
 PASS_WORD="smoke-test-pw-1"
@@ -40,6 +43,14 @@ smoke_checks() {
     # an Excel file of the still empty database, read back by the import check (the import only works on an empty database)
     checkok "Excel export of the empty database (Apache POI)" "$(curl -s -o empty.xlsx -w '%{http_code}' "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/export" -d "{\"password\":\"$PASS_WORD\"}")"
     checkok "Excel import check of it (reads the workbook)" "$(curl -s -o last.body -w '%{http_code}' "${AUTH[@]}" -H 'X-Requested-With: FinancialDashboard' -H 'Content-Type: application/octet-stream' -X POST "$URL/api/import?apply=false" --data-binary @empty.xlsx)"
+    # A year of demo data through the API (scripts/load-demo-data.py): accounts, transactions, funds, loans, the Ledger, notes, reminders, Mutual
+    # Funds and Shares, Recurring Deposits, Jewellery. The app must still be empty, so this comes before anything else is created. A native image
+    # fails on any class that a code path reaches by name and nobody declared; this walks nearly all of them.
+    if FINANCE_PASSWORD="$PASS_WORD" "$PY" "$SCRIPT_DIR/load-demo-data.py" "$URL" --years 1 > demo.log 2>&1; then
+        echo "PASS  a year of demo data loaded through the API"
+    else
+        fails=$((fails+1)); echo "FAIL  loading the demo data (its last lines follow)"; tail -8 demo.log | cut -c1-240
+    fi
     checkok "list accounts (database, JPA)" "$(code "${AUTH[@]}" "$URL/api/accounts")"
     acc="$(curl -s "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/accounts" -d '{"name":"Bank","type":"BANK","openingBalance":1000}' | json "['id']")"
     check "create an account (write to the database)" "yes" "$([ -n "$acc" ] && echo yes)"
