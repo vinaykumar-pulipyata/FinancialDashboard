@@ -65,6 +65,15 @@ smoke_checks() {
     checkok "set up Shares" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/portfolios/SHARES/setup")"
     checkok "exchange rates" "$(code "${AUTH[@]}" "$URL/api/exchange-rates")"
     checkok "emergency fund" "$(code "${AUTH[@]}" "$URL/api/emergency-fund")"
+    # Everything the dashboard loads when it opens (loadAllData in js/app.js) and the lists its views ask for. A native image fails on a
+    # response type nobody declared (this is how the portfolio stats failed in the first real use), so each one is called.
+    for path in /api/auth/status /api/accounts /api/credit-cards /api/transactions /api/categories "/api/categories?kind=INCOME" /api/emergency-fund \
+            /api/loans /api/loans/write-offs /api/splits /api/ledger "/api/net-worth?months=120" /api/portfolios/MUTUAL_FUNDS /api/portfolios/SHARES \
+            /api/portfolios/MUTUAL_FUNDS/stats /api/portfolios/SHARES/stats /api/vehicles /api/notes/days /api/notes/folders /api/notes/tags \
+            "/api/notes?page=0&size=10" /api/reminders /api/debts /api/jewellery /api/budgets /api/exchange-rates /api/recurring-deposits \
+            /api/import/progress; do
+        checkok "the dashboard loads GET $path" "$(code "${AUTH[@]}" "$URL$path")"
+    done
     checkok "write a backup now (SQL script, zip, verify)" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/backups")"
     checkok "backup status" "$(code "${AUTH[@]}" "$URL/api/backups")"
     checkok "client log" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/client-log" -d '{"level":"INFO","event":"smoke","detail":"x"}')"
