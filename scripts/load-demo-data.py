@@ -62,10 +62,9 @@ def call(method, path, body=None):
 
 
 def on(months_ago, dom):
-    y, m = today.year, today.month - months_ago
-    while m < 1:
-        y, m = y - 1, m + 12
-    return date(y, m, min(dom, 28))
+    """The day `dom` (at most 28) of the month `months_ago` months before this one; a negative number is a month ahead (those rows are skipped by tx())."""
+    y, m0 = divmod(today.year * 12 + (today.month - 1) - months_ago, 12)
+    return date(y, m0 + 1, min(dom, 28))
 
 
 def months_from_now(n):

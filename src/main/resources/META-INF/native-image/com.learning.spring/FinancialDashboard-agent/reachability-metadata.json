@@ -288,6 +288,10 @@
           ]
         },
         {
+          "name": "status",
+          "parameterTypes": []
+        },
+        {
           "name": "verify",
           "parameterTypes": [
             "com.learning.spring.financialdashboard.controller.AuthController$SetRequest"
@@ -335,6 +339,10 @@
           ]
         },
         {
+          "name": "list",
+          "parameterTypes": []
+        },
+        {
           "name": "save",
           "parameterTypes": [
             "com.learning.spring.financialdashboard.controller.BudgetController$BudgetRequest"
@@ -361,6 +369,12 @@
           "name": "<init>",
           "parameterTypes": [
             "com.learning.spring.financialdashboard.service.CategoryService"
+          ]
+        },
+        {
+          "name": "create",
+          "parameterTypes": [
+            "com.learning.spring.financialdashboard.service.CategoryService$CategoryData"
           ]
         },
         {
@@ -409,6 +423,10 @@
           "parameterTypes": [
             "com.learning.spring.financialdashboard.service.CreditCardService"
           ]
+        },
+        {
+          "name": "list",
+          "parameterTypes": []
         }
       ]
     },
@@ -420,6 +438,10 @@
           "parameterTypes": [
             "com.learning.spring.financialdashboard.service.DebtService"
           ]
+        },
+        {
+          "name": "list",
+          "parameterTypes": []
         }
       ]
     },
@@ -435,6 +457,12 @@
         {
           "name": "get",
           "parameterTypes": []
+        },
+        {
+          "name": "save",
+          "parameterTypes": [
+            "com.learning.spring.financialdashboard.service.EmergencyFundService$Settings"
+          ]
         }
       ]
     },
@@ -511,6 +539,10 @@
             "boolean",
             "byte[]"
           ]
+        },
+        {
+          "name": "progress",
+          "parameterTypes": []
         }
       ]
     },
@@ -522,6 +554,10 @@
           "parameterTypes": [
             "com.learning.spring.financialdashboard.service.JewelleryService"
           ]
+        },
+        {
+          "name": "get",
+          "parameterTypes": []
         }
       ]
     },
@@ -562,6 +598,10 @@
         {
           "name": "summary",
           "parameterTypes": []
+        },
+        {
+          "name": "writeOffs",
+          "parameterTypes": []
         }
       ]
     },
@@ -598,6 +638,14 @@
           ]
         },
         {
+          "name": "days",
+          "parameterTypes": []
+        },
+        {
+          "name": "folders",
+          "parameterTypes": []
+        },
+        {
           "name": "list",
           "parameterTypes": [
             "java.time.LocalDate",
@@ -606,6 +654,12 @@
             "java.lang.String",
             "java.lang.Integer",
             "java.lang.Integer"
+          ]
+        },
+        {
+          "name": "tags",
+          "parameterTypes": [
+            "java.lang.String"
           ]
         }
       ]
@@ -620,7 +674,19 @@
           ]
         },
         {
+          "name": "get",
+          "parameterTypes": [
+            "com.learning.spring.financialdashboard.model.PortfolioKind"
+          ]
+        },
+        {
           "name": "setUp",
+          "parameterTypes": [
+            "com.learning.spring.financialdashboard.model.PortfolioKind"
+          ]
+        },
+        {
+          "name": "stats",
           "parameterTypes": [
             "com.learning.spring.financialdashboard.model.PortfolioKind"
           ]
@@ -635,6 +701,10 @@
           "parameterTypes": [
             "com.learning.spring.financialdashboard.service.RecurringDepositService"
           ]
+        },
+        {
+          "name": "get",
+          "parameterTypes": []
         }
       ]
     },
@@ -652,6 +722,10 @@
           "parameterTypes": [
             "com.learning.spring.financialdashboard.service.ReminderService$ReminderData"
           ]
+        },
+        {
+          "name": "list",
+          "parameterTypes": []
         }
       ]
     },
@@ -674,6 +748,12 @@
           "parameterTypes": [
             "com.learning.spring.financialdashboard.service.SetupService"
           ]
+        },
+        {
+          "name": "createAll",
+          "parameterTypes": [
+            "java.util.List"
+          ]
         }
       ]
     },
@@ -685,6 +765,10 @@
           "parameterTypes": [
             "com.learning.spring.financialdashboard.service.SplitService"
           ]
+        },
+        {
+          "name": "list",
+          "parameterTypes": []
         }
       ]
     },
@@ -736,6 +820,10 @@
           "parameterTypes": [
             "com.learning.spring.financialdashboard.service.VehicleService"
           ]
+        },
+        {
+          "name": "list",
+          "parameterTypes": []
         }
       ]
     },
@@ -836,7 +924,61 @@
       "type": "com.learning.spring.financialdashboard.model.Account$HibernateProxy"
     },
     {
-      "type": "com.learning.spring.financialdashboard.model.AccountSummary"
+      "type": "com.learning.spring.financialdashboard.model.AccountSummary",
+      "methods": [
+        {
+          "name": "active",
+          "parameterTypes": []
+        },
+        {
+          "name": "balance",
+          "parameterTypes": []
+        },
+        {
+          "name": "balanceInr",
+          "parameterTypes": []
+        },
+        {
+          "name": "currency",
+          "parameterTypes": []
+        },
+        {
+          "name": "id",
+          "parameterTypes": []
+        },
+        {
+          "name": "level",
+          "parameterTypes": []
+        },
+        {
+          "name": "name",
+          "parameterTypes": []
+        },
+        {
+          "name": "notes",
+          "parameterTypes": []
+        },
+        {
+          "name": "openingBalance",
+          "parameterTypes": []
+        },
+        {
+          "name": "parentId",
+          "parameterTypes": []
+        },
+        {
+          "name": "ringFenced",
+          "parameterTypes": []
+        },
+        {
+          "name": "targetAmount",
+          "parameterTypes": []
+        },
+        {
+          "name": "type",
+          "parameterTypes": []
+        }
+      ]
     },
     {
       "type": "com.learning.spring.financialdashboard.model.AccountType"
@@ -1141,7 +1283,43 @@
       "type": "com.learning.spring.financialdashboard.model.Category__Accessor_5vq5bc"
     },
     {
-      "type": "com.learning.spring.financialdashboard.model.CreditCardDetail"
+      "type": "com.learning.spring.financialdashboard.model.CreditCardDetail",
+      "fields": [
+        {
+          "name": "accountId"
+        },
+        {
+          "name": "creditLimit"
+        },
+        {
+          "name": "dueDay"
+        },
+        {
+          "name": "statementDay"
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "getAccountId",
+          "parameterTypes": []
+        },
+        {
+          "name": "getCreditLimit",
+          "parameterTypes": []
+        },
+        {
+          "name": "getDueDay",
+          "parameterTypes": []
+        },
+        {
+          "name": "getStatementDay",
+          "parameterTypes": []
+        }
+      ]
     },
     {
       "type": "com.learning.spring.financialdashboard.model.CreditCardDetail$HibernateInstantiator"
@@ -1159,7 +1337,29 @@
       "type": "com.learning.spring.financialdashboard.model.Currency"
     },
     {
-      "type": "com.learning.spring.financialdashboard.model.DebtDetail"
+      "type": "com.learning.spring.financialdashboard.model.DebtDetail",
+      "fields": [
+        {
+          "name": "accountId"
+        },
+        {
+          "name": "emiAmount"
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "getAccountId",
+          "parameterTypes": []
+        },
+        {
+          "name": "getEmiAmount",
+          "parameterTypes": []
+        }
+      ]
     },
     {
       "type": "com.learning.spring.financialdashboard.model.DebtDetail$HibernateInstantiator"
@@ -1174,7 +1374,33 @@
       "type": "com.learning.spring.financialdashboard.model.DebtDetail__Accessor_sgzooe"
     },
     {
-      "type": "com.learning.spring.financialdashboard.model.EmergencyFundDetail"
+      "type": "com.learning.spring.financialdashboard.model.EmergencyFundDetail",
+      "fields": [
+        {
+          "name": "accountId"
+        },
+        {
+          "name": "monthlyEssentialExpenses"
+        },
+        {
+          "name": "plannedMonthlyContribution"
+        },
+        {
+          "name": "targetAmount"
+        },
+        {
+          "name": "targetMode"
+        },
+        {
+          "name": "targetMonths"
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
     },
     {
       "type": "com.learning.spring.financialdashboard.model.EmergencyFundDetail$HibernateInstantiator"
@@ -1851,7 +2077,43 @@
       "type": "com.learning.spring.financialdashboard.model.Transaction__Accessor_dumtho"
     },
     {
-      "type": "com.learning.spring.financialdashboard.model.VehicleDetail"
+      "type": "com.learning.spring.financialdashboard.model.VehicleDetail",
+      "fields": [
+        {
+          "name": "accountId"
+        },
+        {
+          "name": "numberPlate"
+        },
+        {
+          "name": "valueUpdatedOn"
+        },
+        {
+          "name": "yearBought"
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "getAccountId",
+          "parameterTypes": []
+        },
+        {
+          "name": "getNumberPlate",
+          "parameterTypes": []
+        },
+        {
+          "name": "getValueUpdatedOn",
+          "parameterTypes": []
+        },
+        {
+          "name": "getYearBought",
+          "parameterTypes": []
+        }
+      ]
     },
     {
       "type": "com.learning.spring.financialdashboard.model.VehicleDetail$HibernateInstantiator"
@@ -2169,6 +2431,12 @@
           ]
         },
         {
+          "name": "create",
+          "parameterTypes": [
+            "com.learning.spring.financialdashboard.service.CategoryService$CategoryData"
+          ]
+        },
+        {
           "name": "list",
           "parameterTypes": [
             "com.learning.spring.financialdashboard.model.CategoryKind"
@@ -2184,6 +2452,19 @@
         },
         {
           "name": "CGLIB$FACTORY_DATA"
+        }
+      ]
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.CategoryService$CategoryData",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "com.learning.spring.financialdashboard.model.CategoryKind",
+            "java.lang.Long"
+          ]
         }
       ]
     },
@@ -2248,6 +2529,10 @@
             "com.learning.spring.financialdashboard.repository.CreditCardDetailRepository",
             "com.learning.spring.financialdashboard.repository.AccountRepository"
           ]
+        },
+        {
+          "name": "list",
+          "parameterTypes": []
         }
       ]
     },
@@ -2270,6 +2555,17 @@
           "parameterTypes": [
             "com.learning.spring.financialdashboard.repository.DebtDetailRepository",
             "com.learning.spring.financialdashboard.repository.AccountRepository"
+          ]
+        },
+        {
+          "name": "list",
+          "parameterTypes": []
+        },
+        {
+          "name": "update",
+          "parameterTypes": [
+            "java.lang.Long",
+            "java.math.BigDecimal"
           ]
         }
       ]
@@ -2352,6 +2648,12 @@
         {
           "name": "get",
           "parameterTypes": []
+        },
+        {
+          "name": "save",
+          "parameterTypes": [
+            "com.learning.spring.financialdashboard.service.EmergencyFundService$Settings"
+          ]
         }
       ]
     },
@@ -2363,6 +2665,23 @@
         },
         {
           "name": "CGLIB$FACTORY_DATA"
+        }
+      ]
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.EmergencyFundService$Settings",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Long",
+            "java.math.BigDecimal",
+            "com.learning.spring.financialdashboard.model.TargetMode",
+            "java.lang.Integer",
+            "java.math.BigDecimal",
+            "java.math.BigDecimal",
+            "java.math.BigDecimal"
+          ]
         }
       ]
     },
@@ -2547,6 +2866,23 @@
       ]
     },
     {
+      "type": "com.learning.spring.financialdashboard.service.ImportService$Progress",
+      "methods": [
+        {
+          "name": "doing",
+          "parameterTypes": []
+        },
+        {
+          "name": "percent",
+          "parameterTypes": []
+        },
+        {
+          "name": "running",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
       "type": "com.learning.spring.financialdashboard.service.ImportService$Report",
       "methods": [
         {
@@ -2613,6 +2949,37 @@
         },
         {
           "name": "CGLIB$FACTORY_DATA"
+        }
+      ]
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.JewelleryService$MetalView"
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.JewelleryService$MetalView[]"
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.JewelleryService$View",
+      "methods": [
+        {
+          "name": "accountId",
+          "parameterTypes": []
+        },
+        {
+          "name": "boughtPrice",
+          "parameterTypes": []
+        },
+        {
+          "name": "configured",
+          "parameterTypes": []
+        },
+        {
+          "name": "metals",
+          "parameterTypes": []
+        },
+        {
+          "name": "name",
+          "parameterTypes": []
         }
       ]
     },
@@ -2783,6 +3150,10 @@
         },
         {
           "name": "summary",
+          "parameterTypes": []
+        },
+        {
+          "name": "writeOffList",
           "parameterTypes": []
         }
       ]
@@ -2956,6 +3327,10 @@
           ]
         },
         {
+          "name": "days",
+          "parameterTypes": []
+        },
+        {
           "name": "folders",
           "parameterTypes": []
         },
@@ -2969,6 +3344,12 @@
             "java.lang.Integer",
             "java.lang.Integer"
           ]
+        },
+        {
+          "name": "tags",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
         }
       ]
     },
@@ -2980,6 +3361,38 @@
         },
         {
           "name": "CGLIB$FACTORY_DATA"
+        }
+      ]
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.NoteService$DayCount",
+      "methods": [
+        {
+          "name": "count",
+          "parameterTypes": []
+        },
+        {
+          "name": "date",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.NoteService$FolderView"
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.NoteService$FolderView[]"
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.NoteService$Folders",
+      "methods": [
+        {
+          "name": "daily",
+          "parameterTypes": []
+        },
+        {
+          "name": "folders",
+          "parameterTypes": []
         }
       ]
     },
@@ -3019,6 +3432,19 @@
         },
         {
           "name": "total",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.NoteService$TagCount",
+      "methods": [
+        {
+          "name": "count",
+          "parameterTypes": []
+        },
+        {
+          "name": "tag",
           "parameterTypes": []
         }
       ]
@@ -3081,6 +3507,31 @@
     },
     {
       "type": "com.learning.spring.financialdashboard.service.PortfolioService$HoldingView[]"
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.PortfolioService$StatPoint"
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.PortfolioService$StatPoint[]"
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.PortfolioService$StatSeries"
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.PortfolioService$StatSeries[]"
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.PortfolioService$Stats",
+      "methods": [
+        {
+          "name": "holdings",
+          "parameterTypes": []
+        },
+        {
+          "name": "overall",
+          "parameterTypes": []
+        }
+      ]
     },
     {
       "type": "com.learning.spring.financialdashboard.service.PortfolioService$View",
@@ -3170,6 +3621,41 @@
       ]
     },
     {
+      "type": "com.learning.spring.financialdashboard.service.RecurringDepositService$DepositView"
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.RecurringDepositService$DepositView[]"
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.RecurringDepositService$View",
+      "methods": [
+        {
+          "name": "accountId",
+          "parameterTypes": []
+        },
+        {
+          "name": "closed",
+          "parameterTypes": []
+        },
+        {
+          "name": "configured",
+          "parameterTypes": []
+        },
+        {
+          "name": "deposited",
+          "parameterTypes": []
+        },
+        {
+          "name": "name",
+          "parameterTypes": []
+        },
+        {
+          "name": "open",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
       "type": "com.learning.spring.financialdashboard.service.ReminderService",
       "methods": [
         {
@@ -3251,6 +3737,12 @@
             "com.learning.spring.financialdashboard.service.VehicleService",
             "com.learning.spring.financialdashboard.service.DebtService"
           ]
+        },
+        {
+          "name": "createAll",
+          "parameterTypes": [
+            "java.util.List"
+          ]
         }
       ]
     },
@@ -3262,6 +3754,29 @@
         },
         {
           "name": "CGLIB$FACTORY_DATA"
+        }
+      ]
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.SetupService$SetupAccount",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "com.learning.spring.financialdashboard.model.AccountType",
+            "java.lang.Integer",
+            "java.lang.String",
+            "java.math.BigDecimal",
+            "java.math.BigDecimal",
+            "java.math.BigDecimal",
+            "java.lang.String",
+            "java.lang.Integer",
+            "java.lang.Integer",
+            "java.math.BigDecimal",
+            "java.lang.Integer",
+            "java.lang.String"
+          ]
         }
       ]
     },
@@ -3278,6 +3793,10 @@
             "com.learning.spring.financialdashboard.service.SystemCategories",
             "com.learning.spring.financialdashboard.service.LoanService"
           ]
+        },
+        {
+          "name": "list",
+          "parameterTypes": []
         }
       ]
     },
@@ -3291,6 +3810,9 @@
           "name": "CGLIB$FACTORY_DATA"
         }
       ]
+    },
+    {
+      "type": "com.learning.spring.financialdashboard.service.SplitService$Allocation"
     },
     {
       "type": "com.learning.spring.financialdashboard.service.SystemCategories",
@@ -3430,6 +3952,12 @@
           ]
         },
         {
+          "name": "clean",
+          "parameterTypes": [
+            "java.util.Collection"
+          ]
+        },
+        {
           "name": "keywords",
           "parameterTypes": [
             "java.lang.String",
@@ -3470,6 +3998,17 @@
           "parameterTypes": [
             "com.learning.spring.financialdashboard.repository.VehicleDetailRepository",
             "com.learning.spring.financialdashboard.repository.AccountRepository"
+          ]
+        },
+        {
+          "name": "list",
+          "parameterTypes": []
+        },
+        {
+          "name": "save",
+          "parameterTypes": [
+            "java.lang.Long",
+            "com.learning.spring.financialdashboard.service.VehicleService$VehicleData"
           ]
         }
       ]
