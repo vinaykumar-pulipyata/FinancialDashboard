@@ -28,6 +28,9 @@ check() {   # name, expected, actual
 checkok() {   # name, actual: any success code (200, 201 or 204) will do
     case "$2" in 200|201|204) echo "PASS  $1" ;; *) failed "$1" "got $2" ;; esac
 }
+checksetup() {   # name, actual: as checkok, and also a 400 ("already set up", which the demo data has done before this runs)
+    case "$2" in 200|201|204|400) echo "PASS  $1" ;; *) failed "$1" "got $2" ;; esac
+}
 H=(-H "X-Requested-With: FinancialDashboard" -H "Content-Type: application/json")
 AUTH=(-u "admin:$PASS_WORD")
 code() { curl -s -o last.body -w '%{http_code}' "$@"; }
@@ -69,11 +72,11 @@ smoke_checks() {
     checkok "read the notes back (decrypted)" "$(code "${AUTH[@]}" "$URL/api/notes")"
     checkok "a reminder" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/reminders" -d '{"date":"2026-12-01","title":"Pay rent","repeat":"MONTHLY"}')"
     checkok "a budget" "$(code "${AUTH[@]}" "${H[@]}" -X PUT "$URL/api/budgets" -d '{"categoryId":null,"amount":5000}')"
-    checkok "a person (loans)" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/borrowers" -d '{"name":"Ravi","openingAmount":0}')"
+    checkok "a person (loans)" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/borrowers" -d '{"name":"Smoke Test Person","openingAmount":0}')"
     checkok "loans summary" "$(code "${AUTH[@]}" "$URL/api/loans")"
-    checkok "set up the Ledger" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/ledger/setup")"
+    checksetup "set up the Ledger" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/ledger/setup")"
     checkok "the Ledger" "$(code "${AUTH[@]}" "$URL/api/ledger")"
-    checkok "set up Shares" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/portfolios/SHARES/setup")"
+    checksetup "set up Shares" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/portfolios/SHARES/setup")"
     checkok "exchange rates" "$(code "${AUTH[@]}" "$URL/api/exchange-rates")"
     checkok "emergency fund" "$(code "${AUTH[@]}" "$URL/api/emergency-fund")"
     # Everything the dashboard loads when it opens (loadAllData in js/app.js) and the lists its views ask for. A native image fails on a
