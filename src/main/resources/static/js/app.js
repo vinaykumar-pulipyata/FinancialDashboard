@@ -23,6 +23,7 @@ import { initImport } from "./panels/import.js";
 import { initEditAccount } from "./panels/edit-account.js";
 import { initEmergencyFund } from "./panels/emergency-fund.js";
 import { initHeaderMenu } from "./panels/header-menu.js";
+import { initAppVersion } from "./panels/app-version.js";
 import { initLedger } from "./panels/ledger.js";
 import { initReminderForm } from "./panels/my-reminders.js";
 import { initNetWorth } from "./panels/net-worth.js";
@@ -157,6 +158,7 @@ async function startApp() {
     step(initBudgets);
     step(initReminderForm);
     step(initHeaderMenu);
+    step(initAppVersion);
     step(initLedger);
     step(initNetWorth);
     step(initCategories);

@@ -12,9 +12,25 @@ Built with Spring Boot 4.1.1 (Java 17), JPA on a file-based H2 database with Fly
 curl -fsSL https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashboard/main/scripts/install.sh | sh
 ```
 
-On Windows, in PowerShell: `irm https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashboard/main/scripts/install.ps1 | iex`. Details and options: [Installing with one command](docs/OPERATIONS.md#installing-with-one-command). To remove it again (your data stays unless you ask): [Uninstalling](docs/OPERATIONS.md#uninstalling).
+**Start it** (the installer changes nothing about your PATH): on macOS and Linux
 
-Or download by hand: each release on the [Releases page](https://github.com/vinaykumar-pulipyata/FinancialDashboard/releases) has a self-contained executable for **Linux (x64 and arm64), macOS (Apple silicon) and Windows (x64)**, each with a `.sha256` checksum file. There is no build for Intel Macs. Put the file in a folder of its own (it keeps `data/`, `backups/` and `logs/` next to where you start it) and run it, then open `http://localhost:8080/`. How to open it on each system, and checking the download: [Running the downloaded executable](docs/OPERATIONS.md#running-the-downloaded-executable). The current release is [v0.1.0](https://github.com/vinaykumar-pulipyata/FinancialDashboard/releases/tag/v0.1.0).
+```
+~/.local/bin/financial-dashboard
+```
+
+It opens http://localhost:8080/ in your browser; the first time it asks you to set a password. If you want to type just `financial-dashboard`, add the folder to your PATH once (the installer prints the exact line for your shell, for zsh `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc`) and open a new terminal. On Windows the installer adds its folder to your user PATH, so open a new window and run `financial-dashboard`.
+
+**Uninstall** (your data in `~/.financial-dashboard/data`, `backups` and `logs` stays):
+
+```
+curl -fsSL https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashboard/main/scripts/install.sh | sh -s -- --uninstall
+```
+
+Add `--purge` to delete the data too (it asks you to type `delete` first). Windows and the details: [Uninstalling](docs/OPERATIONS.md#uninstalling).
+
+On Windows, in PowerShell: `irm https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashboard/main/scripts/install.ps1 | iex`. Details and options: [Installing with one command](docs/OPERATIONS.md#installing-with-one-command).
+
+Or download by hand: each release on the [Releases page](https://github.com/vinaykumar-pulipyata/FinancialDashboard/releases) has a self-contained executable for **Linux (x64 and arm64), macOS (Apple silicon) and Windows (x64)**, each with a `.sha256` checksum file. There is no build for Intel Macs. Put the file in a folder of its own (it keeps `data/`, `backups/` and `logs/` next to where you start it) and run it, then open `http://localhost:8080/`. How to open it on each system, and checking the download: [Running the downloaded executable](docs/OPERATIONS.md#running-the-downloaded-executable). The current release is [v0.1.1](https://github.com/vinaykumar-pulipyata/FinancialDashboard/releases/tag/v0.1.1).
 
 ## Quick start (from the source)
 

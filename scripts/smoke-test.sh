@@ -169,7 +169,7 @@ smoke_checks() {
             /api/loans /api/loans/write-offs /api/splits /api/ledger "/api/net-worth?months=120" /api/portfolios/MUTUAL_FUNDS /api/portfolios/SHARES \
             /api/portfolios/MUTUAL_FUNDS/stats /api/portfolios/SHARES/stats /api/vehicles /api/notes/days /api/notes/folders /api/notes/tags \
             "/api/notes?page=0&size=10" /api/reminders /api/debts /api/jewellery /api/budgets /api/exchange-rates /api/recurring-deposits \
-            /api/import/progress; do
+            /api/import/progress /api/version; do
         checkok "the dashboard loads GET $path" "$(code "${AUTH[@]}" "$URL$path")"
     done
     mutation_checks

@@ -57,7 +57,7 @@ test("choosing an item does not fold the sidebar, and clicking elsewhere or Esca
 test("every action is in the sidebar with its id, an icon, a label and a tooltip", () => {
     const shell = fs.readFileSync(path.join(STATIC, "Dashboard.html"), "utf8");
     const panel = shell.slice(shell.indexOf('id="menuPanel"'), shell.indexOf("</nav>"));
-    const ids = ["menuReminders", "menuNotes", "editCategoriesButton", "theme-light", "theme-dark", "theme-color", "backupButton", "exportButton", "lockButton", "changePasswordButton"];
+    const ids = ["menuReminders", "menuNotes", "editCategoriesButton", "theme-light", "theme-dark", "theme-color", "backupButton", "exportButton", "lockButton", "changePasswordButton", "aboutButton", "aboutPublishedButton"];
     for (const id of ids) {
         const button = panel.match(new RegExp(`<button[^>]*id="${id}"[^>]*>[\\s\\S]*?</button>`));
         assert.ok(button, id + " is in the sidebar");
@@ -68,17 +68,17 @@ test("every action is in the sidebar with its id, an icon, a label and a tooltip
     assert.ok(!shell.slice(0, shell.indexOf('id="menuButton"')).includes('id="exportButton"'));
 });
 
-test("the groups are Organiser, Categories, Themes, Data and Account, in that order", () => {
+test("the groups are Organiser, Categories, Themes, Data, Account and About, in that order", () => {
     const shell = fs.readFileSync(path.join(STATIC, "Dashboard.html"), "utf8");
     const titles = [...shell.matchAll(/class="menu-group-toggle"[^>]*><span[^>]*>[^<]*<\/span><span class="side-label">([^<]+)</g)].map(m => m[1]);
-    assert.deepEqual(titles, ["Organiser", "Categories", "Themes", "Data", "Account"]);
+    assert.deepEqual(titles, ["Organiser", "Categories", "Themes", "Data", "Account", "About"]);
 });
 
 test("each group is a parent button that controls the block of items nested under it, and every action is inside one", () => {
     const shell = fs.readFileSync(path.join(STATIC, "Dashboard.html"), "utf8");
     const panel = shell.slice(shell.indexOf('id="menuPanel"'), shell.indexOf("</nav>"));
     const toggles = [...panel.matchAll(/<button class="menu-group-toggle" id="(\w+)" aria-expanded="false" aria-controls="(\w+)"/g)];
-    assert.equal(toggles.length, 5);
+    assert.equal(toggles.length, 6);
     for (const [, id, controls] of toggles) {
         assert.equal(controls, id + "Items");
         assert.ok(panel.includes(`<div class="menu-sub" id="${controls}">`), controls + " exists");
