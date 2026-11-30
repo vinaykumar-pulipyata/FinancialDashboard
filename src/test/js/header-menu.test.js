@@ -57,7 +57,7 @@ test("choosing an item does not fold the sidebar, and clicking elsewhere or Esca
 test("every action is in the sidebar with its id, an icon, a label and a tooltip", () => {
     const shell = fs.readFileSync(path.join(STATIC, "Dashboard.html"), "utf8");
     const panel = shell.slice(shell.indexOf('id="menuPanel"'), shell.indexOf("</nav>"));
-    const ids = ["menuReminders", "menuNotes", "editCategoriesButton", "theme-light", "theme-dark", "theme-color", "backupButton", "exportButton", "lockButton", "changePasswordButton", "aboutButton"];
+    const ids = ["menuReminders", "menuNotes", "editCategoriesButton", "theme-light", "theme-dark", "theme-color", "backupButton", "exportButton", "lockButton", "changePasswordButton", "aboutButton", "aboutPublishedButton"];
     for (const id of ids) {
         const button = panel.match(new RegExp(`<button[^>]*id="${id}"[^>]*>[\\s\\S]*?</button>`));
         assert.ok(button, id + " is in the sidebar");

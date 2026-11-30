@@ -42,3 +42,4 @@ body { padding-left: var(--sidebar-w); }
     body { transition: padding-left var(--motion-base, 200ms) var(--ease-out, ease-out); }
 }
 
+.side-item[hidden] { display: none; }   /* the About items: no published day, no second line */
