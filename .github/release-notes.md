@@ -29,6 +29,7 @@ Each file has a `.sha256` checksum beside it. The files are self-contained (no J
 
 ## Good to know
 
+- Menu > About shows the version and the day it was published.
 - Start it from its own folder: it keeps `data/`, `backups/` and `logs/` next to where you start it. The installer sets this up for you.
 - Every file was built on its own system and passed a smoke test (pages, password, accounts, transactions, the encrypted diary, backups, Excel export and import) before it was attached here.
 - The Windows installer script (`install.ps1`) has not been run on Windows yet.
