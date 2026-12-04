@@ -49,12 +49,19 @@ function previousNotes(kind, categoryId, subCategoryId) {
         for (const c of txn.categories) if (Number(c.parentId) === Number(categoryId)) ids.add(c.id);
     }
     if (ids.size === 0 && kind !== "TRANSFER") return [];   // a transfer has no category, so it gets its own most used notes
-    const counts = new Map();
+    // "Chicken Meat" and "chicken  meat" are one note: counted together under the spelling used most often (the first seen on a tie).
+    const groups = new Map();
     for (const t of transactions) {
-        const n = t.kind === kind && (kind === "TRANSFER" || ids.has(t.categoryId)) && t.note ? t.note.trim() : "";
-        if (n) counts.set(n, (counts.get(n) || 0) + 1);
+        const n = t.kind === kind && (kind === "TRANSFER" || ids.has(t.categoryId)) && t.note ? t.note.trim().replace(/\s+/g, " ") : "";
+        if (!n) continue;
+        const key = n.toLowerCase();
+        const g = groups.get(key) || { total: 0, spellings: new Map() };
+        g.total++;
+        g.spellings.set(n, (g.spellings.get(n) || 0) + 1);
+        groups.set(key, g);
     }
-    return [...counts].sort((a, b) => b[1] - a[1]).slice(0, NOTE_SUGGESTIONS).map(([n]) => n);
+    const best = g => [...g.spellings].reduce((top, one) => one[1] > top[1] ? one : top)[0];
+    return [...groups.values()].sort((a, b) => b.total - a.total).slice(0, NOTE_SUGGESTIONS).map(best);
 }
 
 /* Refills the Note field's suggestions for the category and sub category now chosen. */

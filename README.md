@@ -6,7 +6,7 @@ Built with Spring Boot 4.1.1 (Java 17), JPA on a file-based H2 database with Fly
 
 ## Download (no Java needed)
 
-**One command** (macOS on Apple silicon and Linux; it finds out your system, downloads the right file, checks its checksum and sets up a `financial-dashboard` command):
+**One command, macOS** (Apple silicon; the same command works on Linux; it finds out your system, downloads the right file, checks its checksum and sets up a `financial-dashboard` command):
 
 ```
 curl -fsSL https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashboard/main/scripts/install.sh | sh
@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashb
 ~/.local/bin/financial-dashboard
 ```
 
-It opens http://localhost:8080/ in your browser; the first time it asks you to set a password. If you want to type just `financial-dashboard`, add the folder to your PATH once (the installer prints the exact line for your shell, for zsh `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc`) and open a new terminal. On Windows the installer adds its folder to your user PATH, so open a new window and run `financial-dashboard`.
+It opens http://localhost:8080/ in your browser; the first time it asks you to set a password. If you want to type just `financial-dashboard`, add the folder to your PATH once (the installer prints the exact line for your shell, for zsh `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc`) and open a new terminal.
 
 **Uninstall** (your data in `~/.financial-dashboard/data`, `backups` and `logs` stays):
 
@@ -28,7 +28,24 @@ curl -fsSL https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashb
 
 Add `--purge` to delete the data too (it asks you to type `delete` first). Windows and the details: [Uninstalling](docs/OPERATIONS.md#uninstalling).
 
-On Windows, in PowerShell: `irm https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashboard/main/scripts/install.ps1 | iex`. Details and options: [Installing with one command](docs/OPERATIONS.md#installing-with-one-command).
+**Windows** (PowerShell; the same one-command install, with a copy button on the box below):
+
+```
+irm https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashboard/main/scripts/install.ps1 | iex
+```
+
+Details and options: [Installing with one command](docs/OPERATIONS.md#installing-with-one-command).
+
+**Start it on Windows** (the installer puts everything in `%LOCALAPPDATA%\FinancialDashboard`):
+
+1. Press `Win + R`, type `%LOCALAPPDATA%\FinancialDashboard` and press Enter. At first it holds only `financial-dashboard.cmd` and `financial-dashboard-app.exe`; `data\`, `backups\` and `logs\` appear after the first start.
+2. Double-click **`financial-dashboard.cmd`** (not the `.exe`: the `.cmd` runs the app from this folder and opens the browser). Or use the **Financial Dashboard** shortcut the installer put on your Desktop and in the Start menu.
+3. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**; if a firewall prompt appears, allow it for private networks.
+4. A console window opens and stays open: it is the app, so leave it open.
+5. After about 8 seconds the browser opens `http://localhost:8080/`; if it does not, open that address yourself. The first time, it asks you to set a password (8 characters or more) and then offers the setup wizard.
+6. To stop the app press `Ctrl+C` in the console window, or close it.
+
+Always start it from this folder (the `.cmd` or the shortcut does), because the app keeps `data\`, `backups\` and `logs\` in the folder it starts from; the `.exe` started from another folder makes a new, empty database. From PowerShell: `cd $env:LOCALAPPDATA\FinancialDashboard` then `.\financial-dashboard.cmd` (in a window opened after the install, plain `financial-dashboard` works from anywhere). If nothing happens, start it from PowerShell so the console stays open and shows the error; if the console says port 8080 is in use, run `.\financial-dashboard.cmd --server.port=9090` and open `http://localhost:9090/`.
 
 Or download by hand: each release on the [Releases page](https://github.com/vinaykumar-pulipyata/FinancialDashboard/releases) has a self-contained executable for **Linux (x64 and arm64), macOS (Apple silicon) and Windows (x64)**, each with a `.sha256` checksum file. There is no build for Intel Macs. Put the file in a folder of its own (it keeps `data/`, `backups/` and `logs/` next to where you start it) and run it, then open `http://localhost:8080/`. How to open it on each system, and checking the download: [Running the downloaded executable](docs/OPERATIONS.md#running-the-downloaded-executable). The current release is [v0.1.1](https://github.com/vinaykumar-pulipyata/FinancialDashboard/releases/tag/v0.1.1).
 

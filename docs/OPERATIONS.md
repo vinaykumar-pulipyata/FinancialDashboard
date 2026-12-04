@@ -109,8 +109,26 @@ Piping a script into `sh` runs whatever it says, so read it first if you like: `
   | `~/.local/bin/financial-dashboard` | a link to the launcher (if `~/.local/bin` is not on your PATH it says so and prints the line to add) |
 
   An earlier Java-based install in the same folder (`app.jar`) is left alone; its old launcher is saved as `financial-dashboard.previous`, and the data is shared. Running the script again is an upgrade.
+- **Desktop icon (macOS):** the installer also makes `~/Desktop/Financial Dashboard.app`, a small app with the icon that opens Terminal and runs `financial-dashboard`; it holds no program of its own, so it needs no signing. `FINANCIAL_DASHBOARD_NO_SHORTCUT=1` skips it and `--uninstall` removes it. The icon files are in `assets/icon/` (`Icon.png` is the original, `Icon-transparent.png` has the background removed, `Icon.ico` for Windows and `Icon.icns` for macOS); the installers download the icon from there. Linux gets no shortcut.
 - **Options** (after `sh -s --`): `--version v0.1.0-rc1` installs that release, `--dir DIR` uses another folder, `--dry-run` only says what it would do, `--uninstall` removes the program and the command (the data stays; `--purge` deletes it too, after asking: see [Uninstalling](#uninstalling)). The same through the environment: `FINANCIAL_DASHBOARD_VERSION`, `FINANCIAL_DASHBOARD_HOME`, `FINANCIAL_DASHBOARD_BIN_DIR`. Example: `curl -fsSL <address> | sh -s -- --version v0.1.0-rc1`.
-- **Windows:** `irm https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashboard/main/scripts/install.ps1 | iex` installs into `%LOCALAPPDATA%\FinancialDashboard` (the executable, a `financial-dashboard.cmd` launcher and, later, `data\`) and adds that folder to your user PATH; open a new window and run `financial-dashboard`. Options are environment variables (`FINANCIAL_DASHBOARD_VERSION`, `FINANCIAL_DASHBOARD_HOME`, `FINANCIAL_DASHBOARD_DRY_RUN=1`, `FINANCIAL_DASHBOARD_UNINSTALL=1`). The PowerShell script has not been run on Windows yet.
+- **Windows:** in PowerShell, run (the box has a copy button):
+
+  ```
+  irm https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashboard/main/scripts/install.ps1 | iex
+  ```
+
+  It installs into `%LOCALAPPDATA%\FinancialDashboard` (the executable, a `financial-dashboard.cmd` launcher and, later, `data\`) and adds that folder to your user PATH; open a new window and run `financial-dashboard`. Options are environment variables (`FINANCIAL_DASHBOARD_VERSION`, `FINANCIAL_DASHBOARD_HOME`, `FINANCIAL_DASHBOARD_DRY_RUN=1`, `FINANCIAL_DASHBOARD_UNINSTALL=1`). The PowerShell script has not been run on Windows yet. **Desktop shortcut:** the Windows installer also puts a **Financial Dashboard** shortcut with the icon on the Desktop and in the Start menu (it starts `financial-dashboard.cmd` in the install folder); `FINANCIAL_DASHBOARD_NO_SHORTCUT=1` skips it and uninstalling removes it. The shortcut code has not been run on Windows yet.
+
+  **Starting it on Windows**, step by step:
+
+   1. Press `Win + R`, type `%LOCALAPPDATA%\FinancialDashboard` and press Enter. At first it holds only `financial-dashboard.cmd` and `financial-dashboard-app.exe`; `data\`, `backups\` and `logs\` appear after the first start.
+   2. Double-click **`financial-dashboard.cmd`** (not the `.exe`: the `.cmd` runs the app from this folder and opens the browser). Or use the **Financial Dashboard** shortcut the installer put on your Desktop and in the Start menu.
+   3. If Windows says "Windows protected your PC", choose **More info**, then **Run anyway**; if a firewall prompt appears, allow it for private networks.
+   4. A console window opens and stays open: it is the app, so leave it open.
+   5. After about 8 seconds the browser opens `http://localhost:8080/`; if it does not, open that address yourself. The first time, it asks you to set a password (8 characters or more) and then offers the setup wizard.
+   6. To stop the app press `Ctrl+C` in the console window, or close it.
+
+   Always start it from this folder (the `.cmd` or the shortcut does), because the app keeps `data\`, `backups\` and `logs\` in the folder it starts from; the `.exe` started from another folder makes a new, empty database. From PowerShell: `cd $env:LOCALAPPDATA\FinancialDashboard` then `.\financial-dashboard.cmd` (in a window opened after the install, plain `financial-dashboard` works from anywhere). If nothing happens, start it from PowerShell so the console stays open and shows the error; if the console says port 8080 is in use, run `.\financial-dashboard.cmd --server.port=9090` and open `http://localhost:9090/`.
 - **Tested:** `scripts/test-install.sh` (run by CI) installs a fake release into a temporary home: the install, an upgrade over an older install with data in it, a wrong checksum and the uninstall. The shell installer has been run for real on the author's Mac against `v0.1.1` (download, checksum, upgrade over a Java-based install); `install.ps1` has not been run on Windows yet. The installer never changes your PATH: start with `~/.local/bin/financial-dashboard` until you add that folder yourself.
 
 ## Uninstalling

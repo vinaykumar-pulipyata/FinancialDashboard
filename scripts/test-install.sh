@@ -20,11 +20,12 @@ case "$asset" in financial-dashboard-linux-x64|financial-dashboard-linux-arm64|f
 REL="$TMP/release"; mkdir -p "$REL"
 printf '#!/bin/sh\necho "fake app in $(pwd) with: $*"\n' > "$REL/$asset"
 if command -v sha256sum >/dev/null 2>&1; then ( cd "$REL" && sha256sum "$asset" > "$asset.sha256" ); else ( cd "$REL" && shasum -a 256 "$asset" > "$asset.sha256" ); fi
+echo icon > "$REL/Icon.icns"
 export FINANCIAL_DASHBOARD_BASE_URL="file://$REL"
 
 # an older Java-style install with data in it
 H="$TMP/home"; D="$H/.financial-dashboard"
-mkdir -p "$D/data"; echo jar > "$D/app.jar"; echo "my data" > "$D/data/financialdb.mv.db"
+mkdir -p "$H/Desktop" "$D/data"; echo jar > "$D/app.jar"; echo "my data" > "$D/data/financialdb.mv.db"
 printf '#!/bin/sh\nexec java -jar app.jar\n' > "$D/financial-dashboard"
 
 HOME="$H" sh "$SCRIPT" >/dev/null 2>&1; check "the installer succeeds" 0 $?
@@ -36,6 +37,19 @@ check "the old data is untouched" "my data" "$(cat "$D/data/financialdb.mv.db")"
 check "the old jar is untouched" "jar" "$(cat "$D/app.jar")"
 out="$(HOME="$H" "$H/.local/bin/financial-dashboard" --server.port=1 2>&1 | head -1)"
 case "$out" in "fake app in $D with: --server.port=1") ok "the command starts the app from its own folder with the options" ;; *) bad "the command printed: $out" ;; esac
+
+# the Desktop shortcut: a small app on macOS (with the icon), nothing elsewhere
+APP="$H/Desktop/Financial Dashboard.app"
+if [ "$(uname -s)" = Darwin ]; then
+    [ -x "$APP/Contents/MacOS/FinancialDashboard" ] && grep -q "$D/financial-dashboard" "$APP/Contents/MacOS/FinancialDashboard" && ok "the Desktop app starts the launcher" || bad "the Desktop app is missing or wrong"
+    [ -f "$APP/Contents/Info.plist" ] && grep -q CFBundleIconFile "$APP/Contents/Info.plist" && ok "the Desktop app has an Info.plist with an icon" || bad "the Info.plist is missing"
+    check "the icon was fetched" "icon" "$(cat "$APP/Contents/Resources/Icon.icns" 2>/dev/null)"
+else
+    [ ! -e "$APP" ] && ok "no Desktop app on this system (macOS only)" || bad "a Desktop app was made on a non-macOS system"
+fi
+FINANCIAL_DASHBOARD_NO_SHORTCUT=1 HOME="$TMP/hn" sh "$SCRIPT" >/dev/null 2>&1; mkdir -p "$TMP/hn/Desktop"
+FINANCIAL_DASHBOARD_NO_SHORTCUT=1 HOME="$TMP/hn" sh "$SCRIPT" >/dev/null 2>&1
+[ ! -e "$TMP/hn/Desktop/Financial Dashboard.app" ] && ok "FINANCIAL_DASHBOARD_NO_SHORTCUT=1 makes no shortcut" || bad "a shortcut was made although it was switched off"
 
 HOME="$H" sh "$SCRIPT" >/dev/null 2>&1; check "installing again (an upgrade) succeeds" 0 $?
 check "the data survives an upgrade" "my data" "$(cat "$D/data/financialdb.mv.db")"
@@ -56,6 +70,7 @@ HOME="$TMP/h2" sh "$SCRIPT" >/dev/null 2>&1; rc=$?
 HOME="$H" sh "$SCRIPT" --uninstall >/dev/null 2>&1
 [ ! -e "$D/financial-dashboard-app" ] && [ ! -e "$H/.local/bin/financial-dashboard" ] && ok "uninstall removes the program and the command" || bad "uninstall left files"
 check "uninstall keeps the data" "my data" "$(cat "$D/data/financialdb.mv.db")"
+[ ! -e "$APP" ] && ok "uninstall removes the Desktop shortcut" || bad "uninstall left the Desktop shortcut"
 
 
 # ---- uninstall --purge: asks first, refuses without a terminal, deletes only the data

@@ -17,6 +17,8 @@
 #   ~/.financial-dashboard/financial-dashboard       the launcher: opens the browser and starts the app from this folder
 #   ~/.financial-dashboard/data, backups, logs       your data, made by the app on its first start; never deleted or replaced
 #   ~/.local/bin/financial-dashboard                 a link to the launcher
+#   ~/Desktop/Financial Dashboard.app                (macOS only) a small app with the icon: double-click to open Terminal running the launcher;
+#                                                    FINANCIAL_DASHBOARD_NO_SHORTCUT=1 skips it
 set -eu
 
 REPO="vinaykumar-pulipyata/FinancialDashboard"
@@ -24,6 +26,9 @@ VERSION="${FINANCIAL_DASHBOARD_VERSION:-latest}"
 HOME_DIR="${FINANCIAL_DASHBOARD_HOME:-$HOME/.financial-dashboard}"
 BIN_DIR="${FINANCIAL_DASHBOARD_BIN_DIR:-$HOME/.local/bin}"
 BASE_URL="${FINANCIAL_DASHBOARD_BASE_URL:-}"      # for tests: a folder or address that holds the files
+DESKTOP_DIR="${FINANCIAL_DASHBOARD_DESKTOP:-$HOME/Desktop}"   # where the macOS shortcut goes (tests point it elsewhere)
+NO_SHORTCUT="${FINANCIAL_DASHBOARD_NO_SHORTCUT:-0}"
+APP_NAME="Financial Dashboard.app"
 DRY_RUN=0
 UNINSTALL=0
 PURGE=0
@@ -56,6 +61,10 @@ if [ "$UNINSTALL" = 1 ]; then
             if [ "$DRY_RUN" = 1 ]; then say "  would remove $f"; else rm -f "$f"; say "  removed $f"; fi
         fi
     done
+    shortcut="$DESKTOP_DIR/$APP_NAME"
+    if [ -f "$shortcut/Contents/MacOS/FinancialDashboard" ]; then   # only our own app, never a folder that merely has this name
+        if [ "$DRY_RUN" = 1 ]; then say "  would remove $shortcut"; else rm -rf "$shortcut"; say "  removed $shortcut"; fi
+    fi
     link="$BIN_DIR/financial-dashboard"
     if [ -L "$link" ]; then
         if [ "$DRY_RUN" = 1 ]; then say "  would remove $link"; else rm -f "$link"; say "  removed $link"; fi
@@ -129,6 +138,7 @@ say "System:      $os $arch"
 say "Release:     $VERSION"
 say "Download:    $base/$asset"
 say "Install in:  $HOME_DIR  (command: $BIN_DIR/financial-dashboard)"
+if [ "$os" = macos ] && [ "$NO_SHORTCUT" != 1 ]; then say "Shortcut:    $DESKTOP_DIR/$APP_NAME"; fi
 if [ "$DRY_RUN" = 1 ]; then say "(dry run: nothing was downloaded or changed)"; exit 0; fi
 
 # ---------------------------------------------------------------------------------------------- download and check
@@ -188,6 +198,36 @@ exec "$HOME_DIR/financial-dashboard-app" "\$@"
 EOF
 chmod +x "$HOME_DIR/financial-dashboard"
 ln -sf "$HOME_DIR/financial-dashboard" "$BIN_DIR/financial-dashboard"
+
+# macOS: a small app on the Desktop (a real icon in Finder and the Dock). It only opens Terminal and runs the launcher above, so it holds no
+# program of its own and needs no signing. Not being able to make it never fails the install.
+if [ "$os" = macos ] && [ "$NO_SHORTCUT" != 1 ]; then
+    app="$DESKTOP_DIR/$APP_NAME"
+    if [ -d "$DESKTOP_DIR" ] && rm -rf "$app" && mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" 2>/dev/null; then
+        cat > "$app/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>Financial Dashboard</string>
+<key>CFBundleIdentifier</key><string>com.learning.financialdashboard.shortcut</string>
+<key>CFBundleExecutable</key><string>FinancialDashboard</string>
+<key>CFBundleIconFile</key><string>Icon</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+</dict></plist>
+PLIST
+        cat > "$app/Contents/MacOS/FinancialDashboard" <<LAUNCH
+#!/bin/sh
+osascript -e 'tell application "Terminal"' -e 'activate' -e 'do script "exec \"$HOME_DIR/financial-dashboard\""' -e 'end tell'
+LAUNCH
+        chmod +x "$app/Contents/MacOS/FinancialDashboard"
+        icon_base="${BASE_URL:+${BASE_URL%/}}"; icon_base="${icon_base:-https://raw.githubusercontent.com/$REPO/main/assets/icon}"
+        fetch "$icon_base/Icon.icns" "$app/Contents/Resources/Icon.icns" 2>/dev/null || say "(the icon could not be downloaded; the shortcut has the plain app icon)"
+        touch "$app"
+        say "Desktop shortcut: $app  (double-click it to start; FINANCIAL_DASHBOARD_NO_SHORTCUT=1 skips it)"
+    else
+        say "(no Desktop shortcut: $DESKTOP_DIR is not available)"
+    fi
+fi
 
 say ""
 say "Installed. Start it with:  financial-dashboard"
