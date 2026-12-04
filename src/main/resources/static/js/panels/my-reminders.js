@@ -129,9 +129,9 @@ export function reminderSection(day) {
         const ticked = isRepeating(r) && occurrenceDone(r, day);
         const lead = isRepeating(r) ? reminderCheckbox({ id: r.id, title: r.title, done: ticked }, day) : reminderCheckbox(r);
         const row = el("div", { className: "reminder-row" + (r.done || ticked ? " done" : "") + (isRepeating(r) ? " repeating" : "") }, lead, text);
-        if (isRepeating(r)) row.append(el("span", { className: "reminder-when", textContent: "🔁 " + REPEAT_LABELS[r.repeat] }));
-        if (ticked) row.append(el("span", { className: "reminder-when", textContent: "done " + formatDate(r.completions[day]) }));
-        if (r.done && r.doneOn) row.append(el("span", { className: "reminder-when", textContent: "done " + formatDate(r.doneOn) }));
+        if (isRepeating(r)) row.append(el("span", { className: "reminder-when rw-repeat", textContent: "🔁 " + REPEAT_LABELS[r.repeat] }));
+        if (ticked) row.append(el("span", { className: "reminder-when rw-done", textContent: "done " + formatDate(r.completions[day]) }));
+        if (r.done && r.doneOn) row.append(el("span", { className: "reminder-when rw-done", textContent: "done " + formatDate(r.doneOn) }));
         const remove = el("button", { className: "reminder-delete", type: "button", textContent: "🗑️", title: "Delete this reminder" });
         remove.setAttribute("aria-label", "Delete " + r.title);
         remove.addEventListener("click", () => removeReminder(r.id).catch(err => alert(err.message)));

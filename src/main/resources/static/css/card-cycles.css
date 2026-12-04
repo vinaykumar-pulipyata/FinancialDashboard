@@ -1,6 +1,7 @@
 /* Credit card cycles under a card's row in the Accounts view: a fold, then one block per statement cycle. */
 
 .cc-block { margin: -2px 0 10px 14px; }
+.cc-heading { padding: 4px 2px; color: var(--accent); font-size: 13px; font-weight: 600; }
 .cc-toggle { background: none; border: 0; padding: 4px 2px; color: var(--accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .cc-note { margin: 4px 0 6px; font-size: 12px; color: var(--muted); }
 .cc-cycle { margin-top: 6px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; }

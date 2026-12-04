@@ -10,6 +10,7 @@ import { openEditAccount, openWriteOffDebt } from "./edit-account.js";
 import { efTile, emergencyCard, monthYear } from "./emergency-fund.js";
 import { cardCyclesBlock } from "./card-cycles.js";
 import { loanTransactionsBlock } from "./loan-block.js";
+import { liabilityToggle } from "./liability-fold.js";
 import { loanProgress } from "./loan-calc.js";
 import { ledgerCard } from "./ledger.js";
 import { openLiabilityPayment } from "./liability-payment.js";
@@ -208,6 +209,7 @@ function accountRow(a, byId) {
         toggle.addEventListener("click", () => { receivablesExpanded = !receivablesExpanded; renderAccounts(); });
         row.querySelector(".name").prepend(toggle);
     }
+    if (a.id != null && (a.type === "CREDIT_CARD" || a.type === "DEBT")) row.querySelector(".name").prepend(liabilityToggle(a, renderAccounts));   // opens the cycles / transactions below
     const banner = a.id != null && a.type === "GOAL_FUND"
         ? fenceBanner({ id: a.id, name: a.name, reached: goalTargetReached(a), fenced: a.ringFenced }) : null;
     const stats = goalStats(a);
