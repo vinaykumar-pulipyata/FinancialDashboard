@@ -1,4 +1,4 @@
-/* Credit card cycles, under a card's row in the Accounts view (Liabilities level): a fold "Statement cycles" that shows one cycle at a
+/* Credit card cycles, under a card's row in the Accounts view (Liabilities level): shown when the card's name is opened, it shows one cycle at a
    time with ‹ › to page between them (‹ goes to the one before, › to the next; it opens on the cycle running now). A cycle shows its
    dates, what the bill was and whether it was paid, and its transactions, in pages like the Transactions list, with chips for All, Spent
    and Paid into the card. The rows are the ones of the Transactions list, so each shows the card's remaining balance after it. The sums are in card-cycles-calc.js.
@@ -7,9 +7,9 @@
 import { cardDueDays, cardStatementDays, transactions } from "../core/state.js";
 import { el, isoDay, rupees } from "../core/util.js";
 import { cardCycles } from "./card-cycles-calc.js";
+import { liabilityOpen } from "./liability-fold.js";
 import { txnRowElement } from "./transactions.js";
 
-const blocksOpen = new Set();    // card ids whose fold is open, until the page is reloaded
 const cyclePage = new Map();     // card id -> which cycle is on show, 0 = the newest (the one running)
 
 const cycleDay = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short" });
@@ -105,16 +105,10 @@ function cycleBlock(card, cycles, index, redraw) {
     return box;
 }
 
-/* The fold for one credit card. redraw() draws the Accounts view again after a click. */
+/* The cycles of one credit card, shown under its row while its name is opened (liability-fold.js); null while it is closed. */
 export function cardCyclesBlock(card, redraw) {
-    const open = blocksOpen.has(card.id);
-    const toggle = el("button", { className: "cc-toggle", type: "button", textContent: `Statement cycles ${open ? "▾" : "▸"}`,
-        title: "The card's transactions by statement cycle" });
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.addEventListener("click", () => { open ? blocksOpen.delete(card.id) : blocksOpen.add(card.id); redraw(); });
-    const block = el("div", { className: "cc-block" }, toggle);
-    if (!open) return block;
-
+    if (!liabilityOpen(card.id)) return null;
+    const block = el("div", { className: "cc-block" }, el("div", { className: "cc-heading", textContent: "Statement cycles" }));
     const { grouped, cycles } = cardCycles({ card, statementDay: cardStatementDays.get(card.id), dueDay: cardDueDays.get(card.id), transactions, today: isoDay(new Date()) });
     if (!grouped) block.append(el("div", { className: "cc-note", textContent: "No statement day is set for this card, so the cycles are calendar months. Set one with the ✏️." }));
     const index = Math.min(Math.max(cyclePage.get(card.id) || 0, 0), cycles.length - 1);   // new transactions can change how many there are

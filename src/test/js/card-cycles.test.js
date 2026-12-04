@@ -62,7 +62,7 @@ test("with no statement day the cycles are calendar months, and the result says 
 
 /* The fold under the card's row */
 function view() {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/card-cycles-calc.js", "panels/card-cycles.js");
+    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/card-cycles-calc.js", "panels/liability-fold.js", "panels/card-cycles.js");
     p.run(`var redraws = 0; var redraw = () => { redraws++; };
         function txnRowElement(t) { return el("div", { className: "txn-row" }, "row " + t.id); }
         var today = isoDay(new Date());
@@ -74,14 +74,14 @@ function view() {
 
 test("the fold is closed at first; opening it shows the cycle running now, with ‹ › to page back", () => {
     const p = view();
-    const closed = p.raw("cardCyclesBlock(card, redraw)");
-    assert.equal(closed.find(n => n.className.startsWith("cc-cycle")).length, 0);
-    const toggle = closed.find(n => n.className === "cc-toggle")[0];
+    assert.equal(p.raw("cardCyclesBlock(card, redraw)"), null, "nothing under a closed card");
+    const toggle = p.raw("liabilityToggle(card, redraw)");
     assert.equal(toggle.getAttribute("aria-expanded"), "false");
     toggle.fire("click");
     assert.equal(p.run("redraws"), 1, "a click asks for the Accounts view to be drawn again");
 
     const open = p.raw("cardCyclesBlock(card, redraw)");
+    assert.equal(open.find(n => n.className === "cc-heading")[0].textContent, "Statement cycles", "the sub heading stays once open");
     const blocks = open.find(n => n.className.startsWith("cc-cycle"));
     assert.equal(blocks.length, 1, "one cycle at a time");
     assert.ok(blocks[0].className.includes("current"), "it opens on the one running");
@@ -95,7 +95,7 @@ test("the fold is closed at first; opening it shows the cycle running now, with 
 
 test("‹ shows the cycle before and › the next, the pager stops at both ends, and the page is kept across a redraw", () => {
     const p = view();
-    p.raw("cardCyclesBlock(card, redraw)").find(n => n.className === "cc-toggle")[0].fire("click");
+    p.raw("liabilityToggle(card, redraw)").fire("click");
     const label = () => p.raw("cardCyclesBlock(card, redraw)").find(n => n.className === "cc-dates")[0].textContent;
     const nav = () => p.raw("cardCyclesBlock(card, redraw)").find(n => n.className === "cc-nav");
     const newest = label();
@@ -118,7 +118,7 @@ function busy() {
     p.run(`transactions = [];
         for (let i = 1; i <= 25; i++) transactions.push({ id: i, date: today, fromAccountId: 1, toAccountId: null, amount: 10 });
         transactions.push({ id: 100, date: today, fromAccountId: 2, toAccountId: 1, amount: 50 }, { id: 101, date: today, fromAccountId: 2, toAccountId: 1, amount: 60 });`);
-    p.raw("cardCyclesBlock(card, redraw)").find(n => n.className === "cc-toggle")[0].fire("click");
+    p.raw("liabilityToggle(card, redraw)").fire("click");
     return p;
 }
 const open = p => p.raw("cardCyclesBlock(card, redraw)");
@@ -167,7 +167,7 @@ test("chips narrow the cycle to what was spent or what was paid into the card, n
 test("a cycle with no transactions says so and has no pager", () => {
     const p = view();
     p.run(`transactions = []`);
-    p.raw("cardCyclesBlock(card, redraw)").find(n => n.className === "cc-toggle")[0].fire("click");
+    p.raw("liabilityToggle(card, redraw)").fire("click");
     const block = open(p);
     assert.match(block.allText, /Nothing in this cycle\./);
     assert.equal(block.find(n => n.className === "pager").length, 0);

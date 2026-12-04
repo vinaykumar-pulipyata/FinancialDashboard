@@ -5,7 +5,7 @@ const { createPage } = require("./harness");
 /* A loan row: how much of it is repaid (a bar and a line), and a fold with its transactions under it, as a credit card has. */
 function page() {
     const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/transaction-tags.js", "core/split-calc.js", "panels/split-form.js", "panels/transaction-form.js",
-        "panels/loan-calc.js", "panels/loan-block.js", "panels/accounts.js");
+        "panels/loan-calc.js", "panels/liability-fold.js", "panels/loan-block.js", "panels/accounts.js");
     p.run(`function isPortfolioAccount() { return false; } function isJewelleryAccount() { return false; } function isRecurringDepositAccount() { return false; } function clientLog() {}
         function openEditAccount() {}  function showTransactionsFor() {}  function openLiabilityPayment() { return Promise.resolve(); }
         function txnRowElement(t) { const n = el("div", { className: "txn-row" }); n.dataset.txnId = t.id; return n; }
@@ -65,7 +65,7 @@ test("a loan with nothing left shows Closed and no Pay button; one still owing k
     const done = loan(p, ", openingBalance: 100000.02, balance: 0");
     assert.ok(done.allText.includes("Closed") && done.allText.includes("· closed"), done.allText);
     assert.ok(!done.find(n => n.tag === "button").some(b => b.textContent === "Pay"), "nothing more to pay");
-    assert.ok(done.find(n => String(n.className).includes("account-row closed")).length > 0, "marked closed");
+    assert.ok(String(done.className).includes("account-row closed") || done.find(n => String(n.className).includes("account-row closed")).length > 0, "marked closed");
     const open = loan(p);
     assert.ok(open.find(n => n.tag === "button").some(b => b.textContent === "Pay"));
     assert.ok(!open.allText.includes("Closed"));
@@ -74,32 +74,33 @@ test("a loan with nothing left shows Closed and no Pay button; one still owing k
     assert.ok(!card.allText.includes("Closed"));
 });
 
-test("the transactions fold starts closed, shows how many there are, and then lists the loan's own rows, newest first", () => {
+test("the loan's name has a toggle: closed at first, then the loan's own rows are listed under it, newest first", () => {
     const p = page();
-    const fold = n => n.find(x => x.tag === "button" && String(x.textContent).startsWith("Transactions"))[0];
+    const toggle = n => n.find(x => x.tag === "button" && String(x.className).includes("ledger-toggle"))[0];
     const closed = loan(p);
-    assert.equal(fold(closed).textContent, "Transactions (3) ▸");
-    assert.equal(fold(closed).attrs["aria-expanded"], "false");
+    assert.equal(toggle(closed).textContent, "▸");
+    assert.equal(toggle(closed).attrs["aria-expanded"], "false");
     assert.equal(closed.find(n => n.className === "txn-row").length, 0);
 
-    fold(closed).fire("click");
+    toggle(closed).fire("click");
     assert.equal(p.run("redraws"), 1, "the Accounts view is drawn again");
     const open = loan(p);
-    assert.equal(fold(open).textContent, "Transactions (3) ▾");
+    assert.equal(toggle(open).textContent, "▾");
     assert.deepEqual(open.find(n => n.className === "txn-row").map(n => n.dataset.txnId), [3, 2, 1], "only this loan's rows, newest first");
     assert.ok(open.allText.includes("Showing 1–3 of 3"));
+    assert.equal(open.find(n => n.className === "cc-heading")[0].textContent, "Transactions (3)", "the sub heading stays once open");
 });
 
 test("a loan with nothing recorded points to the Pay button", () => {
     const p = page();
-    p.run(`transactions = []; loanBlocksOpen.add(6)`);
+    p.run(`transactions = []; liabilitiesOpen.add(6)`);
     assert.ok(loan(p).allText.includes("Nothing recorded on this loan yet. Use Pay to record a payment."));
 });
 
 test("a long list is paged like the Transactions list", () => {
     const p = page();
     p.run(`transactions = Array.from({ length: 23 }, (_, i) => ({ id: i + 1, date: "2026-01-" + String(i + 1).padStart(2, "0"), kind: "EXPENSE", fromAccountId: 1, toAccountId: 6, amount: 100 }));
-        loanBlocksOpen.add(6)`);
+        liabilitiesOpen.add(6)`);
     const first = loan(p);
     assert.equal(first.find(n => n.className === "txn-row").length, 10);
     assert.ok(first.allText.includes("Showing 1–10 of 23") && first.allText.includes("Page 1 of 3"), first.allText);
