@@ -11,6 +11,8 @@
 #   $env:FINANCIAL_DASHBOARD_PURGE = "1"                  with UNINSTALL: also delete your data (data, backups, logs); asks you to type "delete" first
 #   $env:FINANCIAL_DASHBOARD_YES = "1"                    with PURGE: do not ask (for scripts: there is no way back)
 #
+#   $env:FINANCIAL_DASHBOARD_NO_SHORTCUT = "1"            do not put a "Financial Dashboard" shortcut (with the icon) on the Desktop and in the Start menu
+#
 # Where things go: the executable (financial-dashboard-app.exe), the launcher (financial-dashboard.cmd) and, once the app has run,
 # data\, backups\ and logs\ all sit in that one folder; the folder is added to your user PATH.
 
@@ -25,6 +27,11 @@ $Uninstall = $env:FINANCIAL_DASHBOARD_UNINSTALL -eq '1'
 $Purge = $env:FINANCIAL_DASHBOARD_PURGE -eq '1'
 $Yes = $env:FINANCIAL_DASHBOARD_YES -eq '1'
 $BaseUrl = $env:FINANCIAL_DASHBOARD_BASE_URL          # for tests: a folder or address that holds the files
+$NoShortcut = $env:FINANCIAL_DASHBOARD_NO_SHORTCUT -eq '1'
+# where the two shortcuts go (tests point them at temporary folders)
+$DesktopDir = if ($env:FINANCIAL_DASHBOARD_DESKTOP) { $env:FINANCIAL_DASHBOARD_DESKTOP } else { [Environment]::GetFolderPath('Desktop') }
+$StartMenuDir = if ($env:FINANCIAL_DASHBOARD_START_MENU) { $env:FINANCIAL_DASHBOARD_START_MENU } else { [Environment]::GetFolderPath('Programs') }
+$LinkName = 'Financial Dashboard.lnk'
 
 function Fail($message) { Write-Host "Error: $message" -ForegroundColor Red; throw $message }
 
@@ -33,8 +40,8 @@ if ($Purge -and -not $Uninstall) { Fail "FINANCIAL_DASHBOARD_PURGE only goes wit
 if ($Uninstall) {
     if ($Purge) { Write-Host "Removing the program and the command, and deleting your data on request (see below)." }
     else { Write-Host "Removing the program and the command. Your data (data, backups, logs in $HomeDir) is left alone." }
-    foreach ($f in 'financial-dashboard-app.exe', 'financial-dashboard.cmd') {
-        $p = Join-Path $HomeDir $f
+    foreach ($p in @((Join-Path $HomeDir 'financial-dashboard-app.exe'), (Join-Path $HomeDir 'financial-dashboard.cmd'), (Join-Path $HomeDir 'financial-dashboard.ico'),
+                     (Join-Path $DesktopDir $LinkName), (Join-Path $StartMenuDir $LinkName))) {
         if (Test-Path $p) { if ($DryRun) { Write-Host "  would remove $p" } else { Remove-Item $p -Force; Write-Host "  removed $p" } }
     }
     # the installer put the folder on the user PATH: take it off again
@@ -115,6 +122,26 @@ start "" /b cmd /c "timeout /t 8 /nobreak >nul & start http://localhost:8080/"
 "%~dp0financial-dashboard-app.exe" %*
 "@
     Set-Content -Path (Join-Path $HomeDir 'financial-dashboard.cmd') -Value $cmd -Encoding ASCII
+
+    # The shortcut (Desktop and Start menu) starts the launcher in its own folder, with the icon. Not being able to make it never fails the install.
+    if (-not $NoShortcut) {
+        try {
+            $iconBase = if ($BaseUrl) { $base } else { "https://raw.githubusercontent.com/$Repo/main/assets/icon" }
+            $ico = Join-Path $HomeDir 'financial-dashboard.ico'
+            try { Invoke-WebRequest -UseBasicParsing -Uri "$iconBase/Icon.ico" -OutFile $ico } catch { $ico = $null; Write-Host "(the icon could not be downloaded; the shortcut has the plain icon)" }
+            $shell = New-Object -ComObject WScript.Shell
+            foreach ($dir in @($DesktopDir, $StartMenuDir)) {
+                if (-not $dir -or -not (Test-Path $dir)) { continue }
+                $link = $shell.CreateShortcut((Join-Path $dir $LinkName))
+                $link.TargetPath = Join-Path $HomeDir 'financial-dashboard.cmd'
+                $link.WorkingDirectory = $HomeDir
+                $link.Description = 'Financial Dashboard'
+                if ($ico) { $link.IconLocation = "$ico,0" }
+                $link.Save()
+                Write-Host "Shortcut:    $(Join-Path $dir $LinkName)"
+            }
+        } catch { Write-Host "(no shortcut: $($_.Exception.Message))" }
+    }
 
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
     if (-not (($userPath -split ';') -contains $HomeDir)) {

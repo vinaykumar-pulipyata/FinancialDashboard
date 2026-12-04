@@ -35,3 +35,10 @@ test("at most NOTE_SUGGESTIONS notes are offered", () => {
     p.run(`transactions = Array.from({ length: 40 }, (_, i) => ({ id: i, kind: "EXPENSE", categoryId: 9, note: "note " + i }))`);
     assert.equal(p.run(`previousNotes("EXPENSE", "9", "").length`), 15);
 });
+
+test("notes that differ only in capitals or spacing are offered once, under the spelling used most, and counted together", () => {
+    const p = page();
+    p.run(`const n = (id, note) => ({ id, kind: "EXPENSE", categoryId: 9, note });
+        transactions = [n(1, "chicken meat"), n(2, "Chicken Meat"), n(3, "Chicken  Meat"), n(4, "chicken meat"), n(5, "Eggs"), n(6, "eggs"), n(7, "Eggs"), n(8, "Eggs"), n(9, "Tea")]`);
+    assert.deepEqual(p.run(`previousNotes("EXPENSE", "9", "")`), ["chicken meat", "Eggs", "Tea"], "4 each in all, so the first group seen comes first, and a tie of spellings goes to the first seen; Eggs has the most uses");
+});
