@@ -62,3 +62,8 @@ import-review/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Installed AI skills (impeccable, ui-ux-pro-max, frontend-design, ...)
+.claude/skills/
+skills-lock.json
+.github/hooks/impeccable.json
