@@ -1,0 +1,26 @@
+/* Health at a glance (Net worth view): three small rings beside the figures. Colours say the state, and the words beside each ring say it too. */
+.nw-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 32px; align-items: start; margin-bottom: 18px; }
+.nw-top .nw-figures { margin-bottom: 0; }
+.nw-health { min-width: 0; padding: 14px 16px; border: 1px solid var(--color-hairline); border-radius: var(--radius-glass-sm, 14px); background: color-mix(in srgb, var(--color-surface) 60%, transparent); }
+.health-title { margin: 0 0 10px; font-size: var(--t-heading); font-weight: var(--fw-semibold); }
+.health-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.health-item { display: flex; align-items: center; gap: 14px; }
+.health-text { display: flex; flex-direction: column; min-width: 0; }
+.health-name { font-size: var(--t-caption); color: var(--color-muted); }
+.health-value { font-size: var(--t-heading); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.health-sub { font-size: var(--t-micro); color: var(--color-text-2); }
+.health-ring { flex: none; }
+.health-ring .track { fill: none; stroke: var(--track-to); stroke-width: 6; }
+.health-ring .arc { fill: none; stroke: var(--color-accent); stroke-width: 6; stroke-linecap: round; }
+.health-ring.good .arc { stroke: var(--color-pos); }
+.health-ring.ok .arc { stroke: var(--color-accent); }
+.health-ring.low .arc { stroke: var(--color-neg); }
+.health-item.none .health-value { color: var(--color-muted); font-weight: var(--fw-medium); }
+@media (prefers-reduced-motion: no-preference) {
+    .health-ring .arc.grow { animation: health-arc var(--dur-hero) var(--ease-out) both; }
+    @keyframes health-arc { from { stroke-dasharray: 0 999; } to { stroke-dasharray: var(--len) 999; } }
+}
+@media (max-width: 899px) {
+    .nw-top { grid-template-columns: minmax(0, 1fr); }
+    .nw-top .nw-figures { order: -1; }
+}

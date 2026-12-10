@@ -37,6 +37,7 @@ import { renderReminders } from "./panels/reminders.js";
 import { initSetupWizard, openSetupWizard, showDashboard } from "./panels/setup-wizard.js";
 import { initSummary, renderSummary } from "./panels/summary.js";
 import { initAllocation, renderAllocation } from "./panels/allocation.js";
+import { renderHealth } from "./panels/health.js";
 import { initTransactionForm } from "./panels/transaction-form.js";
 import { initTransactionSearch } from "./panels/transactions.js";
 import { initWorkspace } from "./panels/workspace.js";
@@ -114,6 +115,7 @@ async function loadAllData() {
 function render() {
     renderSummary();
     renderAllocation();
+    renderHealth();
     renderReminders();
     renderRemindersView();
     renderInsights();
