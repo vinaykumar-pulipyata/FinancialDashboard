@@ -8,9 +8,10 @@
    together. Built by code and found by class. */
 
 import { LIABILITIES } from "../core/constants.js";
-import { accounts } from "../core/state.js";
-import { $, balanceInr, countTo, el, emojiMark, rupees2, stopCount } from "../core/util.js";
+import { accounts, netWorthSeries, scrubbing, timeTravel } from "../core/state.js";
+import { $, balanceInr, countTo, el, emojiMark, glideTo, rupees2, stopCount } from "../core/util.js";
 import { infoTag } from "../core/popover.js";
+import { figuresAt } from "./time-calc.js";
 
 const NW_TIPS = {
     assets: "Everything you own and hold: cash, bank accounts, investments, gold, property, vehicles and goal funds. Money you have lent is not in it.",
@@ -53,9 +54,15 @@ export function totalDebt() { return splitAccounts().debt; }
 export function amountsRevealed() { return nwRevealed; }
 
 export function renderSummary() {
-    const { owned, receivables, debt, parts } = splitAccounts();
-    nwParts = parts;
-    Object.assign(nwFigures, { total: owned - debt, assets: owned, receivables, debt });   // receivables is shown, not counted
+    const past = timeTravel == null ? null : figuresAt(netWorthSeries, timeTravel);   // the time scrubber: the month-end figures the graph draws
+    if (past) {
+        nwParts = [];   // what Assets is made of is today's
+        Object.assign(nwFigures, { total: past.total, assets: past.assets, receivables: null, debt: past.debt });   // Receivables is not kept by month
+    } else {
+        const { owned, receivables, debt, parts } = splitAccounts();
+        nwParts = parts;
+        Object.assign(nwFigures, { total: owned - debt, assets: owned, receivables, debt });   // receivables is shown, not counted
+    }
     paintFigures();
 }
 
@@ -65,10 +72,12 @@ function paintFigures(justRevealed = false) {
     for (const key of Object.keys(nwFigures)) {
         const from = justRevealed ? 0 : nwShown[key];
         document.querySelectorAll(".js-nw-" + key).forEach(n => {
-            if (nwRevealed) countTo(n, from, nwFigures[key], rupees2);
-            else stopCount(n, NW_MASK);
+            if (!nwRevealed) stopCount(n, NW_MASK);
+            else if (nwFigures[key] == null) stopCount(n, "–");
+            else if (timeTravel != null || scrubbing) glideTo(n, nwFigures[key], rupees2, from);   // moving the scrubber: the figure glides after the handle, also on the way back to today
+            else countTo(n, from, nwFigures[key], rupees2);
         });
-        nwShown[key] = nwFigures[key];
+        nwShown[key] = nwFigures[key] ?? 0;
     }
     paintParts();
     const eye = $("nwEye");

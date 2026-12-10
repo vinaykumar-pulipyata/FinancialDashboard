@@ -122,5 +122,17 @@
 .lt-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .lt-pill { font-size: var(--t-micro); font-weight: var(--fw-semibold); padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); white-space: nowrap; }
 .lt-pill.bad { background: rgba(0, 0, 0, 0.28); }
-.lt-spark { position: absolute; right: 16px; top: 62px; width: 88px; height: 26px; opacity: 0.9; pointer-events: none; }
+.lt-foot { position: relative; }
+.lt-spark { position: absolute; right: 0; top: -3px; width: 84px; height: 22px; opacity: 0.9; pointer-events: none; }
 .lt-spark polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+/* Phase M: moving the time scrubber changes no layout. A tile always has the same parts; in the past (.in-past) the line, the market line and the month pill fade
+   out and the "Today" pill fades in over the same place (the pills share one grid cell). */
+.lt-pills { display: inline-grid; }
+.lt-pills > .lt-pill { grid-area: 1 / 1; justify-self: start; }
+.lt-pill.past { opacity: 0; }
+.level-tile.in-past .lt-pill.past { opacity: 1; }
+.level-tile.in-past .lt-pill.trend, .level-tile.in-past .lt-spark, .level-tile.in-past .lt-sub { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .lt-pill, .lt-spark, .lt-sub { transition: opacity var(--dur-base) var(--ease-out); }
+}

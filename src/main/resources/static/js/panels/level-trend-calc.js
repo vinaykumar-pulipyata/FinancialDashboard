@@ -24,9 +24,9 @@ export function trendMonths(today, months) {
 
 /* levelAccounts: the accounts that make up the tile's total ({ id, type, balance, balanceInr }). Returns
    { points: [rupees, ...] oldest first, total, change (this month's movement), previous (the total at the end of last month), percent (or null) }. */
-export function levelTrend(levelAccounts, transactions, today, months = 6) {
+/* [date, rupees] for every transaction that moved the level's total, and the total today. */
+function levelMoves(levelAccounts, transactions, today) {
     const total = levelAccounts.reduce((sum, a) => sum + (Number(a.balanceInr ?? a.balance) || 0), 0);
-    const ends = trendMonths(today, months);
     const byId = new Map(levelAccounts.map(a => {
         const balance = Number(a.balance), inr = Number(a.balanceInr ?? a.balance);
         return [a.id, { liability: LIABILITY_TYPES.has(a.type), rate: balance !== 0 && Number.isFinite(inr / balance) ? inr / balance : 1 }];
@@ -40,6 +40,18 @@ export function levelTrend(levelAccounts, transactions, today, months = 6) {
         if (to) delta += (to.liability ? -1 : 1) * Number(t.toAmount ?? t.amount) * to.rate;
         if (delta !== 0) moves.push([t.date, delta]);
     }
+    return { total, moves };
+}
+
+/* What the level's total was at the end of `endDate` ("yyyy-mm-dd"): today's total less everything that moved it since. Approximate in the same ways as levelTrend. */
+export function levelTotalAt(levelAccounts, transactions, today, endDate) {
+    const { total, moves } = levelMoves(levelAccounts, transactions, today);
+    return total - moves.filter(([date]) => date > endDate).reduce((sum, [, d]) => sum + d, 0);
+}
+
+export function levelTrend(levelAccounts, transactions, today, months = 6) {
+    const { total, moves } = levelMoves(levelAccounts, transactions, today);
+    const ends = trendMonths(today, months);
     const points = ends.map(end => total - moves.filter(([date]) => date > end).reduce((sum, [, d]) => sum + d, 0));
     const previous = points.length > 1 ? points[points.length - 2] : points[0];
     const change = total - previous;

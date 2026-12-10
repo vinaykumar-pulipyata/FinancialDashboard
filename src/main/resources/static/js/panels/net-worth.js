@@ -2,7 +2,7 @@
    One series, so one colour and no legend. Only the latest value is written on the chart; hovering or tabbing to a
    month shows a vertical guide and its value, and the table view lists everything. */
 
-import { netWorthSeries, transactions } from "../core/state.js";
+import { netWorthSeries, timeTravel, transactions } from "../core/state.js";
 import { hideTooltip, showTooltip, showTooltipAt } from "../core/tooltip.js";
 import { $, el, growsOnce, rupees, rupees2 } from "../core/util.js";
 import { svgEl } from "./charts.js";
@@ -12,6 +12,7 @@ import { wsView } from "./workspace.js";
 
 const NW_H = 300, NW_LEFT = 62, NW_RIGHT = 20, NW_TOP = 40, NW_BOTTOM = 44;
 let nwShowTable = false;
+let nwPlot = null;   // where the drawn points are (x, y per month, the plot's top and floor), so the scrubber's marker can move without redrawing the graph
 let nwChartType = "line";   // line, bar or area
 let nwZoom = "1Y";          // how much history: 1Y, 3Y, 5Y or ALL
 const NW_ZOOM_MONTHS = { "1Y": 12, "3Y": 36, "5Y": 60, "ALL": Infinity };
@@ -228,6 +229,10 @@ function netWorthSvg(series, NW_W, isQuarterly = false) {
         }
     });
 
+    // The time scrubber's marker: a line and a ring at the month it is on. moveScrubMarker() draws it, here and whenever the handle moves.
+    nwPlot = { svg, months: series.map(p => p.month), xs: series.map((_, i) => xAt(i)), ys: values.map(v => y(v)), top: NW_TOP, floor };
+    moveScrubMarker();
+
     // Only the latest value is written on the chart, in a small pill above its point.
     const text = graphMoney(compactRupees(values[lastIndex]));
     const pillW = text.length * 7.4 + 18, pillH = 22;
@@ -236,6 +241,37 @@ function netWorthSvg(series, NW_W, isQuarterly = false) {
     svg.append(svgEl("rect", { class: "nw-pill" + (values[lastIndex] < 0 ? " neg" : ""), x: pillX, y: pillY, width: pillW, height: pillH, rx: 11 }));
     svg.append(svgEl("text", { class: "nw-pill-text", x: pillX + pillW / 2, y: pillY + 15 }, text));
     return svg;
+}
+
+/* Puts the scrubber's marker (a dashed line and a ring, one group) at the month it is on, or fades it out at today. The group is kept: it fades in where it
+   belongs, glides to the next month as the handle moves (css/scrubber.css) and fades out, so nothing pops or is redrawn. It is the last point drawn at or before
+   the month when the graph shows quarters. Returns false when no graph is drawn (then renderNetWorth is needed). */
+export function moveScrubMarker() {
+    if (!nwPlot || !nwPlot.svg.isConnected) return false;
+    const { svg, months, xs, ys, top, floor } = nwPlot;
+    let marker = svg.querySelector(".nw-scrub-marker");
+    let at = -1;
+    if (timeTravel != null) months.forEach((m, i) => { if (m <= timeTravel) at = i; });
+    if (!marker) {
+        if (at < 0) return true;   // nothing to show and nothing to fade out
+        marker = svgEl("g", { class: "nw-scrub-marker" });
+        marker.append(svgEl("line", { class: "nw-scrub-line", x1: 0, x2: 0, y1: top, y2: floor }), svgEl("circle", { class: "nw-scrub-dot", cx: 0, cy: 0, r: 8 }));
+        svg.append(marker);
+    }
+    if (at < 0) {
+        marker.classList.remove("on");
+        return true;
+    }
+    const entering = !marker.classList.contains("on");
+    if (entering) marker.classList.add("jump");   // it appears where it belongs, it does not slide in from the corner
+    marker.style.transform = `translateX(${xs[at]}px)`;
+    marker.querySelector(".nw-scrub-dot").style.transform = `translateY(${ys[at]}px)`;
+    if (entering) {
+        void marker.getBoundingClientRect();
+        marker.classList.remove("jump");
+        marker.classList.add("on");
+    }
+    return true;
 }
 
 /* The months as a table, a block per year, newest first. The latest year is open; click an older one to open it. */

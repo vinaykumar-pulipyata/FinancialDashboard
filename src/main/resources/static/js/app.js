@@ -38,6 +38,7 @@ import { initSetupWizard, openSetupWizard, showDashboard } from "./panels/setup-
 import { initSummary, renderSummary } from "./panels/summary.js";
 import { initAllocation, renderAllocation } from "./panels/allocation.js";
 import { renderHealth } from "./panels/health.js";
+import { initScrubbers, renderScrubbers } from "./panels/time-scrubber.js";
 import { initTransactionForm } from "./panels/transaction-form.js";
 import { initTransactionSearch } from "./panels/transactions.js";
 import { initWorkspace } from "./panels/workspace.js";
@@ -116,6 +117,7 @@ function render() {
     renderSummary();
     renderAllocation();
     renderHealth();
+    renderScrubbers();
     renderReminders();
     renderRemindersView();
     renderInsights();
@@ -168,6 +170,7 @@ async function startApp() {
     step(initAppVersion);
     step(initLedger);
     step(initNetWorth);
+    step(initScrubbers);
     step(initCategories);
     step(initImport);
     step(initExport);

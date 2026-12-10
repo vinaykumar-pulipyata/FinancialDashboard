@@ -128,6 +128,7 @@ const wantsLessMotion = () => typeof matchMedia === "function" && matchMedia("(p
 export function countTo(node, from, to, format, ms = 600) {
     if (node._countFrame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(node._countFrame);
     node._countFrame = 0;
+    cancelGlide(node);
     if (from === to || wantsLessMotion() || typeof requestAnimationFrame !== "function") {
         node.textContent = format(to);
         return;
@@ -146,7 +147,45 @@ export function countTo(node, from, to, format, ms = 600) {
 export function stopCount(node, text) {
     if (node._countFrame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(node._countFrame);
     node._countFrame = 0;
+    cancelGlide(node);   // a hidden amount must never be overwritten by a glide that is still running
     node.textContent = text;
+}
+
+/* A figure that follows a moving target smoothly (the time scrubber): every frame it closes about a quarter of the gap to the target, so it starts quickly and
+   settles softly in about 150 ms, and a new target in the middle of a glide just changes the gap: nothing restarts, so a handle that is dragged back and forth
+   never makes the number stutter. `from` is where the first glide on a node starts. With no animation frames or for a person who asked for less motion the
+   number takes the target at once. */
+export function glideTo(node, target, format, from = target) {
+    const state = node._glide || (node._glide = { value: from, target, frame: 0 });
+    state.target = target;
+    if (node._countFrame && typeof cancelAnimationFrame === "function") { cancelAnimationFrame(node._countFrame); node._countFrame = 0; }
+    if (wantsLessMotion() || typeof requestAnimationFrame !== "function") {
+        cancelGlide(node);
+        node.textContent = format(target);
+        node._glide = { value: target, target, frame: 0 };
+        return;
+    }
+    if (state.frame) return;   // the glide that is running picks the new target up
+    const step = () => {
+        const gap = state.target - state.value;
+        if (Math.abs(gap) < 0.005) {
+            state.value = state.target;
+            state.frame = 0;
+            node.textContent = format(state.value);
+            return;
+        }
+        state.value += gap * 0.28;
+        node.textContent = format(state.value);
+        state.frame = requestAnimationFrame(step);
+    };
+    state.frame = requestAnimationFrame(step);
+}
+
+/* Stops a glide where it is (stopCount and countTo call it before they write their own text). */
+export function cancelGlide(node) {
+    const state = node._glide;
+    if (state && state.frame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(state.frame);
+    node._glide = null;
 }
 
 /* A small marker that shows its emoji in the Color theme and a drawn icon from the icon sprite in Dark and Light (css/calendar.css picks one). Both are always in the page, so the

@@ -36,6 +36,13 @@ export function setEmergencyFund(value) { emergencyFund = value; }
 export function setLedger(value) { ledger = value; }
 export function setLoans(value) { loans = value; }
 export function setNetWorthSeries(value) { netWorthSeries = value; }
+
+/* The month the time scrubber has moved the Net worth and Accounts views back to ("yyyy-mm"), or null for today. Read-only: it changes what is shown, never data. */
+export let timeTravel = null;
+export function setTimeTravel(value) { timeTravel = value; }
+/* True only while the scrubber is redrawing the views for a move of its handle: figures then simply take the new value, with no count-up. */
+export let scrubbing = false;
+export function setScrubbing(value) { scrubbing = value; }
 export function setNoteDays(value) { noteDays = value; }
 export function setPortfolioStats(value) { portfolioStats = value; }
 export function setRecurringDeposits(value) { recurringDeposits = value; }
