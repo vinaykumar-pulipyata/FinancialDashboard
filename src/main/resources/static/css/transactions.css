@@ -101,3 +101,15 @@
 .split-fold .split-row.loan.back .split-balance { color: var(--red); }
 .split-fold .split-row.they .split-balance { color: var(--green); }
 .split-fold .split-row.you .split-balance { color: var(--red); }
+
+/* Phase F1 (Dark and Light): the list is flat and dense. Rows are tighter, the tags are quiet outlines rather than bright pills, a row lights a
+   little under the pointer, and every figure is tabular. The Color theme keeps the list as it was. */
+:root:is([data-theme="dark"], [data-theme="light"]) .txn-row { padding: 7px 4px; }
+:root:is([data-theme="dark"], [data-theme="light"]) .txn-row:not(.head) { transition: background-color var(--dur-fast) var(--ease-out); }
+:root:is([data-theme="dark"], [data-theme="light"]) .txn-row:not(.head):hover { background: color-mix(in srgb, var(--color-text) 4%, transparent); }
+:root:is([data-theme="dark"], [data-theme="light"]) .txn-row .date, :root:is([data-theme="dark"], [data-theme="light"]) .txn-row .sub { font-variant-numeric: tabular-nums; }
+:root:is([data-theme="dark"], [data-theme="light"]) .txn-row .sub { font-size: var(--t-micro); margin-top: 1px; }
+:root:is([data-theme="dark"], [data-theme="light"]) .txn-row .txn-tags { margin-top: 3px; gap: 3px; }
+:root:is([data-theme="dark"], [data-theme="light"]) :is(.txn-row .txn-tags, .txn-tagbar) .tag-pill { background: transparent; border-color: var(--color-hairline); color: var(--color-text-2); font-weight: var(--fw-medium); font-size: var(--t-micro); line-height: 1.5; padding: 0 7px; }
+:root:is([data-theme="dark"], [data-theme="light"]) :is(.txn-row .txn-tags, .txn-tagbar) .tag-pill:hover { border-color: var(--color-accent); color: var(--color-accent); }
+:root:is([data-theme="dark"], [data-theme="light"]) .txn-tagbar .tag-pill.active { background: var(--color-accent-fill); border-color: var(--color-accent-fill); color: var(--color-on-accent); }

@@ -149,3 +149,49 @@
 :root[data-theme="dark"] { --s0: #2f8cf0; --s1: #e8652d; --s2: #16a87a; --s3: #bf8300; --s4: #e0599a; --s5: #9a6fe0; --s6: #1f9db3; --s7: #73a40a; --s8: #ac5d13; --s9: #cc206f; --s10: #5f5dce; --s11: #a75e8a; --so: #8a8a85; }
 /* The Net worth ring defines the slots on itself (like .chart-card above), so in dark it needs the dark steps on itself too. */
 :root[data-theme="dark"] .nw-allocation { --s0: #2f8cf0; --s1: #e8652d; --s2: #16a87a; --s3: #bf8300; --s4: #e0599a; --s5: #9a6fe0; --s6: #1f9db3; --s7: #73a40a; --s8: #ac5d13; --s9: #cc206f; --s10: #5f5dce; --s11: #a75e8a; --so: #8a8a85; }
+
+/* Phase F2: a slice is told by its name, its colour and its pattern. The pattern is the same arc again, drawn over the colour with the slot's pattern
+   (panels/icons.html); it never takes the pointer. A table swatch carries the same pattern. */
+.donut .slice.pat { pointer-events: none; }
+.chart-table .swatch { position: relative; overflow: hidden; }
+.chart-table .swatch .swatch-pat { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Phase F2: small multiples. One little line per category over the same months, in the category's own colour. */
+.multiples-block { margin-top: 18px; }
+.multiples-title { margin: 0 0 8px; font-size: var(--t-heading); font-weight: var(--fw-semibold); }
+.multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.multiple { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; text-align: left; font: inherit; color: var(--text); cursor: pointer;
+    border: 1px solid var(--color-hairline); border-radius: var(--radius-glass-sm, 12px); background: transparent; }
+.multiple:hover, .multiple:focus-visible { border-color: var(--accent); outline: none; }
+.multiple-name { font-size: var(--t-caption); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.multiple-chart { width: 100%; height: auto; display: block; --mc: var(--so); }
+.multiple-base { stroke: var(--axis); stroke-width: 1; opacity: .5; }
+.multiple-line { fill: none; stroke: var(--mc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.multiple-dot { fill: var(--mc); }
+.multiple-last { font-size: var(--t-micro); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.multiple-chart.s0 { --mc: var(--s0); }
+.multiple-chart.s1 { --mc: var(--s1); }
+.multiple-chart.s2 { --mc: var(--s2); }
+.multiple-chart.s3 { --mc: var(--s3); }
+.multiple-chart.s4 { --mc: var(--s4); }
+.multiple-chart.s5 { --mc: var(--s5); }
+.multiple-chart.s6 { --mc: var(--s6); }
+.multiple-chart.s7 { --mc: var(--s7); }
+.multiple-chart.s8 { --mc: var(--s8); }
+.multiple-chart.s9 { --mc: var(--s9); }
+.multiple-chart.s10 { --mc: var(--s10); }
+.multiple-chart.s11 { --mc: var(--s11); }
+.multiple-name .swatch { display: inline-block; position: relative; overflow: hidden; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: var(--so); }
+.multiple-name .swatch .swatch-pat { position: absolute; inset: 0; width: 100%; height: 100%; }
+.multiple-name .swatch.s0 { background: var(--s0); }
+.multiple-name .swatch.s1 { background: var(--s1); }
+.multiple-name .swatch.s2 { background: var(--s2); }
+.multiple-name .swatch.s3 { background: var(--s3); }
+.multiple-name .swatch.s4 { background: var(--s4); }
+.multiple-name .swatch.s5 { background: var(--s5); }
+.multiple-name .swatch.s6 { background: var(--s6); }
+.multiple-name .swatch.s7 { background: var(--s7); }
+.multiple-name .swatch.s8 { background: var(--s8); }
+.multiple-name .swatch.s9 { background: var(--s9); }
+.multiple-name .swatch.s10 { background: var(--s10); }
+.multiple-name .swatch.s11 { background: var(--s11); }

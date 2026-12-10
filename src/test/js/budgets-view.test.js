@@ -4,7 +4,7 @@ const { createPage } = require("./harness");
 
 /* The Budgets view: related budgets (a main category and its sub categories) are together in a group that folds. */
 function page() {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/insights-calc.js", "panels/budget-calc.js", "panels/budgets.js");
+    const p = createPage().load("core/constants.js", "core/icons.js", "core/util.js", "core/state.js", "core/currency.js", "panels/insights-calc.js", "panels/budget-calc.js", "panels/budgets.js");
     p.run(`function refreshData() { return Promise.resolve(); }
            var t = new Date(); var day = isoDay(new Date(t.getFullYear(), t.getMonth(), 1));
            allCategories = [{ id: 1, name: "Food", kind: "EXPENSE", parentId: null, active: true }, { id: 2, name: "Dining out", kind: "EXPENSE", parentId: 1, active: true },

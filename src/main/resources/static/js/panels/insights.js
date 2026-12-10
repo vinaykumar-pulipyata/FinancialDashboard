@@ -5,7 +5,7 @@ import { MONTH_NAMES } from "../core/constants.js";
 import { allCategories, transactions } from "../core/state.js";
 import { rupeeTransactions } from "../core/currency.js";
 import { $, el, formatDate, isoDay, rupees } from "../core/util.js";
-import { biggestExpense, insMonthOf, monthTransactionStats, insPreviousMonth, insSpending, spendingObservations, INS_SMALL_MAX } from "./insights-calc.js";
+import { biggestExpense, insMonthOf, monthTransactionStats, insPreviousMonth, insSpending, reviewHeadline, spendingObservations, INS_SMALL_MAX } from "./insights-calc.js";
 
 let insMonth = null;   // "yyyy-mm"; null means the current month
 
@@ -27,6 +27,17 @@ function changeText(row, running, prev) {
     const versus = running ? `the same days of ${insMonthLabel(prev)}` : insMonthLabel(prev);
     const pct = row.pct == null ? "new this month" : `${Math.abs(row.pct)}%`;
     return `${row.category}: ${rupees(row.now)} against ${rupees(row.before)} in ${versus} (${pct})`;
+}
+
+/* One plain sentence above the cards: what was spent against the month before, and where the rise is. */
+function headlineText(h, month) {
+    if (h.total === 0) return "No spending recorded in this month.";
+    const versus = h.running ? `the same days of ${insMonthLabel(h.previousMonth)}` : insMonthLabel(h.previousMonth);
+    const spent = h.running ? `You have spent ${rupees(h.total)} so far this month` : `You spent ${rupees(h.total)} in ${insMonthLabel(month)}`;
+    if (h.pct == null) return `${spent}; nothing was spent in ${versus}.`;
+    const how = h.pct === 0 ? `the same as ${versus}` : `${Math.abs(h.pct)}% ${h.pct > 0 ? "more" : "less"} than ${versus}`;
+    const rise = h.pct > 0 && h.topRise ? ` The biggest rise is ${h.topRise.category} (+${rupees(h.topRise.now - h.topRise.before)}).` : "";
+    return `${spent}, ${how}.${rise}`;
 }
 
 function renderObservations(spending, today) {
@@ -58,6 +69,7 @@ export function renderInsights() {
         el("div", { className: "ins-count-line", textContent: stats.total
             ? `Busiest day: ${formatDate(stats.busiestDay)} (${stats.busiestCount}) \u00b7 ${stats.activeDays} active day${stats.activeDays === 1 ? "" : "s"}`
             : "Nothing recorded in this month." }));
+    $("insHeadline").textContent = headlineText(reviewHeadline(spending, insMonth, isoDay(new Date())), insMonth);
     renderObservations(spending, isoDay(new Date()));
     const box = $("insBiggest");
     const top = biggestExpense(spending, insMonth);

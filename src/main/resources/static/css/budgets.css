@@ -26,3 +26,7 @@
 .ws-tab.has-alert::after { content: " \26A0\FE0F"; }
 .reminder-panel-budgets .reminder-item.over .ri-when { color: var(--red); font-weight: 600; }
 .reminder-panel-budgets .reminder-item.close .ri-when { color: var(--yellow); }
+
+/* Phase F3: a state is a word, a shape and a colour. The mark sits in front of the words. */
+.bg-status { display: flex; align-items: center; gap: 6px; }
+.bg-status .bg-state-icon { flex: none; }

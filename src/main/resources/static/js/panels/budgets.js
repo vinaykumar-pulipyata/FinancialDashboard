@@ -11,6 +11,7 @@ import { $, api, el, emojiMark, growsOnce, isoDay, rupees, setBarWidth } from ".
 import { budgetAlerts, budgetGroups, budgetName, budgetStatus, budgetText } from "./budget-calc.js";
 import { insMonthOf, insPreviousMonth } from "./insights-calc.js";
 import { confirmDialog } from "../core/dialog.js";
+import { svgIcon } from "../core/icons.js";
 
 let bgMonth = null;        // "yyyy-mm"; null means the current month
 let editingBudget = null;  // the budget in the form, or null for a new one
@@ -26,18 +27,21 @@ function budgetCard(row, month, { toggle = null, name = row.name, note = "" } = 
     edit.addEventListener("click", () => openBudgetForm(budgets.find(b => b.id === row.id)));
     const fill = el("div", { className: "usage-fill " + (row.state === "over" ? "high" : row.state === "close" ? "mid" : "low") + (growsOnce("budget-" + row.id + month) ? " grow" : "") });
     setBarWidth(fill, "budget-" + row.id, Math.min(row.pct, 100));
-    const status = row.state === "over" ? `Over by ${rupees(-row.left)}` : row.state === "close" ? `Close to the limit: ${rupees(row.left)} left` : `${rupees(row.left)} left`;
+    const status = row.state === "over" ? `Over by ${rupees(-row.left)}` : row.state === "close" ? `Close to the limit: ${rupees(row.left)} left` : `On track: ${rupees(row.left)} left`;
     const top = el("div", { className: "bg-top" });
     if (toggle) top.append(toggle);
     top.append(el("span", { className: "bg-name", textContent: name }),
         el("span", { className: "bg-amounts", textContent: `${rupees(row.spent)} of ${rupees(row.limit)} · ${row.pct}%` }), edit);
     return el("div", { className: "bg-card" + (row.categoryId == null ? " overall" : "") },
         top, el("div", { className: "usage-bar" }, fill),
-        el("div", { className: "bg-status " + row.state, textContent: status + note }));
+        el("div", { className: "bg-status " + row.state }, stateMark(row.state), status + note));
 }
 
 /* Whether a group of budgets is unfolded: what the user chose, else open when something in it needs attention. */
 const bgOpen = new Map();   // main category id -> true / false once the user has opened or folded it
+/* A small drawn mark in front of the words, so a state is told by a shape and words as well as by the colour of the bar. */
+const stateMark = state => svgIcon(state === "over" ? "alert-circle" : state === "close" ? "alert" : "check-circle", { size: 16, className: "bg-state-icon" });
+
 const bgIsOpen = group => bgOpen.has(group.key) ? bgOpen.get(group.key) : group.state !== "ok";
 
 /* A main category's budget with its sub categories' budgets folded under it; one with no relatives is just a card. */
@@ -53,11 +57,11 @@ function budgetGroup(group, month) {
         header = budgetCard(group.head, month, { toggle, note });
     } else {
         // only its sub categories have a budget: a plain header with the name and how the worst of them stands
-        const worst = group.state === "over" ? "Over a limit below" : group.state === "close" ? "Close to a limit below" : "All within their limits";
+        const worst = group.state === "over" ? "Over a limit below" : group.state === "close" ? "Close to a limit below" : "On track: all within their limits";
         header = el("div", { className: "bg-card bg-headless" },
             el("div", { className: "bg-top" }, toggle, el("span", { className: "bg-name", textContent: group.name }),
                 el("span", { className: "bg-amounts", textContent: "no budget on the whole" })),
-            el("div", { className: "bg-status " + group.state, textContent: worst + note }));
+            el("div", { className: "bg-status " + group.state }, stateMark(group.state), worst + note));
     }
     const children = el("div", { className: "bg-children" + (open ? "" : " hidden") });
     group.children.forEach(r => children.append(budgetCard(r, month, { name: r.shortName })));

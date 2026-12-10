@@ -14,6 +14,25 @@ import { showTransactionsFor } from "./transactions.js";
 const PALETTE_SIZE = 12;               // the colours --s0..--s11 in css/charts.css; a 13th part starts again at the first
 /* The css class of the colour of the part at this place in the ranking ("s0".."s11"). */
 export const paletteClass = i => "s" + (i % PALETTE_SIZE);
+
+/* The pattern drawn over a slot's colour (panels/icons.html, pat-1 to pat-11; slot 0 and "no category" are solid), so a slice is told apart by its
+   name, its colour and its pattern, never by colour alone. Returns the pattern's id, or null. */
+export function patternOf(colourClass) {
+    const n = /^s(\d+)$/.test(colourClass) ? Number(colourClass.slice(1)) : 0;
+    return n > 0 ? `pat-${n}` : null;
+}
+
+/* The little round key beside a name: its colour, with its pattern over it. */
+function swatchEl(colourClass) {
+    const swatch = el("span", { className: `swatch ${colourClass}` });
+    const id = patternOf(colourClass);
+    if (id) {
+        const svg = svgEl("svg", { class: "swatch-pat", viewBox: "0 0 10 10", "aria-hidden": "true", focusable: "false" });
+        svg.append(svgEl("circle", { cx: 5, cy: 5, r: 5, fill: `url(#${id})` }));
+        swatch.append(svg);
+    }
+    return swatch;
+}
 export const TAU = Math.PI * 2;
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -183,6 +202,42 @@ function categoryBars(kind, slice, name, matches) {
     return wrap;
 }
 
+/* ---------- small multiples ---------- */
+
+const MULTI_W = 132, MULTI_H = 40;
+
+/* Every category of a kind as its own little line over the same months, so each stays individually readable (no "Other") and the shape of one can be
+   compared with the next. onPick opens that category's bigger graph, as a table row does. */
+function multiplesBlock(kind, slices, onPick) {
+    const everything = tx => tx.kind === kind && !isLoanTransaction(tx);
+    const months = categoryMonths(everything);
+    if (months.length < 2) return null;
+    const grid = el("div", { className: "multiples" });
+    for (const s of slices) {
+        const matches = inSlice(kind, s.key);
+        const amounts = months.map(m => 0);
+        const index = new Map(months.map((m, i) => [m.key, i]));
+        for (const tx of rupeeTransactions()) {
+            if (!everything(tx) || !matches(tx)) continue;
+            const i = index.get(tx.date.slice(0, 7));
+            if (i != null) amounts[i] += Number(tx.amount);
+        }
+        const max = Math.max(...amounts, 1);
+        const px = i => 3 + i * (MULTI_W - 6) / (months.length - 1), py = v => MULTI_H - 4 - v / max * (MULTI_H - 10);
+        const svg = svgEl("svg", { class: `multiple-chart ${s.colour}`, viewBox: `0 0 ${MULTI_W} ${MULTI_H}`, role: "img",
+            "aria-label": `${s.name} by month: ` + months.map((m, i) => `${m.label} ${rupees(amounts[i])}`).join(", ") });
+        svg.append(svgEl("line", { class: "multiple-base", x1: 0, x2: MULTI_W, y1: MULTI_H - 3, y2: MULTI_H - 3 }));
+        svg.append(svgEl("path", { class: "multiple-line", d: "M" + amounts.map((v, i) => `${px(i).toFixed(1)} ${py(v).toFixed(1)}`).join(" L") }));
+        svg.append(svgEl("circle", { class: "multiple-dot", cx: px(months.length - 1), cy: py(amounts[months.length - 1]), r: 2.8 }));
+        const card = el("button", { className: "multiple", type: "button", title: "Show month by month" },
+            el("span", { className: "multiple-name" }, swatchEl(s.colour), s.name), svg,
+            el("span", { className: "multiple-last", textContent: `${months[months.length - 1].label} ${rupees(amounts[months.length - 1])}` }));
+        card.addEventListener("click", () => onPick(s));
+        grid.append(card);
+    }
+    return el("div", { className: "multiples-block" }, el("h4", { className: "multiples-title", textContent: "Month by month" }), grid);
+}
+
 /* ---------- one chart card ---------- */
 
 export const RING_WIDTH = 24, RING_RADIUS = 84, RING_GAP = 4;      // a 24px ring, 4px of air between slices
@@ -216,7 +271,7 @@ function renderDonut(box, kind, title) {
         "aria-label": `${title}. Total ${rupees(total)}. ${summary}` });
 
     svg.append(svgEl("circle", { class: "donut-trace", cx, cy, r: RING_RADIUS, pathLength: "1" }));   // the thin circle drawn first (css/motion.css)
-    const sliceEls = new Map(), rowEls = new Map();
+    const sliceEls = new Map(), rowEls = new Map(), patternEls = new Map();
     const centerLabel = svgEl("text", { class: "center-label", x: cx, y: cy - 6 }, `Total ${kind.toLowerCase()}`);
     const centerValue = svgEl("text", { class: "center-value", x: cx, y: cy + 20 }, rupees(total));
 
@@ -224,6 +279,7 @@ function renderDonut(box, kind, title) {
     const activate = s => {
         svg.classList.add("has-active");
         sliceEls.forEach((slice, key) => slice.classList.toggle("active", key === s.key));
+        patternEls.forEach((over, key) => over.classList.toggle("active", key === s.key));
         rowEls.forEach((row, key) => row.classList.toggle("row-active", key === s.key));
         centerLabel.textContent = shortName(s.name);
         centerValue.textContent = rupees(s.amount);
@@ -231,6 +287,7 @@ function renderDonut(box, kind, title) {
     const deactivate = () => {
         svg.classList.remove("has-active");
         sliceEls.forEach(slice => slice.classList.remove("active"));
+        patternEls.forEach(over => over.classList.remove("active"));
         rowEls.forEach(row => row.classList.remove("row-active"));
         centerLabel.textContent = `Total ${kind.toLowerCase()}`;
         centerValue.textContent = rupees(total);
@@ -254,6 +311,14 @@ function renderDonut(box, kind, title) {
         slice.addEventListener("blur", () => { deactivate(); hideTooltip(); });
         sliceEls.set(s.key, slice);
         svg.append(slice);
+        const patternId = patternOf(s.colour);
+        if (patternId) {   // the pattern over the colour: the same arc again, drawn with the pattern, never in the way of the pointer
+            const over = slices.length === 1
+                ? svgEl("circle", { class: "slice pat", style: attrs.style, stroke: `url(#${patternId})`, "aria-hidden": "true", cx, cy, r: RING_RADIUS })
+                : svgEl("path", { class: `slice pat${round ? "" : " flat"}`, style: attrs.style, stroke: `url(#${patternId})`, "aria-hidden": "true", d: slice.getAttribute("d") });
+            patternEls.set(s.key, over);
+            svg.append(over);
+        }
 
         if (share >= 8) {   // selective direct labels: only slices big enough to carry one
             const mid = angle + sweep / 2;
@@ -298,7 +363,7 @@ function renderDonut(box, kind, title) {
     for (const s of rowsOf) {
         const colour = deeper ? drill.colour : s.colour;
         const selected = deeper ? drillSub && drillSub.id === s.id : drill && drill.key === s.key;
-        const name = el("td", {}, el("span", { className: `swatch ${colour}` }), s.name);
+        const name = el("td", {}, swatchEl(colour), s.name);
         const row = el("tr", { className: "cat-row" + (selected ? " selected" : ""), tabIndex: 0,
             title: "Show month by month" }, name,
             el("td", { className: "num", textContent: rupees(s.amount) }),
@@ -320,6 +385,10 @@ function renderDonut(box, kind, title) {
     table.append(body, el("tfoot", {}, el("tr", {}, el("td", { textContent: "Total" }),
         el("td", { className: "num", textContent: rupees(rowsTotal) }), el("td", { className: "num", textContent: "100%" }))));
     box.append(table);
+    if (!drill) {
+        const multiples = multiplesBlock(kind, slices, s => { drilled[kind] = s.key; hideTooltip(); renderDonut(box, kind, title); });
+        if (multiples) box.append(multiples);
+    }
 }
 
 export function renderCharts() {

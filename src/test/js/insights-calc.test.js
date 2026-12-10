@@ -54,3 +54,15 @@ test("month transaction stats count kinds, the busiest day and active days", () 
     const r = p.run(`monthTransactionStats(${JSON.stringify(list)}, "2026-10")`);
     assert.deepEqual([r.total, r.expense, r.income, r.transfer, r.busiestDay, r.busiestCount, r.activeDays], [5, 3, 1, 1, "2026-10-05", 3, 2]);
 });
+
+test("the headline: what was spent against the month before (the same days while it is running) and the biggest rise", () => {
+  const p = createPage().load("core/constants.js", "panels/insights-calc.js");
+  p.run(`var cats = [{ id: 1, name: "Food" }, { id: 2, name: "Fuel" }];
+         var sp = ["2026-10-02:1:5000", "2026-10-20:1:9000", "2026-11-03:1:6000", "2026-11-04:2:3000"].map(x => { const [date, categoryId, amount] = x.split(":"); return { kind: "EXPENSE", date, categoryId: Number(categoryId), amount: Number(amount) }; });
+         sp = insSpending(sp, cats)`);
+  const running = p.run(`reviewHeadline(sp, "2026-11", "2026-11-10")`);
+  assert.deepEqual([running.running, running.total, running.before, running.pct], [true, 9000, 5000, 80], "20 October is after the 10th, so it is not counted");
+  assert.equal(running.topRise.category, "Fuel", "the biggest rise in rupees: new, 3,000, against Food up 1,000");
+  const whole = p.run(`reviewHeadline(sp, "2026-10", "2026-11-10")`);
+  assert.deepEqual([whole.running, whole.total, whole.before, whole.pct], [false, 14000, 0, null], "nothing before October: no percentage");
+});
