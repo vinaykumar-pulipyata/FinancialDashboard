@@ -15,7 +15,7 @@
 .ps-invested { fill: none; stroke: var(--series-invested); stroke-width: 2; stroke-dasharray: 6 4; stroke-linejoin: round; }
 .ps-dot { fill: var(--series-value); stroke: var(--surface); stroke-width: 2; transition: transform .12s ease; transform-box: fill-box; transform-origin: center; }
 .ps-dot-invested { fill: var(--series-invested); stroke: var(--surface); stroke-width: 1.5; }
-.ps-last { font-size: 12px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+.ps-last { font-size: 12px; font-weight: var(--fw-semibold); fill: var(--text); text-anchor: middle; }
 .ps-cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0; }
 .ps-hit { fill: transparent; }
 .ps-col { outline: none; cursor: default; }
@@ -31,7 +31,7 @@
 
 /* Dividends received: a running total on its own scale, in green. */
 .ps-dividends { margin-top: 14px; }
-.ps-subtitle { margin: 0 0 2px; font-size: 14px; font-weight: 700; }
+.ps-subtitle { margin: 0 0 2px; font-size: 14px; font-weight: var(--fw-semibold); }
 .ps-div-line { fill: none; stroke: var(--series-div); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .ps-div-dot { fill: var(--series-div); stroke: var(--surface); stroke-width: 2; transition: transform .12s ease; transform-box: fill-box; transform-origin: center; }
 .ps-col:hover .ps-div-dot, .ps-col:focus .ps-div-dot { transform: scale(1.3); }

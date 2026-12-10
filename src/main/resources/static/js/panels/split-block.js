@@ -10,6 +10,8 @@ import { ledgerBalance, personLedger, personOffset, personPayments } from "../co
 import { $, api, el, formatDate, isoDay, rupees } from "../core/util.js";
 import { refreshData } from "../core/refresh.js";
 import { dlg, ledgerFail, openLedgerDialog, runLedger } from "./ledger.js";
+import { toastError } from "../core/toast.js";
+import { confirmDialog } from "../core/dialog.js";
 
 const splitBlocksOpen = new Set();   // person ids whose fold is open, until the page is reloaded
 
@@ -64,12 +66,12 @@ function writeOffButtons(writeOff) {
     const remove = el("button", { className: "icon-btn row-edit", type: "button", textContent: "🗑", title: "Take this write-off back" });
     remove.setAttribute("aria-label", "Delete this write-off");
     remove.addEventListener("click", async () => {
-        if (!confirm("Take this write-off back? What was let go of is owed again.")) return;
+        if (!(await confirmDialog({ title: "Take this write-off back?", message: "Take this write-off back? What was let go of is owed again.", confirmLabel: "Take it back", danger: true }))) return;
         try {
             await api(`/api/loans/write-offs/${writeOff.id}`, { method: "DELETE" });
             await refreshData();
         } catch (e) {
-            alert(e.message);
+            toastError(e.message);
         }
     });
     return el("span", { className: "write-off-buttons" }, " ", edit, remove);

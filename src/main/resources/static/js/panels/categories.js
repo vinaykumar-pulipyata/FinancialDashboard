@@ -7,6 +7,7 @@ import { clientLog, describeError } from "../core/client-log.js";
 import { refreshData } from "../core/refresh.js";
 import { allCategories, transactions } from "../core/state.js";
 import { $, api, el } from "../core/util.js";
+import { confirmDialog } from "../core/dialog.js";
 
 const catView = { kind: "EXPENSE", editing: null, addingSubFor: null };
 
@@ -126,8 +127,8 @@ function categoryRow(c, isChild, used, subs) {
     button("Rename", () => { catView.editing = c.id; catView.addingSubFor = null; renderCategories(); });
     button(c.active ? "Deactivate" : "Activate",
         () => catAction(() => api(`/api/categories/${c.id}/${c.active ? "deactivate" : "activate"}`, { method: "POST" })));
-    button("Delete", () => {
-        if (confirm(`Delete "${c.name}"? This cannot be undone.`)) {
+    button("Delete", async () => {
+        if (await confirmDialog({ title: "Delete category?", message: `Delete "${c.name}"? This cannot be undone.`, confirmLabel: "Delete", danger: true })) {
             catAction(() => api(`/api/categories/${c.id}`, { method: "DELETE" }));
         }
     }, "danger");

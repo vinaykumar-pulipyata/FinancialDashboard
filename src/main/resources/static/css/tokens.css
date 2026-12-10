@@ -1,0 +1,234 @@
+/* Design tokens: the one place the "Quiet Ledger" look is defined. Three layers:
+     1. these --color-*, --space-*, --radius-*, --shadow-*, --font-*, --t-* ... names (the semantic tokens), set here for Light and Dark
+        and in color-theme.css for Color;
+     2. the older names the style sheets already use (--bg, --surface, --text, --muted, --accent, --accent-fill, --border, --green, --red,
+        --yellow, --green-fill, --red-fill), which base.css now points at these, so nothing that used them had to change;
+     3. the components, which should use the semantic names from now on.
+   Light and Color follow the page's data-theme (theme.js sets it on <html>); Dark is :root[data-theme="dark"].
+   Pinned by dark-theme.test.js and NOT redefined here: the dark card (#171d26: the chart colours were validated against that card)
+   and the dark page (#05070a, the OLED black), the chart colours (charts.css), the heatmap steps and the series / axis / track colours (base.css). */
+
+:root {
+
+    color-scheme: light;
+
+    /* Colour. Text on --color-bg or --color-surface passes 4.5:1; --color-control-border passes 3:1 on both. */
+    --color-bg: #F7F4EE;
+    --color-surface: #FFFFFF;
+    --color-surface-sunken: #EFEAE1;
+    --color-surface-raised: #FFFFFF;          /* menus, dialogs, sheets: the only surfaces that also get a shadow */
+    --color-text: #14110E;
+    --color-text-2: #4A443B;
+    --color-muted: #6B6358;
+    --color-border: rgba(90, 70, 40, 0.12);   /* a hairline between things (warm) */
+    --color-control-border: #807565;          /* the edge of an input or a checkbox: it must be seen, so 3:1 */
+    --color-accent: #0A6B80;                  /* text, links, icons (deep teal-cyan) */
+    --color-accent-fill: #0A6B80;             /* a solid background under white text */
+    --color-accent-soft: #E7F0F2;
+    --color-on-accent: #FFFFFF;
+    --color-pos: #1B7646;                     /* income, "on track" */
+    --color-pos-soft: #E4F3EA;
+    --color-pos-fill: #2E7D32;
+    --color-neg: #B3302B;                     /* over budget, overdue, owed: red means "look at this", not "money spent" */
+    --color-neg-soft: #FBE9E7;
+    --color-neg-fill: #C62828;
+    --color-warn: #8A5F00;
+    --color-warn-soft: #FBF1D9;
+    --color-focus: #0A6B80;
+
+    /* The seven groups of accounts (Liquid money ... Other): quiet tints of one blue, a slate for money owed to you, a clay for liabilities.
+       They mark a card's icon and top rule; the name and the icon always say which group it is, so the hue is never the only cue. */
+    --group-liquid: #24408E;
+    --group-goals: #3556A8;
+    --group-investments: #4A6CB4;
+    --group-fixed: #55657F;
+    --group-owed: #5F6B7A;
+    --group-liabilities: #9C3A33;
+    --group-other: #6B7480;
+
+    /* ---- P1-1 Part A: the Luminous Ledger tokens (DESIGN.md). Nothing uses them yet: the field, the glass, the rim and the glow are built in the next steps. ----
+       Names and values are those of the approved Hybrid prototype and of DESIGN.md; the Color theme inherits these and does not set them. */
+    /* a second light (violet) for investments and goals, and champagne gold; --color-gold is the TEXT colour (5.5:1 on white, 4.6:1 on the sunken surface; the first proposal #8F6417 gave only 4.38:1 there), --color-gold-fill is for fills with dark text */
+    --color-accent-2: #5A3FD0;
+    --color-accent-2-fill: #5A3FD0;
+    --color-accent-2-soft: #EFECFA;
+    --color-gold: #8B6116;
+    --color-gold-fill: #D9AC5C;
+    --color-gold-soft: #F7EEDE;
+    /* glass: a translucent fill that lets the field show through, a stronger one for text-carrying floats, a hairline, the lit edge and its inner highlight */
+    --color-glass: rgba(255, 255, 255, 0.66);
+    --color-glass-strong: rgba(255, 255, 255, 0.90);
+    --color-hairline: rgba(90, 70, 40, 0.12);
+    --edge-rim: linear-gradient(150deg, #ffffff, rgba(255, 232, 190, 0.9) 30%, rgba(10, 107, 128, 0.30) 68%, rgba(255, 255, 255, 0.9));
+    --edge-hi: inset 0 1px 0 #ffffff;
+    --shadow-glass: 0 34px 70px -38px rgba(120, 86, 30, 0.40), 0 14px 34px -24px rgba(10, 107, 128, 0.26);
+    --glow-accent: rgba(10, 107, 128, 0.35);
+    --glow-focal: rgba(10, 107, 128, 0.30);
+    /* the Calendar stage and the day cells (the chart cards stay --color-surface) */
+    --color-surface-stage: #FFFDF9;
+    --color-surface-cell: #FFFEFB;
+    /* the same in both themes: blur, saturation, the ambient field (three static lights, painted once, never animated) and three radii */
+    --glass-blur: 12px;
+    --glass-blur-soft: 8px;                   /* the Coming up dock's backing layer: a softer frost, because it scrolls with the page (measured with the richer field: 8px costs a few isolated frames in 16 runs; 10px and 12px more; 20px many) */
+    --glass-saturate: 1.4;
+    --field-dark: radial-gradient(62vw 54vh at 6% -10%, rgba(77, 216, 238, 0.30), transparent 70%), radial-gradient(54vw 50vh at 98% 2%, rgba(169, 155, 255, 0.30), transparent 70%), radial-gradient(72vw 44vh at 48% 120%, rgba(11, 114, 133, 0.32), transparent 70%), radial-gradient(34vw 26vh at 24% 34%, rgba(77, 216, 238, 0.22), transparent 70%), radial-gradient(30vw 24vh at 82% 46%, rgba(169, 155, 255, 0.21), transparent 70%), radial-gradient(18vw 30vh at 0% 62%, rgba(11, 114, 133, 0.22), transparent 70%), radial-gradient(50vw 24px at 54% 176px, rgba(77, 216, 238, 0.46), transparent 72%), radial-gradient(64vw 22px at 72% 462px, rgba(169, 155, 255, 0.40), transparent 72%), radial-gradient(34vw 40vh at 100% 62%, rgba(169, 155, 255, 0.22), transparent 70%), radial-gradient(40vw 30vh at 78% 100%, rgba(77, 216, 238, 0.20), transparent 70%);
+    --field-light: radial-gradient(58vw 52vh at 2% -6%, rgba(10, 150, 170, 0.17), transparent 70%), radial-gradient(50vw 50vh at 100% 4%, rgba(110, 80, 230, 0.13), transparent 70%), radial-gradient(76vw 52vh at 18% 122%, rgba(222, 176, 92, 0.34), transparent 70%), radial-gradient(46vw 40vh at 96% 96%, rgba(222, 176, 92, 0.16), transparent 70%), radial-gradient(36vw 30vh at 22% 33%, rgba(10, 150, 170, 0.26), transparent 70%), radial-gradient(34vw 28vh at 84% 42%, rgba(222, 176, 92, 0.44), transparent 70%), radial-gradient(30vw 24vh at 56% 52%, rgba(110, 80, 230, 0.14), transparent 70%), radial-gradient(20vw 34vh at 0% 58%, rgba(10, 150, 170, 0.24), transparent 70%), radial-gradient(50vw 24px at 54% 176px, rgba(10, 150, 170, 0.38), transparent 72%), radial-gradient(64vw 22px at 72% 462px, rgba(222, 176, 92, 0.52), transparent 72%), radial-gradient(60vw 3vh at 80% 36%, rgba(110, 80, 230, 0.20), transparent 72%);
+    --radius-hero: 24px;                      /* the net-worth hero */
+    --radius-glass-sm: 16px;                  /* the month band and the view control */
+    --radius-tile: 8px;                       /* an icon tile */
+
+    /* Type */
+    --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-serif: "IBM Plex Serif", Georgia, "Times New Roman", serif;
+    --fw-regular: 400;
+    --fw-medium: 500;
+    --fw-semibold: 600;
+    --t-display: clamp(2rem, 6vw, 3rem);      /* the net worth figure on the Overview */
+    --t-figure: 1.75rem;                      /* the headline number of a card */
+    --t-title: 1.375rem;                      /* the title of a page */
+    --t-heading: 1.0625rem;                   /* the title of a card */
+    --t-body: 0.9375rem;
+    --t-caption: 0.8125rem;
+    --t-micro: 0.75rem;                       /* the smallest text anywhere: chart axes, badges */
+    --lh-display: 1.05;
+    --lh-figure: 1.1;
+    --lh-title: 1.25;
+    --lh-heading: 1.35;
+    --lh-body: 1.5;
+    --lh-caption: 1.4;
+    --tracking-display: -0.02em;
+
+    /* Space: a 4px grid, named by its size in pixels. */
+    --space-2: 2px;
+    --space-4: 4px;
+    --space-8: 8px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-20: 20px;
+    --space-24: 24px;
+    --space-32: 32px;
+    --space-40: 40px;
+    --space-48: 48px;
+    --space-64: 64px;
+
+    /* Shape */
+    --radius-inner: 6px;
+    --radius-control: 10px;                   /* buttons, inputs, selects */
+    --radius-card: 14px;
+    --radius-sheet: 20px;                     /* dialogs and bottom sheets */
+    --radius-full: 999px;                     /* chips and badges only */
+    --border-width: 1px;
+
+    /* Elevation: cards are flat (a border, no shadow); only what floats above the page has one. */
+    --shadow-0: none;
+    --shadow-1: 0 4px 16px rgb(0 0 0 / 0.08);   /* menus, popovers */
+    --shadow-2: 0 16px 48px rgb(0 0 0 / 0.18);  /* dialogs, sheets */
+    --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
+
+    /* Stacking order */
+    --z-sticky: 10;
+    --z-nav: 20;
+    --z-popover: 30;
+    --z-sheet: 40;
+    --z-toast: 50;
+    --z-lock: 60;
+
+    /* Controls: the height of a button or an input made from the shared components (components.css) */
+    --control-h: 40px;
+    --control-h-sm: 32px;
+    --control-h-lg: 48px;
+    --touch-target: 44px;                     /* the least a touch tablet gets under a finger (coarse pointers only) */
+
+    /* Layout (used from the shell phase on) */
+    --layout-max: 1440px;                     /* the content never gets wider than this, however big the screen */
+    --gutter: 24px;
+    --topbar-h: 56px;
+    --nav-w-full: 240px;
+    --nav-w-rail: 72px;
+
+    /* Motion: the one set (DESIGN.md "Motion" says what each is for). Everything that moves sits inside prefers-reduced-motion:
+       no-preference (css/motion.css and the panel files). */
+    --dur-instant: 0ms;
+    --dur-fast: 120ms;                        /* hover, press, toggle, focus */
+    --dur-base: 200ms;                        /* a state change, a menu, a tab */
+    --dur-enter: 320ms;                       /* a card, section or view arriving, a dialog opening */
+    --dur-exit: 160ms;                        /* anything leaving */
+    --dur-sheet: 320ms;                       /* a drawer or sheet */
+    --dur-hero: 700ms;                        /* the hero reveal and a chart's first draw-in */
+    --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);   /* arriving and settling */
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);        /* leaving */
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-spring: cubic-bezier(0.2, 0.8, 0.2, 1);   /* press release and the completion pulse; a real spring where linear() exists, below */
+}
+
+/* A small spring (at most 3% overshoot) for browsers that understand linear() easing; the others keep the cubic-bezier above. */
+@supports (transition-timing-function: linear(0, 1)) {
+    :root { --ease-spring: linear(0, 0.35 10%, 0.7 22%, 0.92 38%, 1.03 55%, 1.01 70%, 1); }
+}
+
+/* The dark theme, an OLED ladder: page #05070a, sunken #0d1218, card #171d26, raised #1e2631 (lighter is nearer). --color-surface is the
+   plane the dark chart colours were validated against: do not change it without running the data-viz validator again
+   (dark-theme.test.js checks). The page is darker than the card on purpose; it only raises the chart colours' contrast. */
+:root[data-theme="dark"] {
+
+    color-scheme: dark;
+
+    --color-bg: #05070a;
+    --color-surface: #171d26;
+    --color-surface-sunken: #0d1218;
+    --color-surface-raised: #1e2631;
+    --color-text: #e6ebf2;
+    --color-text-2: #c3ccd6;
+    --color-muted: #9aa7b8;
+    --color-border: rgba(255, 255, 255, 0.14);
+    --color-control-border: #7d8a99;
+    --color-accent: #4dd8ee;
+    --color-accent-fill: #0b7285;
+    --color-accent-soft: color-mix(in srgb, #4dd8ee 16%, transparent);
+    --color-pos: #4fc38a;
+    --color-pos-soft: color-mix(in srgb, #4fc38a 14%, transparent);
+    --color-neg: #ff8f86;
+    --color-neg-soft: color-mix(in srgb, #ff8f86 14%, transparent);
+    --color-warn: #e3b94d;
+    --color-warn-soft: color-mix(in srgb, #e3b94d 14%, transparent);
+    --color-focus: #4dd8ee;
+
+    --group-liquid: #7fa2f5;
+    --group-goals: #6b8eea;
+    --group-investments: #5c7fdb;
+    --group-fixed: #8896ae;
+    --group-owed: #93a0b2;
+    --group-liabilities: #e58a82;
+    --group-other: #8a94a3;
+
+    /* ---- P1-1 Part A (dark values of the tokens set in the Light block above) ---- */
+    --color-accent-2: #A99BFF;
+    --color-accent-2-fill: #5B45D6;
+    --color-accent-2-soft: color-mix(in srgb, #A99BFF 16%, transparent);
+    --color-gold: #E3B94D;
+    --color-gold-fill: #E3B94D;
+    --color-gold-soft: color-mix(in srgb, #E3B94D 16%, transparent);
+    --color-glass: rgba(18, 25, 36, 0.56);
+    --color-glass-strong: rgba(13, 18, 27, 0.88);
+    --color-hairline: rgba(255, 255, 255, 0.085);
+    --edge-rim: linear-gradient(160deg, rgba(255, 255, 255, 0.36), rgba(77, 216, 238, 0.26) 34%, rgba(169, 155, 255, 0.18) 66%, rgba(255, 255, 255, 0.05));
+    --edge-hi: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    --shadow-glass: 0 26px 56px -28px rgba(0, 0, 0, 0.85), 0 10px 36px -22px rgba(77, 216, 238, 0.22);
+    --glow-accent: rgba(77, 216, 238, 0.55);
+    --glow-focal: rgba(77, 216, 238, 0.50);
+    --color-surface-stage: #111720;
+    --color-surface-cell: #0E141B;
+
+    /* In the dark the surface is lighter instead of the shadow being heavier: a border plus a soft shadow. */
+    --shadow-1: 0 0 0 1px var(--color-border), 0 4px 16px rgb(0 0 0 / 0.35);
+    --shadow-2: 0 0 0 1px var(--color-border), 0 16px 48px rgb(0 0 0 / 0.55);
+}
+
+/* A touch tablet (a coarse pointer) gets 16px body text: iPad Safari zooms the page when an input is set smaller. Desktop keeps 15px.
+   There is no phone layout: the supported screens are 768px wide and up. */
+@media (pointer: coarse) {
+    :root {
+        --t-body: 1rem;
+    }
+}

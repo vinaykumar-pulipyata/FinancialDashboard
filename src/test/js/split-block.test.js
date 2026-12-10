@@ -171,7 +171,7 @@ test("a write-off is listed under the person with its day and reason, lowering w
 test("a write-off row has a pencil that changes its day and reason and a bin that takes it back", async () => {
     const p = page();
     p.run(`transactions = []; splitSettlements = []; writeOffs = [{ id: 5, borrowerId: 10, amount: 20000, writtenOn: "2026-09-01", note: "Lost his job" }];
-        splitBlocksOpen.add(10); var refreshed = 0; function refreshData() { refreshed++; return Promise.resolve(); }; var asked = 0; function confirm() { asked++; return true; }`);
+        splitBlocksOpen.add(10); var refreshed = 0; function refreshData() { refreshed++; return Promise.resolve(); }; var asked = 0; async function confirmDialog() { asked++; return true; }`);
     const block = p.raw(`personTransactionsBlock({ id: 10, name: "Kiran" })`);
     const [edit] = block.find(n => n.tag === "button" && n.textContent === "✏️");
     const [bin] = block.find(n => n.tag === "button" && n.textContent === "🗑");

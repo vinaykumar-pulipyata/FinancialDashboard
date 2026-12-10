@@ -11,6 +11,9 @@ import { cents, dlg, ledgerFail, num, numberInput, openLedgerDialog, runLedger }
 import { inPeriod, periodIn } from "./period-filter.js";
 import { portfolioStatsView, psView } from "./portfolio-stats.js";
 import { field } from "./transaction-form.js";
+import { toastError } from "../core/toast.js";
+import { confirmDialog } from "../core/dialog.js";
+import { infoTag } from "../core/popover.js";
 
 export const PORTFOLIO_KINDS = {
     MUTUAL_FUNDS: { label: "Mutual Funds", icon: "📈", one: "fund", add: "Add fund", qty: "Units",
@@ -57,8 +60,7 @@ function gainText(gain, percent) {
 export const gainClass = gain => Number(gain) > 0 ? "up" : Number(gain) < 0 ? "down" : "";
 
 function portfolioInfoTip(kind) {
-    return el("span", { className: "info-tag", tabIndex: 0 }, "i",
-        el("span", { className: "info-tooltip", textContent: PORTFOLIO_KINDS[kind].about }));
+    return infoTag(PORTFOLIO_KINDS[kind].about);
 }
 
 /* Counts as set up once it has a holding. Until then the card keeps offering Set up. */
@@ -75,7 +77,7 @@ async function setUpPortfolio(kind) {
         }
         openHoldingDialog(kind);
     } catch (e) {
-        alert(e.message);
+        toastError(e.message);
     }
 }
 
@@ -264,12 +266,12 @@ export function investmentDelete(t) {
 }
 
 async function confirmInvestmentDelete(kind, t, fundId) {
-    if (!confirm(`Delete this investment of ${rupees2(t.amount)}? The money goes back to the account it came from, and Total invested and the fund's invested amount come down by the same amount.`)) return;
+    if (!(await confirmDialog({ title: "Delete investment?", message: `Delete this investment of ${rupees2(t.amount)}? The money goes back to the account it came from, and Total invested and the fund's invested amount come down by the same amount.`, confirmLabel: "Delete", danger: true }))) return;
     try {
         await api(`/api/portfolios/${kind}/investments/${t.id}` + (fundId ? `?fundId=${fundId}` : ""), { method: "DELETE" });
         await refreshData();
     } catch (e) {
-        alert(e.message);
+        toastError(e.message);
     }
 }
 

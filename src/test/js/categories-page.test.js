@@ -12,7 +12,7 @@ function page() {
         function clientLog() {} function describeError(e) { return String(e && e.message); }
         function refreshData() { refreshes++; return Promise.resolve(); }
         function api(path, options) { calls.push({ path, method: options && options.method, body: options && options.body }); return Promise.resolve({}); }
-        confirm = () => true;
+        confirmDialog = async () => true;
         allCategories = [
             { id: 1, name: "Food", kind: "EXPENSE", parentId: null, active: true, systemKey: null },
             { id: 2, name: "Vegetables", kind: "EXPENSE", parentId: 1, active: true, systemKey: null },

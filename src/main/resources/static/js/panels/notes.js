@@ -8,6 +8,8 @@ import { renderCalendar } from "./calendar.js";
 import { dlg, ledgerFail, openLedgerDialog, runLedger } from "./ledger.js";
 import { field } from "./transaction-form.js";
 import { showWorkspaceView, wsView } from "./workspace.js";
+import { toast, toastError } from "../core/toast.js";
+import { confirmDialog, promptDialog } from "../core/dialog.js";
 
 const NOTE_MAX = 10000;
 const NOTE_MAX_TAGS = 10;
@@ -56,7 +58,7 @@ function hideDiary() {
 
 function redrawNotes() {
     renderCalendar();
-    if (wsView === "notes") loadNotes().catch(e => alert(e.message));
+    if (wsView === "notes") loadNotes().catch(e => toastError(e.message));
 }
 
 /* Asks for the password, and on the right one shows the diary. */
@@ -102,7 +104,7 @@ function showNotesTagged(tag) {
     noteTagFilter = tag;
     notePage = 1;
     $("noteSearch").value = "";
-    if (wsView === "notes") loadNotes().catch(e => alert(e.message));
+    if (wsView === "notes") loadNotes().catch(e => toastError(e.message));
     else showWorkspaceView("notes");   // loading the view loads the notes
 }
 
@@ -115,7 +117,7 @@ function folderName(note) {
 /* One note as a card. Clicking it opens it for reading (its Edit button opens the form); a hidden diary note asks for the password first. */
 export function noteCard(note) {
     const card = el("div", { className: "note-card", role: "button", tabIndex: 0 });
-    const open = () => note.locked ? alert("This note was sealed with an earlier password. Set that password again to read it.")
+    const open = () => note.locked ? toast("This note was sealed with an earlier password. Set that password again to read it.")
         : diaryHidden(note) ? askToReveal() : readNote(note);
     if (folderName(note)) card.append(el("div", { className: "note-folder-tag", textContent: "📁 " + folderName(note) }));
     if (note.locked) {
@@ -153,7 +155,7 @@ function renderTagBar(counts) {
         pill.addEventListener("click", () => {
             noteTagFilter = tag === noteTagFilter ? "" : tag;
             notePage = 1;
-            loadNotes().catch(e => alert(e.message));
+            loadNotes().catch(e => toastError(e.message));
         });
         bar.append(pill);
     }
@@ -182,7 +184,7 @@ function renderFolderBar() {
         ...folderList.folders.map(f => [String(f.id), "📁 " + f.name, f.count])];
     for (const [key, label, count] of choices) {
         const chip = el("button", { className: "chip" + (noteFolder === key ? " active" : ""), type: "button", textContent: `${label} (${count})` });
-        chip.addEventListener("click", () => { noteFolder = key; notePage = 1; loadNotes().catch(e => alert(e.message)); });
+        chip.addEventListener("click", () => { noteFolder = key; notePage = 1; loadNotes().catch(e => toastError(e.message)); });
         bar.append(chip);
     }
     const add = el("button", { className: "chip", type: "button", textContent: "+ Folder", title: "Make a folder for general notes, such as Recipes" });
@@ -208,13 +210,13 @@ async function changeFolders(change) {
         await change();
         await loadNotes();
     } catch (e) {
-        alert(e.message);
+        toastError(e.message);
         clientLog("WARN", "note.folder.failed", describeError(e));
     }
 }
 
-function addFolder() {
-    const name = prompt("Name of the new folder (for example Recipes or Study Materials):");
+async function addFolder() {
+    const name = await promptDialog({ title: "New folder", message: "Name of the new folder (for example Recipes or Study Materials):", label: "Folder name", confirmLabel: "Create" });
     if (name && name.trim()) changeFolders(async () => {
         const made = await api("/api/notes/folders", { method: "POST", body: { name } });
         noteFolder = String(made.id);
@@ -222,13 +224,13 @@ function addFolder() {
     });
 }
 
-function renameFolder(folder) {
-    const name = prompt("New name for this folder:", folder.name);
+async function renameFolder(folder) {
+    const name = await promptDialog({ title: "Rename folder", message: "New name for this folder:", label: "Folder name", value: folder.name, confirmLabel: "Rename" });
     if (name && name.trim() && name.trim() !== folder.name) changeFolders(() => api(`/api/notes/folders/${folder.id}`, { method: "PUT", body: { name } }));
 }
 
-function deleteFolder(folder) {
-    if (confirm(`Delete the folder "${folder.name}"? It has to be empty.`)) changeFolders(async () => {
+async function deleteFolder(folder) {
+    if (await confirmDialog({ title: "Delete folder?", message: `Delete the folder "${folder.name}"? It has to be empty.`, confirmLabel: "Delete", danger: true })) changeFolders(async () => {
         await api(`/api/notes/folders/${folder.id}`, { method: "DELETE" });
         noteFolder = "all";
         notePage = 1;
@@ -295,11 +297,11 @@ function renderNotePager(data) {
     const first = data.page * data.size + 1;
     const prev = el("button", { className: "btn btn-secondary", textContent: "‹ Previous", disabled: data.page <= 0 });
     const next = el("button", { className: "btn btn-secondary", textContent: "Next ›", disabled: data.page >= data.pages - 1 });
-    prev.addEventListener("click", () => { notePage--; loadNotes().catch(e => alert(e.message)); });
-    next.addEventListener("click", () => { notePage++; loadNotes().catch(e => alert(e.message)); });
-    const size = el("select", { className: "page-size" },
+    prev.addEventListener("click", () => { notePage--; loadNotes().catch(e => toastError(e.message)); });
+    next.addEventListener("click", () => { notePage++; loadNotes().catch(e => toastError(e.message)); });
+    const size = el("select", { className: "page-size", ariaLabel: "Rows per page" },
         ...[10, 25, 50].map(n => el("option", { value: n, textContent: `${n} per page`, selected: n === notePageSize })));
-    size.addEventListener("change", () => { notePageSize = Number(size.value); notePage = 1; loadNotes().catch(e => alert(e.message)); });
+    size.addEventListener("change", () => { notePageSize = Number(size.value); notePage = 1; loadNotes().catch(e => toastError(e.message)); });
     pager.append(
         el("span", { textContent: `Showing ${first}–${first + data.notes.length - 1} of ${data.total}` }),
         el("div", { className: "pager-controls" }, size, prev, el("span", { textContent: `Page ${data.page + 1} of ${data.pages}` }), next));
@@ -431,7 +433,7 @@ async function saveNote() {
 }
 
 async function deleteNote() {
-    if (!editingNote || !confirm("Delete this note? This cannot be undone.")) return;
+    if (!editingNote || !(await confirmDialog({ title: "Delete note?", message: "Delete this note? This cannot be undone.", confirmLabel: "Delete", danger: true }))) return;
     $("noteDelete").disabled = true;
     try {
         await api(`/api/notes/${editingNote.id}`, { method: "DELETE" });
@@ -448,7 +450,7 @@ export function initNotes() {
     $("noteNew").addEventListener("click", () => openNote(null));
     $("noteSearch").addEventListener("input", () => {
         clearTimeout(noteSearchTimer);
-        noteSearchTimer = setTimeout(() => { notePage = 1; loadNotes().catch(e => alert(e.message)); }, 250);
+        noteSearchTimer = setTimeout(() => { notePage = 1; loadNotes().catch(e => toastError(e.message)); }, 250);
     });
     $("noteReadClose").addEventListener("click", closeRead);
     $("noteReadDone").addEventListener("click", closeRead);

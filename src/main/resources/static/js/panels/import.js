@@ -6,6 +6,7 @@ import { clientLog, describeError } from "../core/client-log.js";
 import { refreshData } from "../core/refresh.js";
 import { $, api, el, setBarWidth } from "../core/util.js";
 import { showWorkspaceView } from "./workspace.js";
+import { confirmDialog } from "../core/dialog.js";
 
 let checkedFile = null;   // the file the last check passed for, so Import loads exactly what was checked
 
@@ -132,7 +133,8 @@ export function initImport() {
         $("importApply").disabled = true;
     });
     $("importCheck").addEventListener("click", () => run(false));
-    $("importApply").addEventListener("click", () => {
-        if (checkedFile && checkedFile === $("importFile").files[0] && confirm("Load this file into the database now?")) run(true);
+    $("importApply").addEventListener("click", async () => {
+        if (!(checkedFile && checkedFile === $("importFile").files[0])) return;
+        if (await confirmDialog({ title: "Load this file?", message: "Load this file into the database now?", confirmLabel: "Load it" })) run(true);
     });
 }

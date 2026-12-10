@@ -10,6 +10,9 @@ import { api, el, formatDate, growsOnce, isoDay, rupees2, setBarWidth } from "..
 import { dlg, ledgerFail, num, numberInput, openLedgerDialog, runLedger } from "./ledger.js";
 import { field } from "./transaction-form.js";
 import { txnRowElement } from "./transactions.js";
+import { toastError } from "../core/toast.js";
+import { confirmDialog } from "../core/dialog.js";
+import { infoTag } from "../core/popover.js";
 
 const RD_ABOUT = "A deposit you pay into every month for a fixed term. Open it with its start day and term, put each instalment in with Deposit, " +
     "and close it when it matures or you break it: what came back above what you paid in is saved as interest. Closed deposits stay in the list " +
@@ -50,12 +53,12 @@ export function rdDepositDelete(t) {
     const button = el("button", { className: "icon-btn", type: "button", textContent: "🗑️", title: "Delete this deposit and return the money" });
     button.setAttribute("aria-label", "Delete this deposit and return the money to the account it came from");
     button.addEventListener("click", async () => {
-        if (!confirm(`Delete this deposit of ${rupees2(t.amount)}? The money goes back to the account it came from.`)) return;
+        if (!(await confirmDialog({ title: "Delete deposit?", message: `Delete this deposit of ${rupees2(t.amount)}? The money goes back to the account it came from.`, confirmLabel: "Delete", danger: true }))) return;
         try {
             await rdApi(`/transfers/${t.id}`, null, "DELETE");
             await refreshData();
         } catch (e) {
-            alert(e.message);
+            toastError(e.message);
         }
     });
     return button;
@@ -139,7 +142,7 @@ export function recurringDepositsCard() {
     const card = el("div", { className: "ef-card rd-card" });
     const head = el("div", { className: "ef-head" },
         el("div", { className: "ef-title" }, "🔁 Recurring Deposits",
-            el("span", { className: "info-tag", tabIndex: 0 }, "i", el("span", { className: "info-tooltip", textContent: RD_ABOUT }))));
+            infoTag(RD_ABOUT)));
     card.append(head);
 
     const view = recurringDeposits;
@@ -153,7 +156,7 @@ export function recurringDepositsCard() {
                 }
                 openRdForm(null);
             } catch (e) {
-                alert(e.message);
+                toastError(e.message);
             }
         });
         head.append(start);

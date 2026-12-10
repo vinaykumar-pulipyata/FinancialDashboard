@@ -73,7 +73,7 @@ function transactionsOf(card, cycle, redraw) {
     const next = el("button", { className: "btn btn-secondary", type: "button", textContent: "Next ›", disabled: page >= pages });
     prev.addEventListener("click", () => { rowsPage.set(key, page - 1); redraw(); });
     next.addEventListener("click", () => { rowsPage.set(key, page + 1); redraw(); });
-    const size = el("select", { className: "page-size" }, ...PAGE_SIZES.map(n => el("option", { value: n, textContent: `${n} per page`, selected: n === rowsPerPage })));
+    const size = el("select", { className: "page-size", ariaLabel: "Rows per page" }, ...PAGE_SIZES.map(n => el("option", { value: n, textContent: `${n} per page`, selected: n === rowsPerPage })));
     size.addEventListener("change", () => { rowsPerPage = Number(size.value); rowsPage.set(key, 1); redraw(); });
     part.append(el("div", { className: "pager" },
         el("span", { textContent: `Showing ${start + 1}–${start + shown.length} of ${list.length}` }),

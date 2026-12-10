@@ -7,6 +7,7 @@ import { renderNetWorth } from "./net-worth.js";
 import { showCategories } from "./categories.js";
 import { showImport } from "./import.js";
 import { loadNotes } from "./notes.js";
+import { toastError } from "../core/toast.js";
 
 const WS_VIEW_IDS = { import: "importView", calendar: "calendarView", transactions: "txnView", stats: "statsView", insights: "insightsView", budgets: "budgetsView", accounts: "accountsView", level: "levelView", networth: "networthView", notes: "notesView", reminders: "remindersView", categories: "categoriesView" };
 const WS_NO_RANGE = new Set(["accounts", "level", "notes", "reminders", "stats", "insights", "budgets", "categories", "import"]);   // views that hide the Today / From / To row
@@ -33,10 +34,11 @@ export function showWorkspaceView(view) {
     nextFace.classList.remove("collapsed");
     flip.classList.toggle("flipped");
     wsView = view;
+    $("wsCard")?.classList.toggle("tier-solid-lit", view === "calendar");   // the Calendar is the lit stage; the other views keep the plain card
     if (view === "stats" || view === "networth") document.querySelectorAll(".donut").forEach(ring => replay(ring, "sweep"));   // the rings draw again each time Stats or Net worth is opened
     if (view === "categories") showCategories();   // a clean list each time the page is opened
     if (view === "import") showImport();   // a clean page each time
-    if (view === "notes") loadNotes().catch(e => alert(e.message));
+    if (view === "notes") loadNotes().catch(e => toastError(e.message));
     if (view === "networth") renderNetWorth();   // the graph is as wide as its panel, which is only known once it is on show
     for (const tab of document.querySelectorAll(".ws-tab")) {
         const on = tab.dataset.view === (view === "level" ? "accounts" : view);   // a level belongs to the Accounts button

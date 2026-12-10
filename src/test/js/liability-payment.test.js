@@ -10,7 +10,7 @@ function page() {
         function clientLog() {}  function describeError() { return ""; }
         function api(path, options) { calls.push({ path, method: options && options.method, body: options && options.body }); return Promise.resolve(null); }
         async function refreshData() { refreshed++; }
-        function confirm() { return answer; }
+        async function confirmDialog() { return answer; }
         accounts = [
             { id: 1, name: "HDFC", type: "BANK", active: true, balance: 50000, ringFenced: false },
             { id: 2, name: "Cash", type: "CASH", active: true, balance: 500, ringFenced: false },

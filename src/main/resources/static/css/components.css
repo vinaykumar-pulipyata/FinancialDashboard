@@ -1,0 +1,175 @@
+/* Shared components (Phase 2 of the "Quiet Ledger" redesign): buttons, form controls, segmented controls, dialogs, toasts and popovers, built on
+   the tokens in tokens.css and set in IBM Plex. Loaded after base.css and modal.css, so it can refine them, and before motion.css and
+   utilities.css. The older classes (.btn, .btn-primary, .btn-secondary, .btn-delete, .icon-btn, .modal-*) are kept and now take their look
+   from here, so no page had to change its markup.
+   Desktop and tablet only: nothing here is a phone layout. A touch tablet (pointer: coarse) gets 44px targets and 16px inputs. */
+
+/* ---------- buttons ---------- */
+
+/* base.css still sets each button's size (padding, border, font), so no button on any page changes size; this gives them the design's
+   corners, colours and states. .btn-sm and .btn-lg are for new work. */
+.btn { border-radius: var(--radius-control); font-family: inherit; text-decoration: none; }
+.btn-primary { background: var(--color-accent-fill); color: var(--color-on-accent); }
+.btn-primary:hover { background: color-mix(in srgb, var(--color-accent-fill) 88%, black); }
+.btn-secondary { background: var(--color-surface); border-color: var(--color-control-border); color: var(--color-text); }
+.btn-secondary:hover { background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface)); border-color: var(--color-accent); }
+.btn-ghost { background: transparent; color: var(--color-accent); }
+.btn-ghost:hover { background: var(--color-accent-soft); }
+.btn-danger { background: var(--color-neg-fill); color: var(--color-on-accent); }
+.btn-danger:hover { background: color-mix(in srgb, var(--color-neg-fill) 88%, black); }
+.btn-delete { background: transparent; border: 1px solid var(--color-neg); color: var(--color-neg); }
+.btn-delete:hover { background: var(--color-neg-fill); border-color: var(--color-neg-fill); color: var(--color-on-accent); }
+.btn-sm { min-height: var(--control-h-sm); padding: 0 var(--space-12); }
+.btn-lg { min-height: var(--control-h-lg); padding: 0 var(--space-24); font-size: var(--t-body); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+/* A button that is working: it keeps its size, shows a small ring and takes no clicks (set aria-busy="true" while a request runs). */
+.btn[aria-busy="true"] { position: relative; color: transparent; pointer-events: none; }
+.btn[aria-busy="true"]::after {
+    content: ""; position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid var(--color-on-accent); border-right-color: transparent;
+}
+.btn-secondary[aria-busy="true"]::after, .btn-ghost[aria-busy="true"]::after, .btn-delete[aria-busy="true"]::after { border-color: var(--color-accent); border-right-color: transparent; }
+.icon-btn { border-radius: var(--radius-inner); }
+.icon-btn:hover, .icon-btn:focus-visible { opacity: 1; }
+
+/* ---------- form controls ---------- */
+
+.input, .select, .textarea {
+    width: 100%; box-sizing: border-box; min-height: var(--control-h); padding: var(--space-8) var(--space-12);
+    border: 1px solid var(--color-control-border); border-radius: var(--radius-control);
+    background: var(--color-surface); color: var(--color-text); font-family: inherit; font-size: var(--t-body); line-height: 1.3;
+}
+.textarea { min-height: 88px; resize: vertical; }
+.input::placeholder, .textarea::placeholder { color: var(--color-muted); opacity: 1; }
+.input:focus-visible, .select:focus-visible, .textarea:focus-visible,
+.txn-form :is(input, select, textarea):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-focus); }
+.input[aria-invalid="true"], .select[aria-invalid="true"], .textarea[aria-invalid="true"],
+.txn-form :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--color-neg); }
+.field-hint { margin: 0; font-size: var(--t-caption); line-height: var(--lh-caption); color: var(--color-muted); }
+.field-error { margin: 0; font-size: var(--t-caption); line-height: var(--lh-caption); color: var(--color-neg); }
+.field-error:empty { display: none; }
+/* The existing forms: the same visible edge on every input, select and text area (3:1 against the card). Their size is unchanged. */
+.txn-form input:not([type=checkbox]):not([type=radio]), .txn-form select, .txn-form textarea,
+.wizard input:not([type=checkbox]):not([type=radio]), .wizard select { border-color: var(--color-control-border); }
+.txn-field > label { font-size: inherit; color: inherit; }
+.modal-error { font-weight: var(--fw-medium); }
+
+/* ---------- segmented control: one choice out of a few, with arrow keys (js/core/segmented.js) ---------- */
+
+.segmented { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--color-control-border); border-radius: var(--radius-control); background: var(--color-surface-sunken); }
+.segmented > button {
+    min-height: calc(var(--control-h) - 8px); padding: 0 var(--space-12); border: 0; border-radius: var(--radius-inner);
+    background: transparent; color: var(--color-text-2); font-family: inherit; font-size: var(--t-caption); font-weight: var(--fw-semibold); cursor: pointer;
+}
+.segmented > button:hover { background: var(--color-accent-soft); }
+.segmented > button[aria-checked="true"], .segmented > button[aria-selected="true"] { background: var(--color-accent-fill); color: var(--color-on-accent); }
+
+/* ---------- dialogs ---------- */
+
+/* A dialog is at most as tall as the window less a margin, its body scrolls and its title and buttons stay where they are, so Save is always
+   reachable (1024x768 included). Only dialogs with a .modal-body are laid out this way; any other keeps scrolling as a whole. */
+.modal:has(> .modal-body) { display: flex; flex-direction: column; max-height: calc(100vh - 2 * var(--space-24)); overflow: hidden; }
+.modal:has(> .modal-body) > .modal-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.modal:has(> .modal-body) > :not(.modal-body) { flex: none; }
+.modal-footer { background: var(--color-surface); }
+.modal.modal-sm { width: min(420px, 100%); }
+.modal.modal-lg { width: min(720px, 100%); }
+.modal-close { border-radius: var(--radius-inner); }
+.modal-close:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.confirm-message { margin: 0 0 var(--space-12); font-size: var(--t-body); line-height: var(--lh-body); color: var(--color-text); overflow-wrap: anywhere; white-space: pre-line; }
+#confirmOverlay { z-index: 120; }   /* above the dialog it was asked from (100), below the screen lock (200) */
+
+/* ---------- toasts: short messages that do not need an answer (js/core/toast.js) ---------- */
+
+.toast-region {
+    position: fixed; right: var(--space-24); bottom: var(--space-24); z-index: 150;   /* above the dialogs (100 to 120), below the screen lock (200) */
+    display: flex; flex-direction: column; gap: var(--space-8); width: min(420px, calc(100vw - 2 * var(--space-24))); pointer-events: none;
+}
+.toast {
+    display: flex; align-items: flex-start; gap: var(--space-12); padding: var(--space-12) var(--space-12) var(--space-12) var(--space-16);
+    border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface-raised); color: var(--color-text);
+    box-shadow: var(--shadow-1); font-size: var(--t-caption); line-height: var(--lh-caption); pointer-events: auto;
+}
+.toast-error { border-color: var(--color-neg); background: color-mix(in srgb, var(--color-neg) 8%, var(--color-surface-raised)); }
+.toast-success { border-color: var(--color-pos); background: color-mix(in srgb, var(--color-pos) 8%, var(--color-surface-raised)); }
+.toast-info { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface-raised)); }
+.toast-icon { flex: none; margin-top: 1px; }
+.toast-error .toast-icon { color: var(--color-neg); }
+.toast-success .toast-icon { color: var(--color-pos); }
+.toast-info .toast-icon { color: var(--color-accent); }
+.toast-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.toast-action { flex: none; }
+.toast-close { flex: none; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-inner); background: transparent; color: var(--color-muted); cursor: pointer; }
+.toast-close:hover { background: var(--color-accent-soft); color: var(--color-text); }
+.toast-count { flex: none; font-weight: var(--fw-semibold); color: var(--color-muted); }
+
+/* ---------- popovers: a note that opens on click or on keyboard focus as well as on hover (js/core/popover.js) ---------- */
+
+.info-tag[aria-expanded="true"] .info-tooltip { opacity: 1; pointer-events: auto; }
+.info-tag { cursor: help; }
+.info-tag:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+
+/* ---------- touch tablets: bigger targets and inputs that do not make iPad Safari zoom (coarse pointers only) ---------- */
+
+@media (pointer: coarse) {
+    .btn, .segmented > button, .modal-close, .icon-btn, .toast-close { min-height: var(--touch-target); }
+    .modal-close, .icon-btn, .toast-close { min-width: var(--touch-target); }
+    .btn.cal-add { width: var(--touch-target); height: var(--touch-target); }   /* the round + stays round */
+    input, select, textarea { font-size: 16px; }
+    .txn-form input:not([type=checkbox]):not([type=radio]), .txn-form select { min-height: var(--touch-target); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .toast { animation: toast-in var(--dur-base) var(--ease-out); }
+    .btn[aria-busy="true"]::after { animation: btn-spin .8s linear infinite; }
+}
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes btn-spin { to { transform: rotate(360deg); } }
+
+/* ---- P1-2: the four surface tiers (DESIGN.md "Surface tiers") ----
+   P1-4 APPLIES them to the rail (T2), the Coming up dock (T1), the month band (T1, without blur: it sits on the solid stage) and the Calendar stage (T3). Every rule below is guarded with :not([data-theme="color"]), so the Color theme never takes a tier.
+     .tier-glass-hero   T1  the hero, the Coming up dock, the month band: translucent fill, blur, rim, sheen, soft shadow
+     .tier-glass-float  T2  the rail and header, menus, popovers, dialogs: a stronger fill because they carry text
+     .tier-solid-lit    T3  the Calendar stage and the Emergency Fund / Future Expenses / Mutual Funds / Shares cards: solid, with the rim and a sheen
+     .tier-solid-dense  T4  account rows, lists, tables, forms, calendar cells: solid, hairline only, never blurred, never lit
+   BLUR BUDGET (the rule, checked by luminous-field.test.js): blurred area at most 45% of the viewport; one blur radius token, --glass-blur (20px; never above 24px);
+   at most two glass layers over each other; blur and alpha are never animated; no glass inside a scrolling list or per row; a counting figure sits on a solid
+   inner layer. The 60 fps gate on the target iPad is measured when real glass is first applied (P1-3). */
+:root:not([data-theme="color"]) .tier-glass-hero, :root:not([data-theme="color"]) .tier-glass-float, :root:not([data-theme="color"]) .tier-solid-lit, :root:not([data-theme="color"]) .tier-solid-dense { --tier-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.06), transparent 40%); position: relative; }
+:root[data-theme="light"] .tier-glass-hero, :root[data-theme="light"] .tier-glass-float, :root[data-theme="light"] .tier-solid-lit { --tier-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.55), transparent 45%); }
+
+:root:not([data-theme="color"]) .tier-glass-hero, :root:not([data-theme="color"]) .tier-glass-float {
+    border: 0;
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow: var(--shadow-glass), var(--edge-hi);
+}
+:root:not([data-theme="color"]) .tier-glass-hero { background: var(--tier-sheen), var(--color-glass); border-radius: var(--radius-hero); }
+:root:not([data-theme="color"]) .tier-glass-float { background: var(--color-glass-strong); border-radius: var(--radius-sheet); }
+:root:not([data-theme="color"]) .tier-solid-lit { background: var(--tier-sheen), var(--color-surface); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-glass), var(--edge-hi); }
+:root:not([data-theme="color"]) .tier-solid-dense { background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); box-shadow: none; }
+
+/* the lit rim: a 1px gradient edge drawn by a masked layer, so the radius is kept (T1, T2 and T3 only) */
+:root:not([data-theme="color"]) .tier-glass-hero::after, :root:not([data-theme="color"]) .tier-glass-float::after, :root:not([data-theme="color"]) .tier-solid-lit::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+    background: var(--edge-rim);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+}
+
+/* fallbacks: no blur available, transparency reduced, higher contrast asked for, or forced colours: the same layout on a solid raised surface that keeps its edge */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root:not([data-theme="color"]) .tier-glass-hero, :root:not([data-theme="color"]) .tier-glass-float { background: var(--color-surface-raised); }
+}
+@media (prefers-reduced-transparency: reduce) {
+    :root:not([data-theme="color"]) .tier-glass-hero, :root:not([data-theme="color"]) .tier-glass-float { background: var(--color-surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+    :root:not([data-theme="color"]) .tier-glass-hero, :root:not([data-theme="color"]) .tier-glass-float { background: var(--color-surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; border: var(--border-width) solid var(--color-control-border); }
+    :root:not([data-theme="color"]) .tier-solid-lit { border: var(--border-width) solid var(--color-control-border); }
+    :root:not([data-theme="color"]) .tier-solid-dense { border-color: var(--color-control-border); }
+}
+@media (forced-colors: active) {
+    :root:not([data-theme="color"]) .tier-glass-hero, :root:not([data-theme="color"]) .tier-glass-float, :root:not([data-theme="color"]) .tier-solid-lit, :root:not([data-theme="color"]) .tier-solid-dense { background: Canvas; border: var(--border-width) solid CanvasText; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    :root:not([data-theme="color"]) .tier-glass-hero::after, :root:not([data-theme="color"]) .tier-glass-float::after, :root:not([data-theme="color"]) .tier-solid-lit::after { display: none; }
+}

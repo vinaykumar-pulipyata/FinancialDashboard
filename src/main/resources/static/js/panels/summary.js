@@ -10,6 +10,7 @@
 import { LIABILITIES } from "../core/constants.js";
 import { accounts } from "../core/state.js";
 import { $, balanceInr, countTo, el, rupees2, stopCount } from "../core/util.js";
+import { infoTag } from "../core/popover.js";
 
 const NW_TIPS = {
     assets: "Everything you own and hold: cash, bank accounts, investments, gold, property, vehicles and goal funds. Money you have lent is not in it.",
@@ -97,7 +98,7 @@ function paintParts() {
 
 /* One line of the sum: the sign, the name with its (i), and the amount, in three columns of a grid. */
 function nwLine(op, key, label) {
-    const tip = el("span", { className: "info-tag", tabindex: 0 }, "i", el("span", { className: "info-tooltip", textContent: NW_TIPS[key] }));
+    const tip = infoTag(NW_TIPS[key]);
     return [el("span", { className: "nw-op", textContent: op }),
         el("span", { className: "nw-label" }, tip, ` ${label}`),
         el("span", { className: "nw-amt nw-" + key + " js-nw-" + key, textContent: NW_MASK })];

@@ -4,21 +4,23 @@
 
     color-scheme: light;
 
-    --bg: #f4f6f8;
-    --surface: #ffffff;
-    --text: #1b2430;
-    --muted: #64748b;
-    --accent: #3b6ea5;
-    --border: rgba(30,41,59,0.12);
-    --green: #2e7d32;
-    --red: #c62828;
-    --yellow: #b58900;
+    /* The page's colours. These are the names every style sheet already uses; they now point at the design tokens in tokens.css
+       (Light and Dark there, Color in color-theme.css), so a theme is defined once, in the tokens. */
+    --bg: var(--color-bg);
+    --surface: var(--color-surface);
+    --text: var(--color-text);
+    --muted: var(--color-muted);
+    --accent: var(--color-accent);
+    --border: var(--color-border);
+    --green: var(--color-pos);
+    --red: var(--color-neg);
+    --yellow: var(--color-warn);
 
     /* The same colours as a solid background under white text. In the dark theme the text colours above get lighter
        and these stay dark enough for the white text. */
-    --accent-fill: #3b6ea5;
-    --green-fill: #2e7d32;
-    --red-fill: #c62828;
+    --accent-fill: var(--color-accent-fill);
+    --green-fill: var(--color-pos-fill);
+    --red-fill: var(--color-neg-fill);
 
     /* Chart and track colours that must follow the theme. */
     --series: #0a84ff;           /* the main line of a graph */
@@ -38,20 +40,20 @@
 }
 
 /* The dark theme: set by theme.js (a saved choice, else the computer's setting). Text colours are lighter, surfaces are
-   dark, and the fills under white text keep the light theme's values. The chart colours are in charts.css. */
+   dark, and the fills under white text are set in tokens.css (white on them passes 4.5:1). The chart colours are in charts.css. */
 :root[data-theme="dark"] {
 
     color-scheme: dark;
 
-    --bg: #0f141a;
-    --surface: #171d26;
-    --text: #e6ebf2;
-    --muted: #9aa7b8;
-    --accent: #5b97dd;
-    --border: rgba(255, 255, 255, 0.14);
-    --green: #4caf50;
-    --red: #ef6b6b;
-    --yellow: #e6c04d;
+    --bg: var(--color-bg);
+    --surface: var(--color-surface);
+    --text: var(--color-text);
+    --muted: var(--color-muted);
+    --accent: var(--color-accent);
+    --border: var(--color-border);
+    --green: var(--color-pos);
+    --red: var(--color-neg);
+    --yellow: var(--color-warn);
 
     --series: #2f8cf0;
     --series-div: #16a87a;
@@ -77,11 +79,23 @@ body {
 
     color: var(--text);
 
-    font-family:
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
+    font-family: var(--font-ui);
+
+    /* Figures line up in a column: Plex's digits are all one width already, and this keeps the system font in the fallback stack honest too. */
+    font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Form controls take the page's font (a browser gives them its own unless told otherwise). Sizes stay each control's own. */
+button, input, select, textarea {
+
+    font-family: inherit;
+}
+
+/* Bold in the design system is 600, the one heavy weight that is loaded: headings, table heads, <b> and <strong> say so instead of taking
+   the browser's 700 (which would only render as 600 anyway). A class that sets its own weight still wins over this. */
+h1, h2, h3, h4, h5, h6, th, b, strong {
+
+    font-weight: var(--fw-semibold);
 }
 
 .container {
@@ -223,3 +237,44 @@ section {
 .chip.active { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
 
 .empty-state { color: var(--muted); text-align: center; padding: 30px 0; }
+
+/* ---- P1-2: the ambient field ----
+   Three or four soft lights (cyan, violet and teal in Dark; teal, violet and champagne in Light) painted ONCE on a fixed layer behind the page, so the glass
+   surfaces of the next steps have light to pass through. The values are the tokens --field-dark and --field-light (tokens.css). STATIC by rule: no animation, no
+   transition, no filter, no will-change; it never moves after the page is drawn. The Color theme has no field. Cards and every other surface are opaque, so only
+   the page background between and behind them is tinted. Hidden for increased contrast, forced colours and print. */
+:root[data-theme="dark"] body::before,
+:root[data-theme="light"] body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+:root[data-theme="dark"] body::before { background: var(--field-dark); }
+:root[data-theme="light"] body::before { background: var(--field-light); }
+@media (prefers-contrast: more) { body::before { display: none !important; } }
+@media (forced-colors: active) { body::before { display: none !important; } }
+@media print { body::before { display: none !important; } }
+
+/* P1-3 (Dark and Light only; the Color theme has no rule here): the page title and the section titles take the normal text colour instead of full
+   accent (full cyan at 40px read as electric), and the identity moves to a restrained lit rule: a hairline at the foot of the header and a short rule
+   under each section title. Each rule is the element's own background, and the padding it needs is taken off the margin below it, so nothing moves.
+   No glow, no text-shadow, no gradient text, no extra layer. */
+:root[data-theme="dark"] .brand h1, :root[data-theme="light"] .brand h1,
+:root[data-theme="dark"] .section-title, :root[data-theme="light"] .section-title { color: var(--color-text); }
+:root[data-theme="dark"] header, :root[data-theme="light"] header { padding-bottom: 8px; margin-bottom: 22px; background-repeat: no-repeat; background-position: left bottom; background-size: 100% 1px; }
+:root[data-theme="dark"] header {
+    background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 55%, transparent), color-mix(in srgb, var(--color-accent-2) 28%, transparent) 45%, transparent 85%); }
+:root[data-theme="light"] header {
+    background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-gold-fill) 90%, transparent), color-mix(in srgb, var(--color-accent) 40%, transparent) 45%, transparent 85%); }
+:root[data-theme="dark"] .section-title, :root[data-theme="light"] .section-title { padding-bottom: 5px; margin-bottom: 9px; background-repeat: no-repeat; background-position: left bottom; background-size: 28px 2px; }
+:root[data-theme="dark"] .section-title { background-image: linear-gradient(90deg, var(--color-accent), color-mix(in srgb, var(--color-accent-2) 70%, transparent)); }
+:root[data-theme="light"] .section-title { background-image: linear-gradient(90deg, var(--color-gold-fill), var(--color-accent)); }
+:root .panel-head .section-title { padding-bottom: 4px; margin-bottom: -4px; }   /* in a view's heading row (every section title today) the rule sits just below the line and takes no room: padding and negative margin cancel, so the row keeps its height and the title its place */
+@media (forced-colors: active), (prefers-contrast: more) {
+    :root[data-theme] header, :root[data-theme] .section-title { background-image: none; } }
+
+/* P1-4 (Dark and Light only): the title and the month line sit on one line when there is room (the subtitle carries the month); narrower, the subtitle wraps under
+   the title as before. Same type sizes, same DOM and reading order. */
+:root[data-theme="dark"] .brand, :root[data-theme="light"] .brand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 18px; }
+:root[data-theme="dark"] .brand p, :root[data-theme="light"] .brand p { margin: 0; }
+@media (min-width: 900px) and (max-width: 1100px) {   /* R1 at 1024x768: a tighter header and banner so the month band is on the first screen */
+    :root[data-theme="dark"] header, :root[data-theme="light"] header { padding-bottom: 6px; margin-bottom: 8px; }
+    :root[data-theme="dark"] .backup-banner, :root[data-theme="light"] .backup-banner { padding: 8px 14px; font-size: 13px; }
+    :root[data-theme="dark"] .container, :root[data-theme="light"] .container { padding-top: 20px; }
+}

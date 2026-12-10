@@ -41,7 +41,7 @@ export function loanTransactionsBlock(loan, redraw) {
     const next = el("button", { className: "btn btn-secondary", type: "button", textContent: "Next ›", disabled: page >= pages });
     prev.addEventListener("click", () => { loanPage.set(loan.id, page - 1); redraw(); });
     next.addEventListener("click", () => { loanPage.set(loan.id, page + 1); redraw(); });
-    const size = el("select", { className: "page-size" }, ...LOAN_PAGE_SIZES.map(n => el("option", { value: n, textContent: `${n} per page`, selected: n === loanRowsPerPage })));
+    const size = el("select", { className: "page-size", ariaLabel: "Rows per page" }, ...LOAN_PAGE_SIZES.map(n => el("option", { value: n, textContent: `${n} per page`, selected: n === loanRowsPerPage })));
     size.addEventListener("change", () => { loanRowsPerPage = Number(size.value); loanPage.set(loan.id, 1); redraw(); });
     part.append(el("div", { className: "pager" },
         el("span", { textContent: `Showing ${start + 1}–${start + shown.length} of ${rows.length}` }),

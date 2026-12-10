@@ -5,7 +5,7 @@ import { ADJUSTMENT_KEYS, MONTH_NAMES } from "../core/constants.js";
 import { rupeeTransactions } from "../core/currency.js";
 import { accounts, allCategories, cardDueDays, cardStatementDays, ledger, noteDays, transactions } from "../core/state.js";
 import { hideTooltip, showTooltip, showTooltipAt } from "../core/tooltip.js";
-import { $, addMonthsClamped, api, el, isoDay, replay, rupees, rupees2 } from "../core/util.js";
+import { $, addMonthsClamped, api, el, emojiMark, isoDay, replay, rupees, rupees2 } from "../core/util.js";
 import { HEAT_WORDS, heatSummary, heatText, monthHeat } from "./calendar-calc.js";
 import { makeReminderDropTarget, movableRemindersOn, reminderChip, reminderDaysIn, reminderSection, remindersOn } from "./my-reminders.js";
 import { noteCard, openNote } from "./notes.js";
@@ -14,6 +14,8 @@ import { statementDue } from "./reminders.js";
 import { openTransaction } from "./transaction-form.js";
 import { cardStatementAmount, showTransactionsFor, txnRowElement } from "./transactions.js";
 import { wsView } from "./workspace.js";
+import { toastError } from "../core/toast.js";
+import { enhanceSegmented } from "../core/segmented.js";
 
 let calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let calSelected = null;   // yyyy-mm-dd of the chosen day
@@ -113,7 +115,7 @@ export function renderCalendar() {
         el("strong", { className: "cal-totals-label", textContent: label }),
         el("span", { className: "in" }, "In ", el("strong", { textContent: rupees(tin) })),
         el("span", { className: "out" }, "Out ", el("strong", { textContent: rupees(tout) })),
-        el("span", {}, "Net ", el("strong", { textContent: (tin - tout < 0 ? "−" : "") + rupees(Math.abs(tin - tout)) })));
+        el("span", { className: "net" }, "Net ", el("strong", { textContent: (tin - tout < 0 ? "−" : "") + rupees(Math.abs(tin - tout)) })));
     const ranged = Boolean(periodFrom || periodTo);   // highlights the days in the grid
     const totals = $("calTotals");
     totals.innerHTML = "";
@@ -150,11 +152,11 @@ export function renderCalendar() {
         const marks = el("span", { className: "cal-marks" });      // the notes and reminders marks, side by side at the top right
         if (noteDays.has(iso)) {
             const count = noteDays.get(iso);
-            marks.append(el("span", { className: "cal-note", textContent: "📝", title: `${count} ${count === 1 ? "note" : "notes"}` }));
+            marks.append(el("span", { className: "cal-note", title: `${count} ${count === 1 ? "note" : "notes"}` }, emojiMark("📝")));
         }
         if (openReminders.has(iso)) {
             const count = openReminders.get(iso);
-            marks.append(el("span", { className: "cal-remind", textContent: "🔔", title: `${count} ${count === 1 ? "reminder" : "reminders"} to do` }));
+            marks.append(el("span", { className: "cal-remind", title: `${count} ${count === 1 ? "reminder" : "reminders"} to do` }, emojiMark("🔔")));
         }
         if (marks.children.length) cell.append(marks);
         if (heatDay) {
@@ -172,17 +174,52 @@ export function renderCalendar() {
         movable.slice(0, CAL_CHIPS).forEach(r => cell.append(reminderChip(r)));
         if (movable.length > CAL_CHIPS) cell.append(el("span", { className: "cal-more", textContent: `+${movable.length - CAL_CHIPS} more` }));
         makeReminderDropTarget(cell, iso);
+        cell.setAttribute("aria-pressed", iso === calSelected ? "true" : "false");
+        if (iso === todayIso) cell.setAttribute("aria-current", "date");
+        const extras = dayExtras(iso, payments, movable, openReminders.get(iso) || 0);
+        if (heatDay) cell.setAttribute("aria-label", `${cell.getAttribute("aria-label")}${extras.length ? ". " + extras.join(". ") : ""}`);
+        else cell.setAttribute("aria-label", dayLabel(iso, money, extras));
+        cell.addEventListener("focus", () => rovingTo(cell));
         cell.addEventListener("click", () => { calSelected = calSelected === iso ? null : iso; calFocusIso = iso; renderCalendar(); });
         cell.dataset.iso = iso;
         grid.append(cell);
     }
+    const dayCells = [...grid.children].filter(c => c.dataset && c.dataset.iso);   // roving tabindex: one day is in the tab order, the arrow keys move it
+    const stop = dayCells.find(c => c.dataset.iso === calFocusIso) || dayCells.find(c => c.dataset.iso === calSelected) || dayCells.find(c => c.dataset.iso === todayIso) || dayCells[0];
+    dayCells.forEach(c => c.setAttribute("tabindex", c === stop ? "0" : "-1"));
+    grid.setAttribute("role", "group");
+    grid.setAttribute("aria-label", `Days of ${MONTH_NAMES[month]} ${year}`);
     if (calFocusIso) {   // a redraw takes the focus away; the arrow keys and Enter need it back on the day
-        const again = [...grid.children].find(c => c.dataset && c.dataset.iso === calFocusIso);
         calFocusIso = null;
-        if (again && again.focus) again.focus();
+        if (stop && stop.focus) stop.focus();
     }
 
     renderCalendarDay(due);
+}
+
+/* The one day in the tab order follows the focus. */
+function rovingTo(cell) {
+    for (const c of $("calGrid").children) if (c.dataset && c.dataset.iso) c.setAttribute("tabindex", c === cell ? "0" : "-1");
+}
+
+/* What a day holds besides money, in words for a screen reader (the marks and chips are pictures and cut-off text). */
+function dayExtras(iso, payments, movable, reminders) {
+    const out = [];
+    const notes = noteDays.get(iso) || 0;
+    if (notes) out.push(`${notes} ${notes === 1 ? "note" : "notes"}`);
+    if (reminders) out.push(`${reminders} ${reminders === 1 ? "reminder" : "reminders"} to do`);
+    if (movable.length) out.push(`Reminders: ${movable.map(r => r.title).join(", ")}`);
+    for (const p of payments) out.push(dueSentence(p));
+    return out;
+}
+
+/* The plain calendar's day: date, money in and out, then the extras. */
+function dayLabel(iso, money, extras) {
+    const parts = [new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })];
+    if (money && money.income) parts.push(`Income ${rupees(money.income)}`);
+    if (money && money.expense) parts.push(`Expenses ${rupees(money.expense)}`);
+    if (!money || (!money.income && !money.expense)) parts.push("No money moved");
+    return parts.concat(extras).join(". ");
 }
 
 /* A heatmap day: an accessible label with its figures and level (colour is never the only sign), and the tooltip on hover, focus and tap. */
@@ -257,10 +294,15 @@ function renderCalendarDay(due) {
 
 /* Moves between the days with the arrow keys: left and right by a day, up and down by a week. */
 function moveCalendarFocus(e) {
-    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
-    if (!step) return;
     const cells = [...$("calGrid").children].filter(c => c.dataset && c.dataset.iso);
     const at = cells.indexOf(e.target);
+    if (at >= 0 && (e.key === "Home" || e.key === "End")) {   // first or last day of the month
+        e.preventDefault();
+        cells[e.key === "Home" ? 0 : cells.length - 1].focus();
+        return;
+    }
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    if (!step) return;
     if (at < 0 || !cells[at + step]) return;
     e.preventDefault();
     cells[at + step].focus();
@@ -268,12 +310,12 @@ function moveCalendarFocus(e) {
 
 export function initCalendar() {
     $("calGrid").addEventListener("keydown", moveCalendarFocus);
+    enhanceSegmented($("calModes"), { label: "Calendar display" });   // Calendar | Expenses | Income: one of three, with the arrow keys
     for (const [mode, id] of Object.entries(CAL_MODE_BUTTONS)) {
         $(id).addEventListener("click", () => {
             calMode = mode;   // the month and the chosen day stay as they are
             for (const [other, otherId] of Object.entries(CAL_MODE_BUTTONS)) {
-                $(otherId).classList.toggle("active", other === mode);
-                $(otherId).setAttribute("aria-pressed", String(other === mode));
+                $(otherId).classList.toggle("active", other === mode);   // core/segmented.js keeps aria-checked in step with it
             }
             hideTooltip();
             renderCalendar();
@@ -286,7 +328,7 @@ export function initCalendar() {
     // The + in the range row opens a new Expense (the commonest), dated on the day chosen in the calendar (today otherwise).
     // Income and Transfer are one click away inside the form.
     $("calAdd").addEventListener("click", () =>
-        openTransaction("EXPENSE", null, wsView === "calendar" ? calSelected : null).catch(err => alert(err.message)));
+        openTransaction("EXPENSE", null, wsView === "calendar" ? calSelected : null).catch(err => toastError(err.message)));
 }
 
 /* Setters: a file that imports a variable cannot assign to it, so the files that replace it call these. */

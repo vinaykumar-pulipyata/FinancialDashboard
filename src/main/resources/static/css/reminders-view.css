@@ -12,7 +12,7 @@
 
 .rv-month { border-bottom: 1px solid var(--border); }
 
-.rv-month > summary { cursor: pointer; padding: 10px 4px; font-weight: 700; font-size: 14px; }
+.rv-month > summary { cursor: pointer; padding: 10px 4px; font-weight: var(--fw-semibold); font-size: 14px; }
 
 .rv-month > summary .rv-count { margin-left: 8px; font-weight: 400; color: var(--muted); }
 
@@ -22,4 +22,4 @@
 
 .rv-for { font-size: 12px; color: var(--muted); white-space: nowrap; }
 
-.rv-late { font-size: 11px; font-weight: 700; color: var(--red); white-space: nowrap; }
+.rv-late { font-size: 11px; font-weight: var(--fw-semibold); color: var(--red); white-space: nowrap; }

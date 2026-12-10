@@ -3,15 +3,15 @@
 .cal-nav { align-items: center; }
 .cal-month { min-width: 130px; text-align: center; font-size: 15px; }
 
-.cal-totals { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 16px; font-weight: 700; color: var(--text); }
+.cal-totals { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 16px; font-weight: var(--fw-semibold); color: var(--text); }
 .cal-totals-row { display: flex; flex-wrap: wrap; gap: 6px 26px; }
 .cal-totals-label { min-width: 140px; color: var(--muted); }
-.cal-totals strong { color: var(--text); font-weight: 800; }
+.cal-totals strong { color: var(--text); font-weight: var(--fw-semibold); }
 .cal-totals .in strong { color: var(--green); }
 .cal-totals .out strong { color: var(--red); }
 
 .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.cal-dow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); text-align: center; padding: 2px 0 4px; }
+.cal-dow { font-size: 11px; font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: .5px; color: var(--muted); text-align: center; padding: 2px 0 4px; }
 
 .cal-cell { min-height: 76px; padding: 5px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
     color: var(--text); font-family: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
@@ -20,11 +20,11 @@
 .cal-cell.in-range { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
 .cal-cell.today .cal-num { background: var(--accent-fill); color: #fff; }
 .cal-cell.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-.cal-num { font-size: 12px; font-weight: 700; align-self: flex-start; min-width: 20px; text-align: center; border-radius: 999px; padding: 1px 4px; }
-.cal-amt { font-size: 11px; font-weight: 700; white-space: nowrap; }
+.cal-num { font-size: 12px; font-weight: var(--fw-semibold); align-self: flex-start; min-width: 20px; text-align: center; border-radius: 999px; padding: 1px 4px; }
+.cal-amt { font-size: 11px; font-weight: var(--fw-semibold); white-space: nowrap; }
 .cal-amt.income { color: var(--green); }
 .cal-amt.expense { color: var(--red); }
-.cal-due { font-size: 10px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
+.cal-due { font-size: 10px; font-weight: var(--fw-semibold); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
     border-radius: 4px; padding: 1px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .cal-day { margin-top: 14px; }
@@ -38,7 +38,7 @@
 }
 
 /* A reminder's title inside a day's cell: draggable to another day. */
-.cal-chip { display: block; margin-top: 2px; padding: 1px 4px; border-left: 3px solid var(--yellow); border-radius: 4px; background: var(--tint);
+.cal-chip { display: block; margin-top: 2px; padding: 0 6px; border: 1px solid color-mix(in srgb, var(--yellow) 55%, var(--border)); border-radius: 4px; background: color-mix(in srgb, var(--yellow) 12%, var(--tint));
     font-size: 11px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: grab; }
 .cal-chip.dragging { opacity: 0.5; }
 .cal-more { display: block; margin-top: 2px; font-size: 10px; color: var(--muted); text-align: left; }
@@ -72,8 +72,178 @@
 .cal-heat-legend .heat-income.l0 { background: var(--heat-i0); } .cal-heat-legend .heat-income.l1 { background: var(--heat-i1); } .cal-heat-legend .heat-income.l2 { background: var(--heat-i2); }
 .cal-heat-legend .heat-income.l3 { background: var(--heat-i3); } .cal-heat-legend .heat-income.l4 { background: var(--heat-i4); }
 @media (prefers-reduced-motion: no-preference) {
-    .cal-cell.heat { transition: background-color var(--motion-fast, .15s) var(--ease-out, ease-out); }
+    .cal-cell.heat { transition: background-color var(--dur-fast) var(--ease-out, ease-out); }
 }
 @media (max-width: 700px) {
     .cal-heat-summary { gap: 2px 14px; font-size: 12px; }
 }
+
+/* P1-4 (Dark and Light only). THE MONTH BAND: a T1 surface (class tier-glass-hero) holding the title, month arrows and mode chips on the left and In, Out and Net on
+   the right as three cells, Net lit (the one focal element of the Calendar, L3). It sits on the solid stage, so it has no blur of its own: tint, sheen, rim and shadow only. */
+:root[data-theme="dark"] .cal-band, :root[data-theme="light"] .cal-band {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 10px 18px; margin: 0 0 12px;
+    border-radius: var(--radius-glass-sm); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-theme="dark"] .cal-band-main, :root[data-theme="light"] .cal-band-main { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+:root[data-theme="dark"] .cal-band .panel-head, :root[data-theme="light"] .cal-band .panel-head { margin-bottom: 0; gap: 10px 14px; }
+:root[data-theme="dark"] .cal-band .cal-modes, :root[data-theme="light"] .cal-band .cal-modes { margin: 0; }
+:root[data-theme="dark"] .cal-band .cal-totals, :root[data-theme="light"] .cal-band .cal-totals { margin: 0; gap: 4px; }
+:root[data-theme="dark"] .cal-band .cal-totals-row, :root[data-theme="light"] .cal-band .cal-totals-row { align-items: stretch; gap: 0; flex-wrap: wrap; justify-content: flex-end; }
+:root[data-theme="dark"] .cal-band .cal-totals-label, :root[data-theme="light"] .cal-band .cal-totals-label { min-width: 0; align-self: center; margin-right: 14px; font-size: 12px; font-weight: 500; }
+:root[data-theme="dark"] .cal-band .cal-totals-row > span, :root[data-theme="light"] .cal-band .cal-totals-row > span {
+    position: relative; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 3px 20px; border-left: 1px solid var(--color-hairline);
+    font-size: 12px; font-weight: 500; color: var(--color-muted); }
+:root[data-theme="dark"] .cal-band .cal-totals-row > span strong, :root[data-theme="light"] .cal-band .cal-totals-row > span strong { font-size: clamp(20px, 1.9vw, 26px); line-height: 1.15; font-variant-numeric: tabular-nums; }
+:root[data-theme="dark"] .cal-band .cal-totals-row > span.net, :root[data-theme="light"] .cal-band .cal-totals-row > span.net {
+    margin-left: 6px; padding: 5px 20px 6px; border-left: 0; border-radius: var(--radius-card); color: var(--color-text-2); }
+:root[data-theme="dark"] .cal-band .cal-totals-row > span.net { background: linear-gradient(145deg, color-mix(in srgb, var(--color-accent) 13%, transparent), color-mix(in srgb, var(--color-accent-2) 11%, transparent));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 46%, transparent), 0 14px 28px -16px var(--glow-focal); }
+:root[data-theme="light"] .cal-band .cal-totals-row > span.net { background: linear-gradient(150deg, var(--color-surface), color-mix(in srgb, var(--color-gold-fill) 28%, var(--color-surface)));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold-fill) 70%, transparent), 0 12px 24px -14px color-mix(in srgb, var(--color-gold) 55%, transparent); }
+:root[data-theme="dark"] .cal-band .cal-totals-row > span.net strong, :root[data-theme="light"] .cal-band .cal-totals-row > span.net strong { color: var(--color-text); }
+
+/* THE STAGE (T3, class tier-solid-lit on the card while the Calendar is on show): the solid stage colour with a faint accent wash at the top; the 1px border is kept
+   (transparent) so nothing moves. */
+:root[data-theme="dark"] .ws-card.tier-solid-lit { border: 1px solid transparent;
+    background: radial-gradient(80% 160px at 50% 0, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 70%), var(--tier-sheen), var(--color-surface-stage); }
+:root[data-theme="light"] .ws-card.tier-solid-lit { border: 1px solid transparent;
+    background: radial-gradient(80% 160px at 22% 0, color-mix(in srgb, var(--color-gold-fill) 18%, transparent), transparent 70%), var(--tier-sheen), var(--color-surface-stage); }
+
+/* THE DAYS: each cell is a crisp tile with a lit top edge; today is a gradient number and an accent ring; the selected day a clear ring with a soft glow (L2). */
+:root[data-theme="dark"] .cal-grid, :root[data-theme="light"] .cal-grid { gap: 6px; }
+:root[data-theme="dark"] .cal-cell:not(.blank):not(.heat):not(.in-range), :root[data-theme="light"] .cal-cell:not(.blank):not(.heat):not(.in-range) {
+    border-color: var(--color-hairline); background: linear-gradient(180deg, var(--tier-sheen-cell, transparent), transparent 55%), var(--color-surface-cell); box-shadow: var(--edge-hi); }
+:root[data-theme="dark"] .cal-cell { --tier-sheen-cell: rgba(255, 255, 255, 0.04); }
+:root[data-theme="light"] .cal-cell { --tier-sheen-cell: rgba(255, 255, 255, 0.0); }
+:root[data-theme="dark"] .cal-cell:hover:not(.blank), :root[data-theme="light"] .cal-cell:hover:not(.blank) { border-color: color-mix(in srgb, var(--color-accent) 60%, transparent); }
+:root[data-theme="dark"] .cal-cell.today:not(.blank) { border-color: color-mix(in srgb, var(--color-accent) 60%, transparent); box-shadow: var(--edge-hi), 0 12px 24px -12px var(--glow-accent); }
+:root[data-theme="light"] .cal-cell.today:not(.blank) { border-color: color-mix(in srgb, var(--color-gold-fill) 85%, transparent); box-shadow: var(--edge-hi), 0 12px 22px -14px color-mix(in srgb, var(--color-gold) 60%, transparent); }
+:root[data-theme="dark"] .cal-cell.today .cal-num { background: linear-gradient(135deg, var(--color-accent-fill), var(--color-accent-2-fill)); color: var(--color-on-accent); }
+:root[data-theme="light"] .cal-cell.today .cal-num { background: var(--color-accent-fill); color: var(--color-on-accent); box-shadow: 0 0 0 2px var(--color-gold-fill); }   /* champagne ring round a solid teal number: white on the gold itself would be 2:1 */
+:root[data-theme="dark"] .cal-cell.selected { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent), 0 10px 22px -10px var(--glow-accent); }
+:root[data-theme="light"] .cal-cell.selected { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent), 0 8px 18px -8px var(--glow-accent); }
+@media (prefers-reduced-motion: no-preference) {
+    :root[data-theme="dark"] .cal-cell, :root[data-theme="light"] .cal-cell { transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+}
+
+/* The Hybrid's stage padding and range row (approved at 1440): the month band and the first week sit higher on the first screen. */
+:root[data-theme="dark"] .ws-card.tier-solid-lit, :root[data-theme="light"] .ws-card.tier-solid-lit { padding: 12px 18px 16px; }
+:root[data-theme="dark"] .ws-card.tier-solid-lit .ws-range, :root[data-theme="light"] .ws-card.tier-solid-lit .ws-range { padding-bottom: 6px; margin-bottom: 8px; }
+@media (min-width: 900px) and (max-width: 1100px) {   /* R1 at 1024x768: the title row and the chips share a line; the band is slimmer */
+    :root[data-theme="dark"] .cal-band, :root[data-theme="light"] .cal-band { padding: 8px 14px; margin-bottom: 8px; }
+    :root[data-theme="dark"] .cal-band-main, :root[data-theme="light"] .cal-band-main { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+    :root[data-theme="dark"] .cal-band .cal-totals-row > span, :root[data-theme="light"] .cal-band .cal-totals-row > span { padding: 2px 16px; }
+    :root[data-theme="dark"] .cal-band .cal-totals-row > span.net, :root[data-theme="light"] .cal-band .cal-totals-row > span.net { padding: 3px 16px 4px; }
+    :root[data-theme="dark"] .ws-card.tier-solid-lit, :root[data-theme="light"] .ws-card.tier-solid-lit { padding: 10px 16px 12px; }
+    :root[data-theme="dark"] .cal-grid, :root[data-theme="light"] .cal-grid { gap: 5px; }
+}
+
+/* P1-4R: the band is a lighter, bright-edged pane over a stage that carries two soft lights (so it has something to be glass over), and the stage rises off the page with a
+   stronger lit top edge. The band takes no blur: it sits on a solid surface, where a blur shows nothing. */
+@media (prefers-contrast: no-preference) and (not (forced-colors: active)) {
+    :root[data-theme="dark"] .ws-card.tier-solid-lit {
+        background:
+            radial-gradient(44% 190px at 14% 0, color-mix(in srgb, var(--color-accent) 17%, transparent), transparent 70%),
+            radial-gradient(40% 190px at 88% 0, color-mix(in srgb, var(--color-accent-2) 15%, transparent), transparent 70%),
+            var(--tier-sheen), var(--color-surface-stage);
+        box-shadow: var(--shadow-glass), inset 0 1px 0 color-mix(in srgb, var(--color-text) 12%, transparent); }
+    :root[data-theme="light"] .ws-card.tier-solid-lit {
+        background:
+            radial-gradient(44% 200px at 10% 0, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 70%),
+            radial-gradient(40% 200px at 92% 0, color-mix(in srgb, var(--color-gold-fill) 52%, transparent), transparent 70%),
+            var(--tier-sheen), var(--color-surface-stage); }
+    :root[data-theme="dark"] .cal-band { background: linear-gradient(180deg, color-mix(in srgb, var(--color-text) 7%, transparent), color-mix(in srgb, var(--color-text) 2%, transparent)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 16%, transparent), 0 14px 30px -20px color-mix(in srgb, var(--color-accent) 40%, black); }
+    :root[data-theme="light"] .cal-band { background: linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 78%, transparent), color-mix(in srgb, var(--color-surface) 38%, transparent)); box-shadow: inset 0 1px 0 var(--color-surface), inset 0 0 0 1px color-mix(in srgb, var(--color-surface) 80%, transparent), 0 18px 30px -20px color-mix(in srgb, var(--color-gold) 62%, transparent); }
+}
+
+/* P1-4R3. BAND: no rim of its own (it sits inside the stage's), the figures in a clear order of size: Net is the largest, In and Out smaller. */
+:root[data-theme="dark"] .cal-band::after, :root[data-theme="light"] .cal-band::after { display: none; }
+:root[data-theme="dark"] .cal-band .cal-totals-row > span strong, :root[data-theme="light"] .cal-band .cal-totals-row > span strong { font-size: clamp(19px, 1.7vw, 23px); }
+:root[data-theme="dark"] .cal-band .cal-totals-row > span.net strong, :root[data-theme="light"] .cal-band .cal-totals-row > span.net strong { font-size: clamp(26px, 2.4vw, 34px); }
+:root[data-theme="dark"] .cal-band .cal-totals-row > span.net { box-shadow: 0 14px 28px -16px var(--glow-focal); }
+:root[data-theme="light"] .cal-band .cal-totals-row > span.net { box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--color-gold) 60%, transparent); }
+
+/* DAYS: days with nothing on them recede; days with something are raised. Dark: lighter fill and a hairline. Light: white tiles lifted off a warmer stage by a soft shadow, no outline. */
+:root[data-theme="dark"] .cal-cell:not(.blank):not(.heat):not(.in-range):not(.today):not(.selected):not(:has(.cal-amt, .cal-chip, .cal-due)) { border-color: transparent; background: color-mix(in srgb, var(--color-text) 2.5%, transparent); box-shadow: none; }
+:root[data-theme="dark"] .cal-cell:not(.blank):not(.heat):not(.in-range):has(.cal-amt, .cal-chip, .cal-due) { background: linear-gradient(180deg, color-mix(in srgb, var(--color-text) 7%, transparent), transparent 60%), var(--color-surface-cell); }
+:root[data-theme="light"] .cal-cell:not(.blank):not(.heat):not(.in-range) { border-color: transparent; background: var(--color-surface-cell);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-gold) 22%, transparent), 0 8px 14px -10px color-mix(in srgb, var(--color-gold) 55%, transparent); }
+:root[data-theme="light"] .cal-cell:not(.blank):not(.heat):not(.in-range):not(.today):not(.selected):not(:has(.cal-amt, .cal-chip, .cal-due)) { background: color-mix(in srgb, var(--color-surface-cell) 55%, transparent); box-shadow: 0 1px 2px color-mix(in srgb, var(--color-gold) 12%, transparent); }
+:root[data-theme="light"] .ws-card.tier-solid-lit { background-color: color-mix(in srgb, var(--color-gold-fill) 9%, var(--color-surface-stage)); }
+@media (prefers-reduced-motion: no-preference) {
+    :root[data-theme="dark"] .cal-cell, :root[data-theme="light"] .cal-cell { transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+    :root[data-theme="dark"] .cal-cell:active:not(.blank), :root[data-theme="light"] .cal-cell:active:not(.blank) { transform: scale(0.985); }
+}
+
+/* Secondary text on glass takes the stronger text colour; hover and selected are fills, not only a ring, so they differ from the focus ring. */
+:root[data-theme="dark"] .cal-band .cal-totals-row > span, :root[data-theme="light"] .cal-band .cal-totals-row > span,
+:root[data-theme="dark"] .cal-dow, :root[data-theme="light"] .cal-dow { color: var(--color-text-2); }
+:root[data-theme="dark"] .cal-band .chip:not(.active), :root[data-theme="light"] .cal-band .chip:not(.active) { color: var(--color-text-2); }
+:root[data-theme="dark"] .cal-cell:hover:not(.blank):not(.heat):not(.selected), :root[data-theme="light"] .cal-cell:hover:not(.blank):not(.heat):not(.selected) { background-color: color-mix(in srgb, var(--color-accent) 9%, var(--color-surface-cell)); }
+:root[data-theme="dark"] .cal-cell.selected:not(.heat) { background: color-mix(in srgb, var(--color-accent) 14%, var(--color-surface-cell)); }
+:root[data-theme="light"] .cal-cell.selected:not(.heat) { background: color-mix(in srgb, var(--color-accent) 9%, var(--color-surface-cell)); }
+:root[data-theme="dark"] .cal-cell, :root[data-theme="light"] .cal-cell { touch-action: manipulation; }
+
+/* Net: a clearer lit tint in Dark; Light days with nothing on them recede completely. */
+:root[data-theme="dark"] .cal-band .cal-totals-row > span.net { background: linear-gradient(145deg, color-mix(in srgb, var(--color-accent) 24%, transparent), color-mix(in srgb, var(--color-accent-2) 22%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 50%, transparent), 0 14px 28px -16px var(--glow-focal); }
+:root[data-theme="light"] .cal-cell:not(.blank):not(.heat):not(.in-range):not(.today):not(.selected):not(:has(.cal-amt, .cal-chip, .cal-due)) { background: color-mix(in srgb, var(--color-surface-cell) 38%, transparent); box-shadow: none; }
+:root[data-theme="dark"] .backup-dismiss, :root[data-theme="light"] .backup-dismiss { color: var(--color-text-2); }
+
+/* P1-4R4. MARKS: an emoji stays in the Color theme; Dark and Light draw the matching icon from the sprite (same meaning, one stroke weight). */
+.mark, .mark .mark-emoji { display: contents; }   /* in the Color theme the wrappers add no box, so the emoji sits exactly where it did */
+.mark .mark-icon { display: none; }
+:root[data-theme="dark"] .mark, :root[data-theme="light"] .mark { display: inline; }
+:root[data-theme="dark"] .mark .mark-emoji, :root[data-theme="light"] .mark .mark-emoji { display: none; }
+:root[data-theme="dark"] .mark .mark-icon, :root[data-theme="light"] .mark .mark-icon { display: inline-block; vertical-align: -3px; }
+:root[data-theme="dark"] .cal-marks .mark-icon, :root[data-theme="light"] .cal-marks .mark-icon { width: 14px; height: 14px; vertical-align: -2px; }
+:root[data-theme="dark"] .cal-note .mark-icon, :root[data-theme="light"] .cal-note .mark-icon { color: var(--color-muted); }
+:root[data-theme="dark"] .cal-remind .mark-icon, :root[data-theme="light"] .cal-remind .mark-icon { color: var(--color-gold); }
+:root[data-theme="dark"] .ri-main .mark-icon, :root[data-theme="light"] .ri-main .mark-icon { width: 15px; height: 15px; vertical-align: -3px; color: var(--color-accent); }
+
+/* THE BAND is the same material as the dock: a specular top edge, two soft reflection bands, a refracted colour at its lower edge, a bright inner edge and a thin outer contact line. It sits on
+   the solid stage, so it takes no blur; the stage carries a luminous line that runs along behind its top edge, which is what makes it read as a pane over something. */
+@media (prefers-contrast: no-preference) and (not (forced-colors: active)) {
+    :root[data-theme="dark"] .cal-band {
+        background:
+            linear-gradient(180deg, color-mix(in srgb, var(--color-text) 13%, transparent) 0, color-mix(in srgb, var(--color-text) 3%, transparent) 22%, transparent 55%),
+            linear-gradient(112deg, transparent 30%, color-mix(in srgb, var(--color-text) 6%, transparent) 38%, transparent 47%, transparent 66%, color-mix(in srgb, var(--color-text) 4%, transparent) 72%, transparent 79%),
+            linear-gradient(0deg, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 30%),
+            color-mix(in srgb, var(--color-glass) 70%, transparent);
+        box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 26%, transparent), inset 1px 0 0 color-mix(in srgb, var(--color-text) 8%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--color-accent) 22%, transparent), 0 0 0 1px rgba(0, 0, 0, 0.35), 0 16px 30px -18px rgba(0, 0, 0, 0.8); }
+    :root[data-theme="light"] .cal-band {
+        background:
+            linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 95%, transparent) 0, color-mix(in srgb, var(--color-surface) 40%, transparent) 24%, transparent 58%),
+            linear-gradient(112deg, transparent 30%, color-mix(in srgb, var(--color-surface) 60%, transparent) 38%, transparent 47%, transparent 66%, color-mix(in srgb, var(--color-surface) 38%, transparent) 72%, transparent 79%),
+            linear-gradient(0deg, color-mix(in srgb, var(--color-gold-fill) 20%, transparent), transparent 32%),
+            color-mix(in srgb, var(--color-surface) 46%, transparent);
+        box-shadow: inset 0 1px 0 var(--color-surface), inset 1px 0 0 color-mix(in srgb, var(--color-surface) 80%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--color-gold-fill) 60%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-gold) 16%, transparent), 0 18px 30px -20px color-mix(in srgb, var(--color-gold) 62%, transparent); }
+    :root[data-theme="dark"] .ws-card.tier-solid-lit {
+        background:
+            radial-gradient(70% 18px at 30% 70px, color-mix(in srgb, var(--color-accent) 34%, transparent), transparent 72%),
+            radial-gradient(44% 190px at 14% 0, color-mix(in srgb, var(--color-accent) 17%, transparent), transparent 70%),
+            radial-gradient(40% 190px at 88% 0, color-mix(in srgb, var(--color-accent-2) 15%, transparent), transparent 70%),
+            var(--tier-sheen), var(--color-surface-stage); }
+    :root[data-theme="light"] .ws-card.tier-solid-lit {
+        background:
+            radial-gradient(70% 18px at 30% 70px, color-mix(in srgb, var(--color-gold-fill) 52%, transparent), transparent 72%),
+            radial-gradient(44% 200px at 10% 0, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 70%),
+            radial-gradient(40% 200px at 92% 0, color-mix(in srgb, var(--color-gold-fill) 52%, transparent), transparent 70%),
+            var(--tier-sheen), var(--color-surface-stage);
+        background-color: color-mix(in srgb, var(--color-gold-fill) 9%, var(--color-surface-stage)); }
+}
+/* Light header: the subtitle takes the stronger text colour (it sits on the field's teal). */
+:root[data-theme="light"] .brand p { color: var(--color-text-2); }
+
+/* The Calendar heading: its emoji (the first letter of the text) is collapsed in Dark and Light and a drawn calendar icon is the heading's own background, so the text itself is the same
+   single text node in every theme and the Color theme is untouched. */
+:root[data-theme="dark"] #calendarView .section-title::first-letter, :root[data-theme="light"] #calendarView .section-title::first-letter { font-size: 0; }
+:root[data-theme="dark"] #calendarView .section-title, :root[data-theme="light"] #calendarView .section-title { padding-left: 28px; background-repeat: no-repeat; background-size: 28px 2px, 20px 20px; background-position: left bottom, left 1px top 50%; }
+:root[data-theme="dark"] #calendarView .section-title { background-image: linear-gradient(90deg, var(--color-accent), color-mix(in srgb, var(--color-accent-2) 70%, transparent)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234DD8EE' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M3 10h18'/%3E%3C/svg%3E"); }
+:root[data-theme="light"] #calendarView .section-title { background-image: linear-gradient(90deg, var(--color-gold-fill), var(--color-accent)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A6B80' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M3 10h18'/%3E%3C/svg%3E"); }
+/* The range row's small print sits on the stage's coloured lights: the stronger text colour keeps its headroom above 4.5:1. */
+:root[data-theme="dark"] .ws-card.tier-solid-lit .ws-range label, :root[data-theme="light"] .ws-card.tier-solid-lit .ws-range label,
+:root[data-theme="dark"] .ws-card.tier-solid-lit .ws-range .chip:not(.active), :root[data-theme="light"] .ws-card.tier-solid-lit .ws-range .chip:not(.active) { color: var(--color-text-2); }
+
+/* P1-4R4 (second pass): the Light band's Net cell has an edge like the Dark one; Light empty days keep a hairline so they do not vanish; the Light bell is a deeper amber. */
+:root[data-theme="light"] .cal-band .cal-totals-row > span.net { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold-fill) 70%, var(--color-accent) 30%), 0 12px 24px -14px color-mix(in srgb, var(--color-gold) 60%, transparent); }
+:root[data-theme="light"] .cal-cell:not(.blank):not(.heat):not(.in-range):not(.today):not(.selected):not(:has(.cal-amt, .cal-chip, .cal-due)) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 13%, transparent); }
+:root[data-theme="light"] .cal-remind .mark-icon { color: color-mix(in srgb, var(--color-gold) 82%, black); }

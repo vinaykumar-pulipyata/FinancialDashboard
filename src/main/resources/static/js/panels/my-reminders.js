@@ -5,6 +5,8 @@ import { refreshData } from "../core/refresh.js";
 import { userReminders } from "../core/state.js";
 import { $, api, el, formatDate, isoDay } from "../core/util.js";
 import { pad2 } from "./period-filter.js";
+import { toastError } from "../core/toast.js";
+import { confirmDialog } from "../core/dialog.js";
 
 let editingReminder = null;   // the reminder being edited, or null for a new one
 
@@ -113,7 +115,7 @@ export function reminderCheckbox(r, occurrence = null) {
         title: r.done ? "Mark as not done" : "Mark as done" });
     box.setAttribute("aria-label", (r.done ? "Not done: " : "Done: ") + r.title);
     box.addEventListener("click", e => e.stopPropagation());
-    box.addEventListener("change", () => (occurrence ? setOccurrenceDone(r.id, occurrence, box.checked) : setReminderDone(r.id, box.checked)).catch(err => { alert(err.message); box.checked = !box.checked; }));
+    box.addEventListener("change", () => (occurrence ? setOccurrenceDone(r.id, occurrence, box.checked) : setReminderDone(r.id, box.checked)).catch(err => { toastError(err.message); box.checked = !box.checked; }));
     return box;
 }
 
@@ -134,7 +136,7 @@ export function reminderSection(day) {
         if (r.done && r.doneOn) row.append(el("span", { className: "reminder-when rw-done", textContent: "done " + formatDate(r.doneOn) }));
         const remove = el("button", { className: "reminder-delete", type: "button", textContent: "🗑️", title: "Delete this reminder" });
         remove.setAttribute("aria-label", "Delete " + r.title);
-        remove.addEventListener("click", () => removeReminder(r.id).catch(err => alert(err.message)));
+        remove.addEventListener("click", () => removeReminder(r.id).catch(err => toastError(err.message)));
         row.append(remove);
         if (!r.done && !isRepeating(r)) {
             row.draggable = true;
@@ -178,7 +180,7 @@ export function makeReminderDropTarget(cell, iso) {
         e.preventDefault();
         cell.classList.remove("drop");
         const id = Number(e.dataTransfer.getData(DRAG_TYPE));
-        if (id) moveReminder(id, iso).catch(err => alert(err.message));
+        if (id) moveReminder(id, iso).catch(err => toastError(err.message));
     });
 }
 
@@ -217,7 +219,7 @@ async function saveReminder() {
 
 /* Deletes a reminder after asking; true when it was deleted. */
 export async function removeReminder(id) {
-    if (!confirm("Delete this reminder? This cannot be undone.")) return false;
+    if (!(await confirmDialog({ title: "Delete reminder?", message: "Delete this reminder? This cannot be undone.", confirmLabel: "Delete", danger: true }))) return false;
     await api(`/api/reminders/${id}`, { method: "DELETE" });
     await afterReminderChange();
     return true;

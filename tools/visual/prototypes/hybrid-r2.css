@@ -1,0 +1,23 @@
+/* HYBRID R2 (P1-0.1 ALTERNATIVE, WITH TRADE-OFFS; shown separately, not recommended silently). It is R1 plus two further savings, each with a cost:
+   1. COLLAPSED DOCK: under 900px (portrait only; at 1024 it would save nothing, R1 is already as short) each Coming up compartment shows its title, its count and its first three rows; a "Show all (N)" button opens the rest.
+      Cost: items beyond the third are one tap away instead of always on screen. Nothing is removed (all rows stay in the page, counts always show).
+   2. ICON-ONLY TABS under 900px: the inactive view tabs show only their icon (the name stays for screen readers and as a tooltip); the active one keeps its name.
+      Cost: the names must be learned or hovered/long-pressed.
+   Everything is inside media queries: 1440x900 is unchanged. Prototype only. */
+.p-more { display: none; }
+/* the app's rule "last child has no bottom border" must keep applying to the last ROW, not to the (hidden) button after it */
+:root[data-refine="r2"] .reminder-panel:has(> .p-more) > .reminder-item:nth-last-child(2),
+:root[data-refine="r2"] .reminder-panel:has(> .p-more) > .reminder-line:nth-last-child(2) .reminder-item { border-bottom: none; }
+@media (max-width: 899px) {
+    :root[data-refine="r2"] .reminder-panel:not(.p-expanded) .p-collapsed { display: none !important; }
+    :root[data-refine="r2"] .p-more { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 4px 0 2px 2px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--h-line); background: var(--h-glass-2);
+        color: var(--color-accent); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; min-height: 28px; }
+    :root[data-refine="r2"] .p-more:hover { border-color: var(--color-accent); }
+}
+@media (max-width: 899px) {
+    :root[data-refine="r2"] .ws-tab { position: relative; }
+    :root[data-refine="r2"] .ws-tab:not(.active) .p-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    :root[data-refine="r2"] .ws-tab:not(.active) { padding: 8px 12px; }
+    :root[data-refine="r2"] .ws-tab.active .p-label { position: static; }
+    :root[data-refine="r2"] .ws-tabs { box-sizing: border-box; width: 100%; justify-content: space-between; }
+}

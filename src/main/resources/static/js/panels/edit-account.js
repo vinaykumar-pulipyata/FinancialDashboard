@@ -9,6 +9,7 @@ import { cardDueDays, cardStatementDays, creditLimits, debtEmis, vehicles } from
 import { $, api, el, inCurrency, parseDueDay } from "../core/util.js";
 import { dlg, ledgerFail, openLedgerDialog, runLedger } from "./ledger.js";
 import { field } from "./transaction-form.js";
+import { confirmDialog } from "../core/dialog.js";
 
 let editingAccount = null;
 const EDIT_INPUTS = ["editAccountName", "editOpening", "editPlate", "editYear", "editLimit", "editStatement", "editDue", "editPlan", "editEmi"];   // all off while the account is deactivated
@@ -118,7 +119,7 @@ async function saveEditAccount() {
 
 async function deleteEditedAccount() {
     const a = editingAccount;
-    if (!a || !confirm(`Delete "${a.name}"? This cannot be undone.`)) return;
+    if (!a || !(await confirmDialog({ title: "Delete account?", message: `Delete "${a.name}"? This cannot be undone.`, confirmLabel: "Delete", danger: true }))) return;
     $("editAccountDelete").disabled = true;
     try {
         await api(`/api/accounts/${a.id}`, { method: "DELETE" });
@@ -136,7 +137,7 @@ async function toggleEditedAccount() {
     const a = editingAccount;
     if (!a) return;
     const active = a.active !== false;
-    if (active && !confirm(`Deactivate "${a.name}"? Nothing can be done with it until you activate it again.`)) return;
+    if (active && !(await confirmDialog({ title: "Deactivate account?", message: `Deactivate "${a.name}"? Nothing can be done with it until you activate it again.`, confirmLabel: "Deactivate", danger: true }))) return;
     $("editAccountToggle").disabled = true;
     try {
         await api(`/api/accounts/${a.id}/${active ? "deactivate" : "activate"}`, { method: "POST" });

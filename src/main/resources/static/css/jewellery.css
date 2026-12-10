@@ -1,6 +1,6 @@
 /* Jewellery card: items grouped by kind (Gold, Silver, ...). */
 
-.jw-group { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px; padding: 6px 4px; border-bottom: 2px solid var(--border); font-weight: 700; }
+.jw-group { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px; padding: 6px 4px; border-bottom: 2px solid var(--border); font-weight: var(--fw-semibold); }
 
 .jw-total { font-size: 13px; font-weight: 400; color: var(--muted); }
 
@@ -12,7 +12,7 @@
 
 .jw-right { text-align: right; white-space: nowrap; }
 
-.jw-price { font-weight: 700; }
+.jw-price { font-weight: var(--fw-semibold); }
 
 .jw-actions { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-top: 4px; }
 

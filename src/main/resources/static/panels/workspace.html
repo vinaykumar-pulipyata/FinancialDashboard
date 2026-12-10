@@ -1,18 +1,18 @@
 <!-- The views of the page. The buttons choose one; the card below turns over to show it. -->
 <section>
-    <div class="panel ws-tabs">
-        <button class="ws-tab active" data-view="calendar" aria-pressed="true">&#128197; Calendar</button>
-        <button class="ws-tab" data-view="transactions" aria-pressed="false">&#129534; Transactions</button>
-        <button class="ws-tab" data-view="budgets" aria-pressed="false">&#127919; Budgets</button>
-        <button class="ws-tab" data-view="insights" aria-pressed="false">&#128161; Spending Review</button>
-        <button class="ws-tab" data-view="stats" aria-pressed="false">&#128202; Stats</button>
-        <button class="ws-tab" data-view="accounts" aria-pressed="false">&#128188; Accounts</button>
-        <button class="ws-tab" data-view="networth" aria-pressed="false">&#128200; Net worth</button>
+    <div class="panel ws-tabs" role="group" aria-label="Views">
+        <button class="ws-tab active" data-view="calendar" aria-pressed="true"><span class="tab-emoji" aria-hidden="true">&#128197;</span><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-calendar"/></svg><span class="tab-label"> Calendar</span></button>
+        <button class="ws-tab" data-view="transactions" aria-pressed="false"><span class="tab-emoji" aria-hidden="true">&#129534;</span><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-receipt"/></svg><span class="tab-label"> Transactions</span></button>
+        <button class="ws-tab" data-view="budgets" aria-pressed="false"><span class="tab-emoji" aria-hidden="true">&#127919;</span><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-target"/></svg><span class="tab-label"> Budgets</span></button>
+        <button class="ws-tab" data-view="insights" aria-pressed="false"><span class="tab-emoji" aria-hidden="true">&#128161;</span><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-lightbulb"/></svg><span class="tab-label"> Spending Review</span></button>
+        <button class="ws-tab" data-view="stats" aria-pressed="false"><span class="tab-emoji" aria-hidden="true">&#128202;</span><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-bar-chart"/></svg><span class="tab-label"> Stats</span></button>
+        <button class="ws-tab" data-view="accounts" aria-pressed="false"><span class="tab-emoji" aria-hidden="true">&#128188;</span><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-wallet"/></svg><span class="tab-label"> Accounts</span></button>
+        <button class="ws-tab" data-view="networth" aria-pressed="false"><span class="tab-emoji" aria-hidden="true">&#128200;</span><svg class="icon" width="16" height="16" aria-hidden="true"><use href="#i-trending-up"/></svg><span class="tab-label"> Net worth</span></button>
     </div>
 </section>
 
 <section>
-    <div class="panel ws-card">
+    <div class="panel ws-card tier-solid-lit" id="wsCard">
         <!-- One date range (Today, From, To) for the Calendar, the transactions list, the Stats charts, the net worth line and the other line graphs -->
         <div class="ws-range" id="wsRange">
             <!-- Today, From, To and Clear are added here by js/panels/period-filter.js; the + stays last, on the right -->

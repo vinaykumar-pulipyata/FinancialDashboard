@@ -8,12 +8,13 @@
 
 import { rupeeTransactions } from "../core/currency.js";
 import { accounts, allCategories, budgets, cardDueDays, cardStatementDays, ledger, transactions, userReminders } from "../core/state.js";
-import { $, el, isoDay, riseOnce, rupees } from "../core/util.js";
+import { $, el, isoDay, markedLabel, riseOnce, rupees } from "../core/util.js";
 import { budgetAlerts, budgetText } from "./budget-calc.js";
 import { renderCalendar, setCalMonth, setCalSelected } from "./calendar.js";
 import { cardStatementAmount } from "./transactions.js";
 import { isRepeating, moveReminder, nextOccurrence, occurrenceDone, reminderCheckbox, startReminderDrag, tomorrowIso, yearsText } from "./my-reminders.js";
 import { showWorkspaceView, wsView } from "./workspace.js";
+import { toastError } from "../core/toast.js";
 
 const REMIND_DAYS = 7;        // how far ahead to look
 const DONE_DAYS = 7;          // how long a ticked reminder stays in "Done recently"
@@ -181,9 +182,10 @@ function rowParts(item) {
 
 function reminderRow(item) {
     const { main, detail } = rowParts(item);
+    const mainNodes = markedLabel(main);
     const row = el("button", { className: "reminder-item" + (item.days < 0 ? " late" : item.days === 0 ? " today" : ""), type: "button",
         title: "Show this day in the Calendar" },
-        el("span", { className: "ri-main", textContent: main }),
+        el("span", { className: "ri-main" }, ...mainNodes),
         el("span", { className: "ri-detail", textContent: detail }),
         el("span", { className: "ri-when", textContent: whenText(item.days) }));
     row.setAttribute("aria-label", reminderText(item));
@@ -198,7 +200,7 @@ function reminderRow(item) {
     const line = el("div", { className: "reminder-line" }, reminderCheckbox({ id: item.id, title: item.name, done: false }, item.repeating ? item.date : null), row);
     if (item.days < 0) {
         const move = el("button", { className: "reminder-move", type: "button", textContent: "Tomorrow", title: "Move this reminder to tomorrow" });
-        move.addEventListener("click", () => moveReminder(item.id, tomorrowIso()).catch(e => alert(e.message)));
+        move.addEventListener("click", () => moveReminder(item.id, tomorrowIso()).catch(e => toastError(e.message)));
         line.append(move);
     }
     return line;
@@ -224,8 +226,9 @@ export function renderReminders() {
         const box = el("section", { className: "reminder-panel reminder-panel-budgets" },
             el("h3", { className: "reminder-head" }, "Budgets", el("span", { className: "reminder-count", textContent: String(alerts.length) })));
         for (const a of alerts) {
+            const budgetNodes = markedLabel("🎯 " + a.name);
             const row = el("button", { className: "reminder-item " + a.state, type: "button", title: "Open Budgets" },
-                el("span", { className: "ri-main", textContent: "🎯 " + a.name }),
+                el("span", { className: "ri-main" }, ...budgetNodes),
                 el("span", { className: "ri-detail", textContent: `${rupees(a.spent)} of ${rupees(a.limit)}` }),
                 el("span", { className: "ri-when", textContent: a.state === "over" ? `over by ${rupees(-a.left)}` : `${a.pct}% used` }));
             row.setAttribute("aria-label", budgetText(a));

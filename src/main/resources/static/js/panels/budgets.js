@@ -10,6 +10,7 @@ import { refreshData } from "../core/refresh.js";
 import { $, api, el, growsOnce, isoDay, rupees, setBarWidth } from "../core/util.js";
 import { budgetAlerts, budgetGroups, budgetName, budgetStatus, budgetText } from "./budget-calc.js";
 import { insMonthOf, insPreviousMonth } from "./insights-calc.js";
+import { confirmDialog } from "../core/dialog.js";
 
 let bgMonth = null;        // "yyyy-mm"; null means the current month
 let editingBudget = null;  // the budget in the form, or null for a new one
@@ -139,7 +140,7 @@ async function saveBudget() {
 }
 
 async function deleteBudget() {
-    if (!editingBudget || !confirm("Delete this budget? This cannot be undone.")) return;
+    if (!editingBudget || !(await confirmDialog({ title: "Delete budget?", message: "Delete this budget? This cannot be undone.", confirmLabel: "Delete", danger: true }))) return;
     $("budgetDelete").disabled = true;
     try {
         await api(`/api/budgets/${editingBudget.id}`, { method: "DELETE" });

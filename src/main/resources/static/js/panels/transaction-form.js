@@ -12,13 +12,15 @@ import { isRecurringDepositAccount } from "./recurring-deposits.js";
 import { isPortfolioAccount } from "./portfolio.js";
 import { splitField } from "./split-form.js";
 import { txnTagField } from "./transaction-tags.js";
+import { confirmDialog } from "../core/dialog.js";
+import { formField } from "../core/form.js";
+import { enhanceSegmented } from "../core/segmented.js";
 
 export const txn = { kind: null, fields: {}, categories: [], editing: null, liability: null };   // liability: set while the Pay window (liability-payment.js) uses this form
 const TXN_TITLES = { INCOME: "+  Income", EXPENSE: "−  Expense", TRANSFER: "⇄  Transfer" };   // shown when editing; a new one says "New transaction" over the kind buttons
 
 export function field(label, ...controls) {
-    return el("div", { className: "txn-field" }, el("span", { textContent: label }),
-        controls.length > 1 ? el("div", { className: "txn-inline" }, ...controls) : controls[0]);
+    return formField(label, controls);   // a real <label for> over the control (core/form.js)
 }
 
 /* Active accounts, plus any account the transaction being edited already uses (it may have been deactivated). */
@@ -433,14 +435,14 @@ export function closeTransaction() {
 }
 
 /* Warns when more is collected than the person owes. The user can still go ahead. */
-function confirmRepayment(body, category) {
+async function confirmRepayment(body, category) {
     const person = loans.borrowers.find(b => b.id === body.borrowerId);
     if (!person) return true;
     let owed = Number(person.owed);
     const e = txn.editing;
     if (e && e.borrowerId === body.borrowerId && e.categoryId === category.id) owed += Number(e.amount);   // its own earlier amount no longer counts
     if (body.amount <= owed) return true;
-    return confirm(`${person.name} only owes ${rupees(Math.max(owed, 0))}. Save anyway?`);
+    return confirmDialog({ title: "Save anyway?", message: `${person.name} only owes ${rupees(Math.max(owed, 0))}. Save anyway?`, confirmLabel: "Save anyway" });
 }
 
 async function saveTransaction() {
@@ -492,7 +494,7 @@ async function saveTransaction() {
                 $("txnError").textContent = "Choose who this loan is with.";
                 return;
             }
-            if (txn.kind === "INCOME" && !confirmRepayment(body, category)) return;
+            if (txn.kind === "INCOME" && !(await confirmRepayment(body, category))) return;
         } else {
             body.categoryId = Number(f.subCategory.value || f.category.value) || null;
         }
@@ -534,7 +536,7 @@ async function saveTransaction() {
 
 async function deleteTransaction() {
     const editing = txn.editing;
-    if (!editing || !confirm("Delete this transaction? This cannot be undone.")) return;
+    if (!editing || !(await confirmDialog({ title: "Delete transaction?", message: "Delete this transaction? This cannot be undone.", confirmLabel: "Delete", danger: true }))) return;
     $("txnDelete").disabled = true;
     try {
         await api(`/api/transactions/${editing.id}`, { method: "DELETE" });
@@ -554,4 +556,5 @@ export function initTransactionForm() {
     $("txnCancel").addEventListener("click", closeTransaction);
     $("txnClose").addEventListener("click", closeTransaction);
     $("txnKinds").querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => switchTxnKind(b.dataset.kind)));
+    enhanceSegmented($("txnKinds"), { label: "Kind of transaction" });   // Income | Expense | Transfer: one of three, with the arrow keys
 }

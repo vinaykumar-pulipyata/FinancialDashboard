@@ -8,6 +8,7 @@ import { userReminders } from "../core/state.js";
 import { $, el, formatDate } from "../core/util.js";
 import { isRepeating, removeReminder, reminderCheckbox } from "./my-reminders.js";
 import { showReminderDay } from "./reminders.js";
+import { toastError } from "../core/toast.js";
 
 const isoDayNo = iso => Math.round(Date.parse(iso + "T00:00:00Z") / 86400000);
 const toisoDayNo = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); };
@@ -22,7 +23,7 @@ function remindersViewRow(r) {
     title.addEventListener("click", () => showReminderDay(r.date));
     const remove = el("button", { className: "reminder-delete", type: "button", textContent: "🗑️", title: "Delete this reminder" });
     remove.setAttribute("aria-label", "Delete " + r.title);
-    remove.addEventListener("click", () => removeReminder(r.id).catch(err => alert(err.message)));
+    remove.addEventListener("click", () => removeReminder(r.id).catch(err => toastError(err.message)));
     const late = daysLate(r);
     const row = el("div", { className: "reminder-row rv-row done" }, reminderCheckbox({ id: r.id, title: r.title, done: true }, r.occurrence || null), title);
     if (late > 0) row.append(el("span", { className: "rv-late", textContent: late === 1 ? "1 day late" : `${late} days late` }));
@@ -105,7 +106,7 @@ function renderRemindersViewPager(pager, total, pages, start) {
     const next = el("button", { className: "btn btn-secondary", textContent: "Next ›", disabled: rvPage >= pages });
     prev.addEventListener("click", () => { rvPage--; renderRemindersView(); });
     next.addEventListener("click", () => { rvPage++; renderRemindersView(); });
-    const size = el("select", { className: "page-size" },
+    const size = el("select", { className: "page-size", ariaLabel: "Rows per page" },
         ...[10, 25, 50, 100].map(n => el("option", { value: n, textContent: `${n} per page`, selected: n === rvPageSize })));
     size.addEventListener("change", () => { rvPageSize = Number(size.value); rvPage = 1; renderRemindersView(); });
     pager.append(el("span", { textContent: `Showing ${start + 1}–${Math.min(start + rvPageSize, total)} of ${total}` }),

@@ -12,6 +12,7 @@ import { inPeriod, setSharedRange } from "./period-filter.js";
 import { openTransaction } from "./transaction-form.js";
 import { txnTagPills } from "./transaction-tags.js";
 import { showWorkspaceView } from "./workspace.js";
+import { toastError } from "../core/toast.js";
 
 let txnFilter = "ALL";
 let txnPage = 1;
@@ -362,7 +363,7 @@ export function txnRowElement(t) {
 
     const edit = el("button", { className: "icon-btn", textContent: "✏️", title: "Edit or delete" });
     edit.addEventListener("click", () => (isLiabilityPayment(t) ? openLiabilityPayment(accounts.find(a => a.id === t.toAccountId), t) : openTransaction(t.kind, t))
-        .catch(e => alert(e.message)));
+        .catch(e => toastError(e.message)));
 
     const rowKey = "txn-row-" + t.id;
     const flash = takeFlash(rowKey);
@@ -406,7 +407,7 @@ function renderPager(pager, total, pages, start, count) {
     prev.addEventListener("click", () => { txnPage--; renderTransactions(); });
     next.addEventListener("click", () => { txnPage++; renderTransactions(); });
 
-    const size = el("select", { className: "page-size" },
+    const size = el("select", { className: "page-size", ariaLabel: "Rows per page" },
         ...[10, 25, 50, 100].map(n => el("option", { value: n, textContent: `${n} per page`, selected: n === txnPageSize })));
     size.addEventListener("change", () => { txnPageSize = Number(size.value); txnPage = 1; renderTransactions(); });
 

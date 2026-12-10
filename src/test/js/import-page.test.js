@@ -6,7 +6,7 @@ const { createPage } = require("./harness");
 function page() {
     const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/import.js");
     p.run(`var fetched = [], refreshed = 0, answer = { applied: false, steps: [{ name: "Accounts", imported: 3, skipped: 1, messages: ["Row 4: The category Food is missing"] }], notLoaded: ["Ledger", "Shares"] };
-        function clientLog() {} function describeError() { return ""; } async function refreshData() { refreshed++; } function confirm() { return true; }
+        function clientLog() {} function describeError() { return ""; } async function refreshData() { refreshed++; } async function confirmDialog() { return true; }
         var shown = [], progressAnswer = { running: true, doing: "Transactions 40 of 80", percent: 30 }, failWith = null;
         function showWorkspaceView(v) { shown.push(v); }
         async function fetch(url, options) { if (url === "/api/import/progress") return { ok: true, status: 200, json: async () => progressAnswer };

@@ -148,3 +148,34 @@ export function stopCount(node, text) {
     node._countFrame = 0;
     node.textContent = text;
 }
+
+/* A small marker that shows its emoji in the Color theme and a drawn icon from the icon sprite in Dark and Light (css/calendar.css picks one). Both are always in the page, so the
+   text of a row or a day reads as before. The icon names here are fixed constants, never data. */
+const MARK_ICONS = Object.freeze({ "📝": "pencil", "🔔": "bell", "🔁": "repeat", "💳": "credit-card", "📦": "receipt", "🎯": "target" });
+
+export function emojiMark(emoji) {
+    const mark = document.createElement("span");
+    mark.className = "mark";
+    const glyph = document.createElement("span");
+    glyph.className = "mark-emoji";
+    glyph.textContent = emoji;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "icon mark-icon");
+    svg.setAttribute("width", "16");
+    svg.setAttribute("height", "16");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", "#i-" + (MARK_ICONS[emoji] || "circle-dashed"));
+    svg.append(use);
+    mark.append(glyph, svg);
+    return mark;
+}
+
+/* "💳 Mobile plan" -> [marker, " ", "Mobile plan"]; text without a known marker comes back as it is. */
+export function markedLabel(text) {
+    const m = /^(📝|🔔|🔁|💳|📦|🎯)\s*/u.exec(text);
+    return m ? [emojiMark(m[1]), (m[0].length > m[1].length ? " " : "") + text.slice(m[0].length)] : [text];
+}
+

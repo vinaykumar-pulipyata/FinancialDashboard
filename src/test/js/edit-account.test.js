@@ -50,7 +50,7 @@ test("Deactivate asks, then switches the account off; Activate switches it on wi
     assert.deepEqual(p.run("calls"), [{ path: "/api/accounts/5/deactivate", method: "POST"}]);
 
     const q = page();
-    q.run("initEditAccount(); confirm = () => { throw new Error('should not ask'); }; openEditAccount({ ...bank, active: false })");
+    q.run("initEditAccount(); confirmDialog = async () => { throw new Error('should not ask'); }; openEditAccount({ ...bank, active: false })");
     q.node("editAccountToggle").fire("click");
     await flush();
     assert.deepEqual(q.run("calls"), [{ path: "/api/accounts/5/activate", method: "POST"}]);

@@ -3,16 +3,16 @@
     <div class="modal txn-transfer">
         <div class="modal-header">
             <h2 id="efTitle">Emergency Fund</h2>
-            <button class="modal-close" id="efClose" title="Close">&#10005;</button>
+            <button class="modal-close" id="efClose" type="button" aria-label="Close" title="Close">&#10005;</button>
         </div>
         <div class="modal-body txn-form">
             <p class="edit-hint ef-about">A cushion for the unexpected, like job loss, medical bills or urgent repairs.
                 Keep it apart from everyday money. A common target is 3 to 6 months of your essential expenses.</p>
 
-            <div class="txn-field"><span>Account</span>
+            <div class="txn-field"><label for="efAccount">Account</label>
                 <select id="efAccount"></select>
             </div>
-            <div class="txn-field" id="efOpeningRow"><span>Current balance (&#8377;)</span>
+            <div class="txn-field" id="efOpeningRow"><label for="efOpening">Current balance (&#8377;)</label>
                 <input type="number" id="efOpening" min="0" step="any">
             </div>
 
@@ -22,20 +22,20 @@
                     <label><input type="radio" name="efMode" value="AMOUNT"> Fixed amount</label>
                 </div>
             </div>
-            <div class="txn-field" id="efMonthsRow"><span>Months of essential expenses</span>
+            <div class="txn-field" id="efMonthsRow"><label for="efMonths">Months of essential expenses</label>
                 <input type="number" id="efMonths" min="1" step="1" value="6">
             </div>
-            <div class="txn-field hidden" id="efAmountRow"><span>Target amount (&#8377;)</span>
+            <div class="txn-field hidden" id="efAmountRow"><label for="efAmount">Target amount (&#8377;)</label>
                 <input type="number" id="efAmount" min="0" step="any">
             </div>
 
-            <div class="txn-field"><span>Monthly essential expenses (&#8377;)</span>
+            <div class="txn-field"><label for="efBurn">Monthly essential expenses (&#8377;)</label>
                 <input type="number" id="efBurn" min="0" step="any">
             </div>
             <div class="edit-hint ef-field-hint">What you must pay each month even with no income: rent, food, bills, EMIs, insurance.
                 It gives your runway, the number of months the fund would last.</div>
 
-            <div class="txn-field"><span>Planned monthly contribution (&#8377;, optional)</span>
+            <div class="txn-field"><label for="efPlanned">Planned monthly contribution (&#8377;, optional)</label>
                 <input type="number" id="efPlanned" min="0" step="any">
             </div>
             <div class="edit-hint ef-field-hint">Leave it blank and the estimate uses the average you actually put in over the last 3 months.</div>

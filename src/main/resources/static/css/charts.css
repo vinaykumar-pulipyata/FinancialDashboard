@@ -10,7 +10,7 @@
    separation and normal-vision separation all pass. Contrast against white is below 3:1 for some
    slots, which the validator flags as needing visible labels or a table view; both are provided. */
 .chart-card, .nw-allocation {   /* the Net worth ring uses the same slots, so it must define them too: it is not inside a .chart-card */
-    --s0: #0a84ff; --s1: #ff5a1f; --s2: #00c389; --s3: #f49c00; --s4: #ff4fa3; --s5: #8e5bd9; --s6: #17a2b8; --s7: #5f9e00; --s8: #a8643a; --s9: #e03a3a; --s10: #4f5bd5; --s11: #5d6b7e; --so: #a8a7a0;
+    --s0: #0a84ff; --s1: #ff5a1f; --s2: #00c389; --s3: #f49c00; --s4: #ff4fa3; --s5: #8e5bd9; --s6: #17a2b8; --s7: #5f9e00; --s8: #bb6883; --s9: #b71d00; --s10: #404dd8; --s11: #844a83; --so: #a8a7a0;
     min-width: 0;
 }
 
@@ -19,7 +19,7 @@
     padding: 18px 18px 12px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
 }
 
-.chart-title { margin: 0 0 2px; font-size: 16px; font-weight: 700; }
+.chart-title { margin: 0 0 2px; font-size: 16px; font-weight: var(--fw-semibold); }
 
 .chart-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
 
@@ -54,16 +54,16 @@
 
 .donut .pct { font-size: 12px; fill: var(--muted); }
 .donut .center-label { font-size: 12px; fill: var(--muted); text-anchor: middle; }
-.donut .center-value { font-size: 22px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+.donut .center-value { font-size: 22px; font-weight: var(--fw-semibold); fill: var(--text); text-anchor: middle; }
 
 .chart-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
 .chart-table th:nth-child(2) { width: 96px; }
 .chart-table th:nth-child(3) { width: 60px; }
 .chart-table td:first-child { overflow-wrap: anywhere; }
-.chart-table th { text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding: 4px 4px; border-bottom: 1px solid var(--border); }
+.chart-table th { text-align: left; font-size: 11px; font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding: 4px 4px; border-bottom: 1px solid var(--border); }
 .chart-table th.num, .chart-table td.num { text-align: right; }
 .chart-table td { padding: 7px 4px; border-bottom: 1px solid var(--border); transition: background .12s ease; }
-.chart-table tfoot td { font-weight: 700; border-bottom: none; }
+.chart-table tfoot td { font-weight: var(--fw-semibold); border-bottom: none; }
 .chart-table .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
 .chart-table tr.row-active td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .chart-table .swatch.s0 { background: var(--s0); }
@@ -85,7 +85,7 @@
     background: var(--surface); color: var(--text); border: 1px solid var(--border);
     border-radius: 8px; padding: 8px 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); font-size: 12px;
 }
-.chart-tip .tip-value { font-size: 15px; font-weight: 700; }
+.chart-tip .tip-value { font-size: 15px; font-weight: var(--fw-semibold); }
 .chart-tip .tip-name { color: var(--muted); margin-top: 2px; }
 
 /* Click a category row and its month-by-month line graph takes the donut's place, with a Back button top left. */
@@ -141,8 +141,11 @@
 .stats-nav label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .stats-label { min-width: 150px; text-align: center; font-size: 14px; }
 
-/* Dark theme: the same five hues stepped for the dark surface (#171d26). The dataviz validator passes all of its checks for
-   these five in order (lightness band, chroma, colour-blind separation, normal-vision separation, contrast >= 3:1). */
-:root[data-theme="dark"] { --s0: #2f8cf0; --s1: #e8652d; --s2: #16a87a; --s3: #bf8300; --s4: #e0599a; --s5: #9a6fe0; --s6: #1f9db3; --s7: #7aa81a; --s8: #b0764a; --s9: #e0504f; --s10: #6a74e0; --s11: #7a889b; --so: #8a8a85; }
+/* Dark theme: the same hues stepped for the dark surface (#171d26). Slots 0 to 4 are pinned by dark-theme.test.js. The dataviz validator
+   passes every check for all twelve in order, on adjacent slots (lightness band, chroma, colour-blind separation, normal-vision
+   separation, contrast >= 3:1); slots 7 to 11 were re-stepped on 2026-12-08 because the earlier ones failed (a too light lime, two
+   greys, a brown and red pair). Not every PAIR of twelve hues can be told apart, so a category is never identified by colour alone
+   (DESIGN.md "Financial Visualisation": name, table and, when built, patterns). */
+:root[data-theme="dark"] { --s0: #2f8cf0; --s1: #e8652d; --s2: #16a87a; --s3: #bf8300; --s4: #e0599a; --s5: #9a6fe0; --s6: #1f9db3; --s7: #73a40a; --s8: #ac5d13; --s9: #cc206f; --s10: #5f5dce; --s11: #a75e8a; --so: #8a8a85; }
 /* The Net worth ring defines the slots on itself (like .chart-card above), so in dark it needs the dark steps on itself too. */
-:root[data-theme="dark"] .nw-allocation { --s0: #2f8cf0; --s1: #e8652d; --s2: #16a87a; --s3: #bf8300; --s4: #e0599a; --s5: #9a6fe0; --s6: #1f9db3; --s7: #7aa81a; --s8: #b0764a; --s9: #e0504f; --s10: #6a74e0; --s11: #7a889b; --so: #8a8a85; }
+:root[data-theme="dark"] .nw-allocation { --s0: #2f8cf0; --s1: #e8652d; --s2: #16a87a; --s3: #bf8300; --s4: #e0599a; --s5: #9a6fe0; --s6: #1f9db3; --s7: #73a40a; --s8: #ac5d13; --s9: #cc206f; --s10: #5f5dce; --s11: #a75e8a; --so: #8a8a85; }

@@ -9,11 +9,11 @@
 .nw-summary { margin: 0 0 10px; line-height: 1.55; font-size: 14px; color: var(--muted); }
 .nw-summary:empty { display: none; }
 .nw-summary strong { color: var(--text); }
-.nw-summary .up { color: var(--green); font-weight: 700; }
-.nw-summary .down { color: var(--red); font-weight: 700; }
+.nw-summary .up { color: var(--green); font-weight: var(--fw-semibold); }
+.nw-summary .down { color: var(--red); font-weight: var(--fw-semibold); }
 .nw-yearline { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 4; }
 .nw-years details { border-bottom: 1px solid var(--border); padding: 4px 0; }
-.nw-years summary { cursor: pointer; font-weight: 700; padding: 6px 2px; display: flex; justify-content: space-between; gap: 12px; }
+.nw-years summary { cursor: pointer; font-weight: var(--fw-semibold); padding: 6px 2px; display: flex; justify-content: space-between; gap: 12px; }
 .nw-years summary .sub { font-weight: 400; color: var(--muted); font-size: 13px; }
 .nw-note { margin-top: 10px; line-height: 1.5; }
 
@@ -24,7 +24,7 @@
 .nw-year { font-size: 10px; fill: var(--muted); text-anchor: middle; }
 .nw-pill { fill: var(--accent-fill); }
 .nw-pill.neg { fill: var(--red-fill); }
-.nw-pill-text { font-size: 12px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+.nw-pill-text { font-size: 12px; font-weight: var(--fw-semibold); fill: #ffffff; text-anchor: middle; }
 
 .nw-area { fill: url(#nwArea); }
 .nw-bar { fill: var(--series); }

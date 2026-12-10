@@ -2,7 +2,7 @@
 
 .net-worth {
     font-size: clamp(38px, 7vw, 68px);
-    font-weight: 700;
+    font-weight: var(--fw-semibold);
     color: var(--accent);
     margin: 5px 0;
 }
@@ -75,15 +75,15 @@
 /* On the right above the graph, as a sum: Assets, + Receivables, - Debt, then a rule and = Net worth, all in bold. */
 .nw-figures { margin-bottom: 18px; display: flex; justify-content: flex-end; }
 .nw-sum { display: grid; grid-template-columns: 22px 1fr auto; column-gap: 14px; row-gap: 6px; align-items: baseline; width: min(100%, 540px); }   /* names at the left of the box, amounts at the right */
-.nw-op { text-align: right; color: var(--muted); font-size: 19px; font-weight: 700; }
-.nw-label { text-align: left; color: var(--muted); font-size: 15px; font-weight: 700; }
-.nw-amt { text-align: right; font-size: 19px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.nw-op { text-align: right; color: var(--muted); font-size: 19px; font-weight: var(--fw-semibold); }
+.nw-label { text-align: left; color: var(--muted); font-size: 15px; font-weight: var(--fw-semibold); }
+.nw-amt { text-align: right; font-size: 19px; font-weight: var(--fw-semibold); color: var(--text); font-variant-numeric: tabular-nums; }
 .nw-amt.nw-debt { color: var(--red); }
 /* Receivables sits apart under the total: smaller and grey, because it is not part of the sum. */
 .nw-sum .nw-receivables { color: var(--muted); font-size: 15px; font-weight: 600; margin-top: 8px; }
 .nw-parts { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; column-gap: 14px; row-gap: 2px; margin: -2px 0 6px; padding-left: 66px; }   /* indented past the names above */
 .nw-parts.hidden { display: none; }
 .nw-part-label { text-align: left; color: var(--muted); font-size: 14px; }
-.nw-part-amt { text-align: right; font-size: 19px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }   /* same size and weight as the amounts above, so the digits line up in their columns */
+.nw-part-amt { text-align: right; font-size: 19px; font-weight: var(--fw-semibold); color: var(--muted); font-variant-numeric: tabular-nums; }   /* same size and weight as the amounts above, so the digits line up in their columns */
 .nw-rule { grid-column: 1 / -1; border-top: 2px solid var(--text); margin: 4px 0 2px; }
-.nw-figures .net-worth { grid-column: 1 / -1; margin: 0; font-size: clamp(40px, 7vw, 64px); font-weight: 800; color: var(--accent); }
+.nw-figures .net-worth { grid-column: 1 / -1; margin: 0; font-size: clamp(40px, 7vw, 64px); font-weight: var(--fw-semibold); color: var(--accent); }

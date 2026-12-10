@@ -23,6 +23,7 @@ import { fenceBanner, goalTargetReached, peekAmount } from "./ring-fence.js";
 import { infoTip } from "./transaction-form.js";
 import { showTransactionsFor } from "./transactions.js";
 import { showWorkspaceView } from "./workspace.js";
+import { toastError } from "../core/toast.js";
 
 const tileTotals = new Map();   // level -> the total its tile last counted to
 let openLevel = null;   // the level whose accounts are on show in the level view
@@ -190,7 +191,7 @@ function accountRow(a, byId) {
         if (LIABILITIES.has(a.type) && a.active && !loanClosed(a)) {   // the only place a payment towards a loan or card is made
             const pay = el("button", { className: "btn btn-primary btn-small", type: "button", textContent: "Pay", title: "Pay " + a.name });
             pay.setAttribute("aria-label", "Pay " + a.name);
-            pay.addEventListener("click", () => openLiabilityPayment(a).catch(e => alert(e.message)));
+            pay.addEventListener("click", () => openLiabilityPayment(a).catch(e => toastError(e.message)));
             row.querySelector(".name").append(" ", pay);
         }
         if (LIABILITIES.has(a.type) && a.active && Number(a.balance) > 0) {   // a debt you owe that the lender lets go of

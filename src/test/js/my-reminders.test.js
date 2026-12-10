@@ -80,7 +80,7 @@ test("ticking in the bar marks it done on the server; a failed save puts the tic
     await flush();
     assert.deepEqual(p.run("calls"), [{ path: "/api/reminders/4/done", method: "PUT", body: { done: false } }], "unticking reopens it");
 
-    p.run(`calls = []; function api() { return Promise.reject(new Error("boom")); }; var alerted = null; alert = m => { alerted = m; }`);
+    p.run(`calls = []; function api() { return Promise.reject(new Error("boom")); }; var alerted = null; toastError = m => { alerted = m; }`);
     box.checked = true;
     box.fire("change");
     await flush();
@@ -178,10 +178,10 @@ test("editing fills the form, saves with PUT, and Delete asks first", async () =
     await p.raw("saveReminder()");
     assert.deepEqual(p.run("calls"), [{ path: "/api/reminders/9", method: "PUT", body: { date: "2031-03-10", title: "Call the CA about GST", repeat: "NONE" } }]);
 
-    p.run(`calls = []; openReminderForm(${reminder(9, "2031-03-10", "Call the CA")}); confirm = () => false`);
+    p.run(`calls = []; openReminderForm(${reminder(9, "2031-03-10", "Call the CA")}); confirmDialog = async () => false`);
     await p.raw("deleteReminder()");
     assert.deepEqual(p.run("calls"), [], "declined: nothing deleted");
-    p.run("confirm = () => true");
+    p.run("confirmDialog = async () => true");
     await p.raw("deleteReminder()");
     assert.deepEqual(p.run("calls"), [{ path: "/api/reminders/9", method: "DELETE" }]);
 });
@@ -211,11 +211,11 @@ test("each reminder in a day has a Delete button that asks first, then deletes a
         calSelected = "2031-03-10"; renderCalendar()`);
     const buttons = p.node("calDay").find(n => n.className === "reminder-delete");
     assert.equal(buttons.length, 2, "open and done ones can both be deleted");
-    p.run("confirm = () => false");
+    p.run("confirmDialog = async () => false");
     buttons[0].fire("click");
     await flush();
     assert.deepEqual(p.run("calls.filter(c => c.method === 'DELETE')"), [], "declined: nothing deleted");
-    p.run("confirm = () => true");
+    p.run("confirmDialog = async () => true");
     buttons[0].fire("click");
     await flush();
     assert.deepEqual(p.run("calls.filter(c => c.method === 'DELETE')"), [{ path: "/api/reminders/1", method: "DELETE" }]);

@@ -6,7 +6,7 @@
     background: color-mix(in srgb, var(--accent) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
 .reminder-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; font-size: 12px; text-transform: uppercase;
     letter-spacing: .5px; color: var(--muted); }
-.reminder-count { min-width: 20px; padding: 1px 7px; border-radius: 999px; text-align: center; font-size: 11px; font-weight: 700;
+.reminder-count { min-width: 20px; padding: 1px 7px; border-radius: 999px; text-align: center; font-size: 11px; font-weight: var(--fw-semibold);
     background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
 /* A row: name and the line under it on the left, when it falls on the right. */
 .reminder-item { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; flex: 1; min-width: 0; padding: 5px 0; background: none; border: none;
@@ -17,11 +17,11 @@
 .ri-main { overflow-wrap: anywhere; }
 .ri-detail { grid-column: 1; font-size: 12px; color: var(--muted); }
 .ri-when { grid-column: 2; grid-row: 1; align-self: start; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
-.reminder-item.today .ri-main, .reminder-item.today .ri-when { font-weight: 700; color: var(--text); }
+.reminder-item.today .ri-main, .reminder-item.today .ri-when { font-weight: var(--fw-semibold); color: var(--text); }
 .reminder-item.done .ri-main { text-decoration: line-through; color: var(--muted); font-weight: 400; }
 .reminder-panel-done { background: color-mix(in srgb, var(--muted) 7%, var(--surface)); border-color: var(--border); }
 .reminder-more { margin-top: 6px; font-size: 12px; color: var(--muted); }
-.reminder-item.late .ri-main, .reminder-item.late .ri-when { font-weight: 700; color: var(--red); }
+.reminder-item.late .ri-main, .reminder-item.late .ri-when { font-weight: var(--fw-semibold); color: var(--red); }
 
 /* Your own reminders: in the bar, under a day in the Calendar, and as a mark on the cell (top right, beside the notes mark). */
 .reminder-line { display: flex; align-items: center; gap: 8px; }
@@ -49,3 +49,134 @@
 .cal-remind { font-size: 12px; line-height: 1; }
 .cal-cell.drop { outline: 2px dashed var(--accent); outline-offset: -2px; }
 .reminder-hint { font-size: 13px; color: var(--muted); }
+
+/* P1-4 (Dark and Light only): the Coming up bar is one T1 glass dock (class tier-glass-hero in the page) and each panel is a compartment inside it: a soft tile
+   with a hairline, so the four read as parts of one surface. Nothing is removed: every row, tick box and Tomorrow button is as before. At 1440 the four sit in a row;
+   at 1024 the two long lists take two rows each and Bills and Budgets stack in the first column, so the visual order is the page order (Bills, Reminders,
+   Recurring, then Budgets); under 900 the standard two-by-two. The dock takes no blur (see below). */
+:root[data-theme="dark"] .reminder-bar, :root[data-theme="light"] .reminder-bar { gap: 8px; padding: 8px; }
+:root[data-theme="dark"] .reminder-panel, :root[data-theme="light"] .reminder-panel { margin-bottom: 0; border: 1px solid var(--color-hairline); border-radius: var(--radius-glass-sm); background: color-mix(in srgb, var(--color-surface) 38%, transparent); }
+:root[data-theme="dark"] .reminder-panel-done, :root[data-theme="light"] .reminder-panel-done { background: color-mix(in srgb, var(--color-surface) 22%, transparent); }
+:root[data-theme="dark"] .reminder-head, :root[data-theme="light"] .reminder-head { color: var(--color-text-2); }
+:root[data-theme="dark"] .reminder-count { background: var(--color-accent-soft); color: var(--color-accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent); }
+:root[data-theme="light"] .reminder-count { background: color-mix(in srgb, var(--color-gold-fill) 45%, var(--color-surface)); color: var(--color-text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold-fill) 70%, transparent); }
+/* the approved Hybrid's row metrics (12.5px names, 11px second lines, tight rows): the dock is about 290px tall at 1440 instead of 450 */
+:root[data-theme="dark"] .reminder-panel, :root[data-theme="light"] .reminder-panel { padding: 9px 14px 6px; gap: 0; }
+:root[data-theme="dark"] .reminder-head, :root[data-theme="light"] .reminder-head { margin-bottom: 3px; }
+:root[data-theme="dark"] .reminder-item, :root[data-theme="light"] .reminder-item { padding: 2px 0; border-bottom-color: var(--color-hairline); font-size: 12.5px; line-height: 1.22; column-gap: 8px; }
+:root[data-theme="dark"] .ri-detail, :root[data-theme="light"] .ri-detail { font-size: 11px; line-height: 1.15; }
+:root[data-theme="dark"] .ri-when, :root[data-theme="light"] .ri-when { font-size: 11px; }
+:root[data-theme="dark"] .reminder-move, :root[data-theme="light"] .reminder-move { border-color: var(--color-hairline); background: color-mix(in srgb, var(--color-surface) 70%, transparent); }
+/* rows keep their natural height inside a compartment (they used to share the height of the tallest panel), and a row with a tick box keeps room for its text,
+   so the Tomorrow button drops under it before a word is broken */
+:root[data-theme="dark"] .reminder-panel > .reminder-item, :root[data-theme="light"] .reminder-panel > .reminder-item { flex: none; }
+:root[data-theme="dark"] .reminder-line > .reminder-item, :root[data-theme="light"] .reminder-line > .reminder-item { flex: 1 1 150px; min-width: 120px; }
+:root[data-theme="dark"] .ri-main, :root[data-theme="light"] .ri-main { overflow-wrap: break-word; }
+@media (min-width: 900px) and (max-width: 1100px) {   /* the approved R1 sizes for 1024x768: the month band must be on the first screen */
+    :root[data-theme="dark"] .reminder-bar, :root[data-theme="light"] .reminder-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, .9fr); margin-bottom: 8px; }
+    :root[data-theme="dark"] .reminder-panel-reminders, :root[data-theme="light"] .reminder-panel-reminders,
+    :root[data-theme="dark"] .reminder-panel-recurring, :root[data-theme="light"] .reminder-panel-recurring { grid-row: span 2; }
+    :root[data-theme="dark"] .reminder-panel, :root[data-theme="light"] .reminder-panel { padding: 8px 12px 5px; }
+    /* The Budgets panel sits in the narrow first column: its "over by" / "used" text gets a narrower share of the row (it wraps to two lines when long), so the name and the amounts keep the room (they broke mid-word at 1024). */
+    :root[data-theme="dark"] .reminder-panel-budgets .ri-when, :root[data-theme="light"] .reminder-panel-budgets .ri-when { max-width: 7.6em; overflow-wrap: break-word; }
+}
+@media (max-width: 899px) {   /* the standard layout at 768: only the reading fixes of R1, nothing is made smaller or hidden */
+    :root[data-theme="dark"] .reminder-line > .reminder-item, :root[data-theme="light"] .reminder-line > .reminder-item { flex: 1 1 250px; min-width: 190px; }
+}
+/* The dock scrolls with the page, and a blurred surface that moves cost frames in the scroll test (an average of 17.3ms and 10 to 15 frames over 20ms in 299, against 16.67ms and none
+   without the blur; even 8px dropped a few). So the dock keeps the T1 tint, sheen, rim and shadow and takes no blur (the approved solid fallback, applied everywhere); the fixed rail,
+   which does not move, keeps its blur and cost nothing measurable. */
+:root[data-theme="dark"] .reminder-bar, :root[data-theme="light"] .reminder-bar { -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (prefers-reduced-motion: no-preference) {
+    :root[data-theme="dark"] .reminder-panel, :root[data-theme="light"] .reminder-panel { transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+}
+
+/* P1-4R: the dock reads as glass: a frosted pane that is LIGHTER than the page behind it (a white-tinted translucent fill), over the field's coloured light, which the
+   pane lets through and which also shows beyond its edges; a bright top edge; see-through compartments. Inside the media query so the tier fallbacks (reduced transparency,
+   increased contrast, forced colours) still give the solid surface. */
+@media (prefers-contrast: no-preference) and (not (forced-colors: active)) and (not (prefers-reduced-transparency: reduce)) {
+    :root[data-theme="dark"] .reminder-bar {
+        background:
+            var(--tier-sheen),
+            linear-gradient(135deg, color-mix(in srgb, var(--color-text) 11%, transparent), color-mix(in srgb, var(--color-text) 4%, transparent)),
+            color-mix(in srgb, var(--color-glass) 55%, transparent),
+            radial-gradient(48% 130% at 6% -25%, color-mix(in srgb, var(--color-accent) 32%, transparent), transparent 64%),
+            radial-gradient(44% 130% at 97% 125%, color-mix(in srgb, var(--color-accent-2) 30%, transparent), transparent 64%);
+        box-shadow: var(--shadow-glass), inset 0 1px 0 color-mix(in srgb, var(--color-text) 22%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-text) 4%, transparent); }
+    :root[data-theme="light"] .reminder-bar {
+        background:
+            var(--tier-sheen),
+            linear-gradient(135deg, color-mix(in srgb, var(--color-surface) 46%, transparent), color-mix(in srgb, var(--color-surface) 16%, transparent)),
+            radial-gradient(46% 130% at 6% -25%, color-mix(in srgb, var(--color-accent) 24%, transparent), transparent 62%),
+            radial-gradient(42% 130% at 97% 125%, color-mix(in srgb, var(--color-gold-fill) 48%, transparent), transparent 62%);
+        box-shadow: 0 30px 56px -30px color-mix(in srgb, var(--color-gold) 62%, transparent), 0 10px 26px -16px color-mix(in srgb, var(--color-accent) 40%, transparent), inset 0 1px 0 var(--color-surface), inset 0 0 0 1px color-mix(in srgb, var(--color-surface) 70%, transparent); }
+    :root[data-theme="dark"] .reminder-panel { background: none; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 9%, transparent); }
+    :root[data-theme="light"] .reminder-panel { background: none; border-color: color-mix(in srgb, var(--color-surface) 78%, transparent); box-shadow: inset 0 1px 0 var(--color-surface); }   /* no light tile on a light pane: the compartment is an outline and a top edge */
+    /* P1-4R5: the dock has NO backdrop blur. Paired scroll runs (24 per configuration, tools/visual/out/p1-4r5-review) showed 1 to 4 frames over 20 ms in 299 with an 8px blur on its backing layer and 0 to 1 without; the look is carried by the translucent fill, the light, the rim and the tint, which the blur barely changed over this soft field. Only the fixed rail blurs. */
+}
+/* P1-4R5 (worst-case data; Dark and Light only, so Color is untouched): a long "when" text (an over-budget amount of ten digits) used to run out of its column over the next one,
+   and twelve reminders made the dock so tall that the Calendar was pushed off the screen. The "when" wraps inside a width of its own, and a compartment that grows past about
+   half of the screen scrolls inside itself (every row stays reachable, none is dropped or cut). */
+:root[data-theme="dark"] .ri-when, :root[data-theme="light"] .ri-when { white-space: normal; max-width: 9.5em; text-align: right; overflow-wrap: break-word; }
+:root[data-theme="dark"] .reminder-item, :root[data-theme="light"] .reminder-item { grid-template-columns: minmax(0, 1fr) auto; }
+:root[data-theme="dark"] .reminder-panel, :root[data-theme="light"] .reminder-panel { max-height: min(46vh, 24rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* Light glass lets the field's colour through, which lowers the contrast of grey text on it (4.5 at its thinnest): the second lines and the "when" text take the stronger text colour. */
+:root[data-theme="light"] .reminder-panel .ri-detail, :root[data-theme="light"] .reminder-panel .ri-when, :root[data-theme="light"] .reminder-head { color: var(--color-text-2); }
+:root[data-theme="light"] .reminder-item.late .ri-when { color: var(--red); }
+
+/* P1-4R3: ONE pane, not four cards. The compartments lose their boxes: they are columns of the same frosted surface, divided by a single hairline, with sentence-case headings. */
+:root[data-theme="dark"] .reminder-bar, :root[data-theme="light"] .reminder-bar { gap: 0; padding: 6px 4px; border-radius: var(--radius-hero); }
+:root[data-theme="dark"] .reminder-panel, :root[data-theme="light"] .reminder-panel { border: 0; border-radius: 0; background: none; box-shadow: none; padding: 10px 16px 8px; }
+:root[data-theme="dark"] .reminder-panel + .reminder-panel, :root[data-theme="light"] .reminder-panel + .reminder-panel { border-left: 1px solid var(--color-hairline); }
+:root[data-theme="dark"] .reminder-head, :root[data-theme="light"] .reminder-head { text-transform: none; letter-spacing: 0; font-size: 13.5px; font-weight: var(--fw-semibold); color: var(--color-text); }
+@media (min-width: 900px) and (max-width: 1100px) {
+    :root[data-theme="dark"] .reminder-panel-budgets, :root[data-theme="light"] .reminder-panel-budgets { border-left: 0; border-top: 1px solid var(--color-hairline); }
+}
+@media (max-width: 899px) {
+    :root[data-theme="dark"] .reminder-panel:nth-child(odd), :root[data-theme="light"] .reminder-panel:nth-child(odd) { border-left: 0; }
+    :root[data-theme="dark"] .reminder-panel:nth-child(n+3), :root[data-theme="light"] .reminder-panel:nth-child(n+3) { border-top: 1px solid var(--color-hairline); }
+}
+
+/* Focus on the Coming up rows and buttons: a ring, not just an underline (the global ring was switched off here with outline: none). */
+:root[data-theme="dark"] .reminder-item:focus-visible, :root[data-theme="light"] .reminder-item:focus-visible,
+:root[data-theme="dark"] .reminder-move:focus-visible, :root[data-theme="light"] .reminder-move:focus-visible,
+:root[data-theme="dark"] .reminder-delete:focus-visible, :root[data-theme="light"] .reminder-delete:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; border-radius: 8px; }
+:root[data-theme="dark"] .reminder-move, :root[data-theme="light"] .reminder-move { touch-action: manipulation; }
+
+/* P1-4R3: the dock's edge is a brighter lit rim in Dark (a bright top-left corner running to cyan and violet), so the pane reads as a thick sheet of glass. */
+@media (prefers-contrast: no-preference) and (not (forced-colors: active)) {
+    :root[data-theme="dark"] .reminder-bar::after { background: linear-gradient(150deg, color-mix(in srgb, var(--color-text) 62%, transparent), color-mix(in srgb, var(--color-accent) 50%, transparent) 32%, color-mix(in srgb, var(--color-accent-2) 40%, transparent) 68%, color-mix(in srgb, var(--color-text) 14%, transparent)); }
+}
+
+/* Secondary text on the Dark glass takes the stronger text colour (the lit streak behind the pane is the brightest thing the text sits on). */
+:root[data-theme="dark"] .reminder-panel .ri-detail, :root[data-theme="dark"] .reminder-panel .ri-when, :root[data-theme="dark"] .reminder-count { color: var(--color-text-2); }
+:root[data-theme="dark"] .reminder-item.late .ri-when, :root[data-theme="dark"] .reminder-item.late .ri-main { color: var(--red); }
+:root[data-theme="dark"] .reminder-panel .reminder-count { color: var(--color-accent); }
+/* Light glass: the amber "used" text sits on champagne light and needs a deeper amber to stay at 4.5:1. */
+:root[data-theme="light"] .reminder-item.close .ri-when { color: color-mix(in srgb, var(--color-warn) 78%, black); }
+
+/* P1-4R4. THE DOCK'S MATERIAL. What makes a pane read as glass is what it does to light: a specular band along the top, soft diagonal reflection bands, colour refracted at the lower
+   edge, a bright inner edge with a thin outer contact line (thickness), and, above all, the light BEHIND it: the field's streaks cross the pane's top and bottom edges, sharp outside
+   and diffused inside. The pane's own tint is therefore light, so most of that light gets through. Inside the same query as before, so the solid fallbacks still apply. */
+@media (prefers-contrast: no-preference) and (not (forced-colors: active)) and (not (prefers-reduced-transparency: reduce)) {
+    :root[data-theme="dark"] .reminder-bar {
+        background:
+            radial-gradient(34% 46px at 54% 0, color-mix(in srgb, var(--color-text) 24%, transparent), transparent 70%),
+            linear-gradient(180deg, color-mix(in srgb, var(--color-text) 15%, transparent) 0, color-mix(in srgb, var(--color-text) 3%, transparent) 14%, transparent 42%),
+            linear-gradient(0deg, rgba(0, 0, 0, 0.22), transparent 34%),
+            linear-gradient(112deg, transparent 28%, color-mix(in srgb, var(--color-text) 7%, transparent) 36%, transparent 45%, transparent 64%, color-mix(in srgb, var(--color-text) 4%, transparent) 70%, transparent 77%),
+            linear-gradient(0deg, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 22%),
+            color-mix(in srgb, var(--color-glass) 58%, transparent);
+        box-shadow: var(--shadow-glass), inset 0 1px 0 color-mix(in srgb, var(--color-text) 30%, transparent), inset 1px 0 0 color-mix(in srgb, var(--color-text) 9%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--color-accent) 24%, transparent), 0 0 0 1px rgba(0, 0, 0, 0.4); }
+    :root[data-theme="light"] .reminder-bar {
+        background:
+            linear-gradient(180deg, color-mix(in srgb, var(--color-surface) 92%, transparent) 0, color-mix(in srgb, var(--color-surface) 32%, transparent) 16%, transparent 44%),
+            linear-gradient(112deg, transparent 28%, color-mix(in srgb, var(--color-surface) 88%, transparent) 37%, transparent 47%, transparent 64%, color-mix(in srgb, var(--color-surface) 60%, transparent) 71%, transparent 80%),
+            linear-gradient(0deg, color-mix(in srgb, var(--color-accent) 16%, transparent), color-mix(in srgb, var(--color-gold-fill) 14%, transparent) 14%, transparent 28%),
+            color-mix(in srgb, var(--color-surface) 30%, transparent);
+        box-shadow: 0 30px 56px -30px color-mix(in srgb, var(--color-gold) 62%, transparent), 0 10px 26px -16px color-mix(in srgb, var(--color-accent) 40%, transparent), inset 0 1px 0 var(--color-surface), inset 1px 0 0 color-mix(in srgb, var(--color-surface) 80%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--color-accent) 38%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-gold) 16%, transparent); }
+}
+/* Light: a deeper amber for the "used" text and a stronger text colour for the dock's small print, for contrast headroom (the champagne light sits behind these). */
+:root[data-theme="light"] .reminder-item.close .ri-when { color: color-mix(in srgb, var(--color-warn) 55%, black); }
+:root[data-theme="light"] .reminder-panel .ri-detail, :root[data-theme="light"] .reminder-panel .ri-when { color: var(--color-text); }
+:root[data-theme="light"] .reminder-panel .ri-detail { opacity: .78; }

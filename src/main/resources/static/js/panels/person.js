@@ -6,6 +6,7 @@ import { loans } from "../core/state.js";
 import { $, api, el, rupees } from "../core/util.js";
 import { dlg, ledgerFail, openLedgerDialog, runLedger } from "./ledger.js";
 import { field } from "./transaction-form.js";
+import { confirmDialog } from "../core/dialog.js";
 
 let editingPerson = null;
 
@@ -83,7 +84,7 @@ async function savePerson() {
 
 async function deletePerson() {
     const person = editingPerson;
-    if (!person || !confirm(`Remove ${person.name}? Anything they already owed goes back into "Earlier loans (no name)".`)) return;
+    if (!person || !(await confirmDialog({ title: "Remove person?", message: `Remove ${person.name}? Anything they already owed goes back into "Earlier loans (no name)".`, confirmLabel: "Remove", danger: true }))) return;
     $("personDelete").disabled = true;
     try {
         await api(`/api/borrowers/${person.id}`, { method: "DELETE" });

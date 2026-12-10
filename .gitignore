@@ -67,3 +67,21 @@ __pycache__/
 .claude/skills/
 skills-lock.json
 .github/hooks/impeccable.json
+
+# Visual QA tool (tools/visual): its packages and the screenshots it writes stay on this computer
+tools/visual/node_modules/
+tools/visual/out/
+
+# Disabled project skills (moved out of .claude/skills, see .claude/skills-manifest.md)
+.claude/skills-disabled/
+
+# Recorded demo API answers used by the design prototypes (demo data; stay on this computer)
+tools/visual/fixtures/
+.claude/skills-manifest.md
+.impeccable/config.json
+dashboard-audit.txt
+*.txt
+CLAUDE.md
+*.md
+*.md
+CLAUDE.md

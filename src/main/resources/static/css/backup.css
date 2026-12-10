@@ -11,11 +11,16 @@
 
 .backup-modal { width: min(640px, 100%); }
 .backup-state { font-size: 14px; line-height: 1.6; margin-bottom: 14px; }
-.backup-state .good { color: var(--green); font-weight: 700; }
-.backup-state .bad { color: var(--red); font-weight: 700; }
+.backup-state .good { color: var(--green); font-weight: var(--fw-semibold); }
+.backup-state .bad { color: var(--red); font-weight: var(--fw-semibold); }
 .backup-buttons { display: flex; gap: 8px; margin: 10px 0 4px; }
 .backup-sub { font-size: 14px; margin: 18px 0 6px; }
 .backup-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
 .backup-row .size { color: var(--muted); }
 .backup-restore { margin-top: 16px; }
 .backup-restore code { display: block; margin-top: 4px; padding: 4px 8px; background: var(--bg); border-radius: 6px; font-size: 12px; word-break: break-all; }
+
+/* P1-4R3: the backup warning joins the glass language: a translucent amber pane with a bright top edge (Dark and Light). */
+:root[data-theme="dark"] .backup-banner.warning, :root[data-theme="light"] .backup-banner.warning {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--yellow) 22%, transparent), color-mix(in srgb, var(--yellow) 10%, transparent)), color-mix(in srgb, var(--color-glass) 60%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 14%, transparent), 0 14px 26px -20px color-mix(in srgb, var(--yellow) 70%, transparent); }

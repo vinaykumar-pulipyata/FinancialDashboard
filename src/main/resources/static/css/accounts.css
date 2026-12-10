@@ -6,7 +6,7 @@
 
     font-size: 11px;
 
-    font-weight: 700;
+    font-weight: var(--fw-semibold);
 
     text-transform: uppercase;
 
@@ -19,8 +19,8 @@
    so colour is never the only cue. */
 .level-group {
     --lv: #7b8794;
-    margin-bottom: 18px; padding: 14px 16px 6px;
-    border-radius: 12px; border-left: 5px solid var(--lv);
+    margin-bottom: 18px; padding: 13px 15px 5px 20px;   /* with the 1px border the content sits where it did with the old 5px bar on the left */
+    border-radius: 12px; border: 1px solid color-mix(in srgb, var(--lv) 40%, var(--border));
     background: color-mix(in srgb, var(--lv) 7%, transparent);
 }
 .level-1 { --lv: #0a84ff; }
@@ -59,7 +59,7 @@
 
 .account-row .type { color: var(--muted); font-size: 12px; margin-left: 8px; }
 
-.account-row .amount { font-weight: 700; color: var(--accent); }
+.account-row .amount { font-weight: var(--fw-semibold); color: var(--accent); }
 
 .account-row .amount.liability { color: var(--red); }
 
@@ -103,15 +103,15 @@
 .lt-tip { display: none; position: absolute; top: 26px; right: 0; width: 230px; padding: 10px 12px; border-radius: 10px; z-index: 5;
     background: #1f2937; color: #fff; font-size: 13px; font-weight: 400; line-height: 1.4; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
 .lt-info:hover .lt-tip, .level-tile:focus-visible .lt-tip { display: block; }
-.lt-num { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; opacity: .9; }
-.lt-name { font-size: 24px; font-weight: 700; }
-.lt-total { margin-top: auto; font-size: 34px; font-weight: 700; }
+.lt-num { font-size: 14px; font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: .6px; opacity: .9; }
+.lt-name { font-size: 24px; font-weight: var(--fw-semibold); }
+.lt-total { margin-top: auto; font-size: 34px; font-weight: var(--fw-semibold); }
 .lt-sub { font-size: 12px; opacity: .92; }   /* the market value and the gain or loss, small, under the big total invested */
 .lt-count { font-size: 14px; opacity: .9; }
 .level-back { margin-bottom: 12px; }
 
 /* The Investments level's head: total invested in big type, current value and the gain or loss small. */
 .level-market { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 4px 0 10px; }
-.level-market-big { font-size: 24px; font-weight: 700; }
+.level-market-big { font-size: 24px; font-weight: var(--fw-semibold); }
 .level-fenced { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
 .level-market-small { font-size: 13px; color: var(--muted); }

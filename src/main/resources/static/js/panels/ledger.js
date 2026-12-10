@@ -9,6 +9,9 @@ import { hideTooltip, showTooltip, showTooltipAt } from "../core/tooltip.js";
 import { $, api, el, formatDate, growsOnce, rupees, rupees2, setBarWidth } from "../core/util.js";
 import { renderAccounts } from "./accounts.js";
 import { field } from "./transaction-form.js";
+import { toastError } from "../core/toast.js";
+import { confirmDialog } from "../core/dialog.js";
+import { infoTag } from "../core/popover.js";
 
 export const dlg = { onPrimary: null };
 
@@ -18,10 +21,8 @@ let ledgerExpanded = null;
 /* ---------- the card ---------- */
 
 function ledgerInfoTip() {
-    return el("span", { className: "info-tag", tabIndex: 0 }, "i",
-        el("span", { className: "info-tooltip",
-            textContent: "Money set aside for bills you know are coming, like insurance or school fees. Each bucket gets a monthly " +
-                "amount when you fund the Ledger, and you pay a bill from its bucket." }));
+    return infoTag("Money set aside for bills you know are coming, like insurance or school fees. Each bucket gets a monthly " +
+        "amount when you fund the Ledger, and you pay a bill from its bucket.");
 }
 
 /* The Ledger counts as set up once it has a bucket. Until then the card keeps offering Set up. */
@@ -38,7 +39,7 @@ export async function setUpLedger() {
         }
         openBucketDialog("add");
     } catch (e) {
-        alert(e.message);
+        toastError(e.message);
     }
 }
 
@@ -181,12 +182,12 @@ export function ledgerFundingDelete(t) {
 }
 
 async function deleteLedgerFunding(t) {
-    if (!confirm(`Delete this funding of ${rupees(t.amount)}? The money it added to each bucket is taken back out.`)) return;
+    if (!(await confirmDialog({ title: "Delete funding?", message: `Delete this funding of ${rupees(t.amount)}? The money it added to each bucket is taken back out.`, confirmLabel: "Delete", danger: true }))) return;
     try {
         await api(`/api/ledger/fundings/${t.id}`, { method: "DELETE" });
         await refreshData();
     } catch (e) {
-        alert(e.message);   // for example: a bucket has already used the money
+        toastError(e.message);   // for example: a bucket has already used the money
     }
 }
 

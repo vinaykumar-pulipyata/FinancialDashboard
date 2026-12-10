@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashb
 ~/.local/bin/financial-dashboard
 ```
 
-It opens http://localhost:8080/ in your browser; the first time it asks you to set a password. If you want to type just `financial-dashboard`, add the folder to your PATH once (the installer prints the exact line for your shell, for zsh `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc`) and open a new terminal.
+It opens http://localhost:8080/ in your browser (made for desktop, laptop and tablet screens, 768 pixels wide or more, not for phones); the first time it asks you to set a password. If you want to type just `financial-dashboard`, add the folder to your PATH once (the installer prints the exact line for your shell, for zsh `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc`) and open a new terminal.
 
 **Uninstall** (your data in `~/.financial-dashboard/data`, `backups` and `logs` stays):
 

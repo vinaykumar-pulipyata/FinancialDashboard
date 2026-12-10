@@ -6,7 +6,7 @@
 
 .rd-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 
-.rd-amount { font-weight: 700; white-space: nowrap; }
+.rd-amount { font-weight: var(--fw-semibold); white-space: nowrap; }
 
 .rd-status { margin: 2px 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
 

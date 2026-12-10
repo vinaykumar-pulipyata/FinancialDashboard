@@ -8,6 +8,8 @@ import {
     setUserReminders, setVehicles,
 } from "./core/state.js";
 import { renderForeignNotes } from "./core/currency.js";
+import { initIcons } from "./core/icons.js";
+import { initDialogs } from "./core/dialog.js";
 import { setRefreshHandler } from "./core/refresh.js";
 import { $, api } from "./core/util.js";
 import { initAddAccount } from "./panels/add-account.js";
@@ -62,8 +64,9 @@ async function loadDashboard() {
     startScreenLock();   // the page opens locked (unless this tab was already unlocked); the dashboard loads behind the cover
     const now = new Date();
     $("dashboardDate").textContent = `Financial position · ${MONTH_NAMES[now.getMonth()]}-${now.getFullYear()}`;
+    const backupBar = loadBackupStatus().catch(() => {});   // asked together with the data: the warning bar must never stop the dashboard from opening
     await loadAllData();
-    loadBackupStatus().catch(() => {});   // the warning bar must never stop the dashboard from opening
+    await backupBar;   // the bar is drawn before the page appears, so it cannot push the Calendar down afterwards (layout shift measured in P1-4R5)
     if (accounts.length === 0) {
         openSetupWizard();   // first run: show only the wizard, the dashboard appears once it is closed
     } else {
@@ -136,6 +139,8 @@ async function startApp() {
     clientLog("INFO", "page.start", typeof navigator === "undefined" ? "" : String(navigator.userAgent).slice(0, 150));
     await loadPanels();
     clientLog("INFO", "start.panels-loaded");
+    step(initIcons);   // the sprite came with the panels
+    step(initDialogs);   // every popup: focus, Escape, inert page behind it (before anything can open one)
     step(initSummary);
     step(initAllocation);   // after initSummary: both listen to the eye
     step(initWorkspace);

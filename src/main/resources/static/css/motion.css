@@ -1,35 +1,29 @@
-/* Motion: the shared timing, and the small animations that are not tied to one panel (dialogs, press feedback, rows
-   rising in). Everything that moves sits inside prefers-reduced-motion: no-preference, so nothing moves for a person who
-   asked for less. The chart and bar animations stay in their own files and use the same timing where they can. */
-
-:root {
-    --motion-fast: .12s;
-    --motion-base: .2s;
-    --motion-slow: .5s;
-    --ease-out: cubic-bezier(.2, .8, .2, 1);
-}
+/* Motion: the small animations that are not tied to one panel (dialogs, press feedback, rows rising in). The timing is the
+   one set in tokens.css (--dur-*, --ease-*). Everything that moves sits inside prefers-reduced-motion: no-preference, so
+   nothing moves for a person who asked for less. The chart and bar animations stay in their own files and use the same
+   timing where they can. */
 
 @media (prefers-reduced-motion: no-preference) {
     /* A dialog (and the screen lock) fades in and the box settles up from slightly smaller. An overlay is shown by
        taking off .hidden, which starts the animation again each time. */
-    .modal-overlay:not(.hidden) { animation: overlay-in var(--motion-base) ease-out; }
-    .modal-overlay:not(.hidden) .modal { animation: modal-in var(--motion-base) var(--ease-out); }
+    .modal-overlay:not(.hidden) { animation: overlay-in var(--dur-base) ease-out; }
+    .modal-overlay:not(.hidden) .modal { animation: modal-in var(--dur-base) var(--ease-out); }
 
     /* Press feedback: a button, chip or tile gives a little when it is pushed. */
-    .btn, .chip, .icon-btn, .txn-link { transition: transform var(--motion-fast) ease, background-color var(--motion-base) ease, opacity var(--motion-base) ease; }
+    .btn, .chip, .icon-btn, .txn-link { transition: transform var(--dur-fast) ease, background-color var(--dur-base) ease, opacity var(--dur-base) ease; }
     .btn:active, .chip:active, .icon-btn:active, .txn-link:active { transform: scale(.96); }
     .level-tile:active { transform: translateY(-1px) scale(.985); }
 
     /* A row, card or tile that is new on the page rises in; a redraw leaves the ones already shown alone (growsOnce). */
-    .rise { animation: rise var(--motion-slow) var(--ease-out) both; }
+    .rise { animation: rise var(--dur-enter) var(--ease-out) both; }
 
     /* The view that the card turns to settles in as it comes round (workspace.js replays .view-in on each change). */
-    .view-in { animation: view-in var(--motion-slow) var(--ease-out) both; animation-delay: .22s; }
+    .view-in { animation: view-in var(--dur-enter) var(--ease-out) both; animation-delay: .22s; }
 
     /* The calendar grid slides in the way you moved; a chosen day lights up its ring. */
-    .cal-grid.slide-next { animation: slide-next var(--motion-base) var(--ease-out); }
-    .cal-grid.slide-prev { animation: slide-prev var(--motion-base) var(--ease-out); }
-    .cal-cell.selected { animation: cell-pick var(--motion-base) ease-out; }
+    .cal-grid.slide-next { animation: slide-next var(--dur-base) var(--ease-out); }
+    .cal-grid.slide-prev { animation: slide-prev var(--dur-base) var(--ease-out); }
+    .cal-cell.selected { animation: cell-pick var(--dur-base) ease-out; }
 
     /* A bar whose value changed slides from its old width (--from); a saved row is lit briefly; a deleted one folds away. */
     .shift { animation: bar-shift .6s var(--ease-out); }

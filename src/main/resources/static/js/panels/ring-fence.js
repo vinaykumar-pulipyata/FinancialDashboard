@@ -5,6 +5,8 @@
 
 import { refreshData } from "../core/refresh.js";
 import { api, el } from "../core/util.js";
+import { toastError } from "../core/toast.js";
+import { confirmDialog } from "../core/dialog.js";
 
 /* A goal of your own whose target has been reached. */
 export function goalTargetReached(account) {
@@ -17,17 +19,17 @@ async function ringFence(accountId) {
         await api(`/api/ring-fences/${accountId}`, { method: "POST" });
         await refreshData();
     } catch (e) {
-        alert(e.message);
+        toastError(e.message);
     }
 }
 
 async function releaseRingFence(accountId, name) {
-    if (!confirm(`Release "${name}"? You will be able to spend from it again.`)) return;
+    if (!(await confirmDialog({ title: "Release this fund?", message: `Release "${name}"? You will be able to spend from it again.`, confirmLabel: "Release" }))) return;
     try {
         await api(`/api/ring-fences/${accountId}`, { method: "DELETE" });
         await refreshData();
     } catch (e) {
-        alert(e.message);
+        toastError(e.message);
     }
 }
 

@@ -324,3 +324,45 @@ test("the arrow keys move between the days", () => {
     p.node("calGrid").fire("keydown", { key: "ArrowLeft", target: cell, preventDefault() {} });
     assert.deepEqual(p.run("focused"), ["2026-10-11", "2026-10-17", "2026-10-09"]);
 });
+
+// P1-4R5: keyboard and screen-reader behaviour of the days
+test("roving tabindex: exactly one day is in the tab order (today if shown, else the first), and focusing a day moves it", () => {
+    const p = page();
+    p.run(`${MONTH}; initCalendar(); renderCalendar()`);
+    const stops = () => days(p).filter(c => c.attrs.tabindex === "0").map(c => c.dataset.iso);
+    assert.deepEqual(stops(), ["2026-10-01"], "no today in October 2026 in this test page, no day chosen: the first day");
+    assert.ok(days(p).filter(c => c.attrs.tabindex !== "0").every(c => c.attrs.tabindex === "-1"));
+    days(p)[9].fire("focus", {});
+    assert.deepEqual(stops(), ["2026-10-10"]);
+    assert.equal(p.node("calGrid").getAttribute("role"), "group");
+    assert.equal(p.node("calGrid").getAttribute("aria-label"), "Days of October 2026");
+});
+
+test("a chosen day is aria-pressed and today is aria-current; the chosen day takes the tab stop after the redraw", () => {
+    const p = page();
+    p.run(`${MONTH}; initCalendar(); renderCalendar()`);
+    days(p)[4].fire("click", {});
+    const chosen = days(p)[4];
+    assert.equal(chosen.attrs["aria-pressed"], "true");
+    assert.equal(days(p).filter(c => c.attrs["aria-pressed"] === "true").length, 1);
+    assert.equal(chosen.attrs.tabindex, "0");
+});
+
+test("a day's label says the date, the money in and out, the notes, the reminders and the payments", () => {
+    const p = page();
+    p.run(`${MONTH}; noteDays = new Map([["2026-10-05", 2]]); initCalendar(); renderCalendar()`);
+    const label = days(p)[4].attrs["aria-label"];
+    assert.match(label, /^Monday, 5 October 2026\. /);
+    assert.match(label, /Expenses/);
+    assert.match(label, /2 notes/);
+    assert.match(days(p)[0].attrs["aria-label"], /Thursday, 1 October 2026\. No money moved$/);
+});
+
+test("Home and End go to the first and last day of the month", () => {
+    const p = page();
+    p.run(`${MONTH}; initCalendar(); renderCalendar(); var focused = []; for (const c of $("calGrid").children) if (c.dataset && c.dataset.iso) c.focus = () => focused.push(c.dataset.iso)`);
+    const cell = days(p)[9];
+    p.node("calGrid").fire("keydown", { key: "Home", target: cell, preventDefault() {} });
+    p.node("calGrid").fire("keydown", { key: "End", target: cell, preventDefault() {} });
+    assert.deepEqual(p.run("focused"), ["2026-10-01", "2026-10-31"]);
+});

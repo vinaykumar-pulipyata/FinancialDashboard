@@ -1,0 +1,15 @@
+{
+  "name": "financial-dashboard-visual-qa",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Dev-only visual QA for the dashboard: screenshots for before/after comparison. Not part of the app, the Gradle build or the native executable.",
+  "type": "module",
+  "scripts": {
+    "capture": "node capture.mjs",
+    "compare": "node compare.mjs",
+    "probe": "node probe.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

@@ -3,7 +3,7 @@
 .note-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .note-search { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; font-size: 14px; min-width: 220px; background: var(--surface); color: var(--text); }
 
-.note-day { margin: 18px 0 8px; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.note-day { margin: 18px 0 8px; font-size: 13px; font-weight: var(--fw-semibold); color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
 .note-card { display: block; width: 100%; box-sizing: border-box; text-align: left; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
     border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; cursor: pointer; }
 .note-card:hover, .note-card:focus-visible { border-color: var(--accent); outline: none; }
@@ -21,7 +21,7 @@
 .tag-input .tag-pill { cursor: default; }
 .tag-x { border: none; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0; line-height: 1; }
 
-.note-card .note-title { font-weight: 700; margin-bottom: 4px; }
+.note-card .note-title { font-weight: var(--fw-semibold); margin-bottom: 4px; }
 .note-card .note-body { white-space: pre-wrap; line-height: 1.55; font-size: 14px; overflow-wrap: anywhere;
     display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -35,7 +35,7 @@
 .cal-marks { position: absolute; top: 4px; right: 6px; display: flex; gap: 3px; }
 .cal-note { font-size: 12px; line-height: 1; }
 .cal-notes { margin-top: 14px; }
-.cal-notes-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
+.cal-notes-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px; font-weight: var(--fw-semibold); }
 .note-folder-bar { margin: 0 0 8px; align-items: center; }
 .note-folder-bar .txn-link { margin-left: 6px; }
 .note-folder-tag { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
