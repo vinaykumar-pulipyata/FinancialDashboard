@@ -18,6 +18,11 @@ and the Excel export have a lot to chew on:
      half-yearly dividends on the shares
   6. Jewellery: thirteen pieces of gold, silver, platinum and diamond (ornaments, coins, a bar), one chain bought from the bank
      account and part of the loose gold sold at a profit, so the Jewellery card, the Assets fold-out and the allocation ring have something to show
+  7. note folders: Recipes, Study Materials, Travel Ideas and Gift Ideas, each with a few general notes (the diary notes of step 3 have no folder)
+  8. Recurring Deposits: one open deposit (5,000 a month for the last year) and one closed with its interest
+  9. foreign currency: a US Dollar and a Euro account with monthly exchange rates, dated income and expenses in those currencies and
+     quarterly rupee-to-dollar transfers (two currencies, so each carries the amount received)
+ 10. a friend who borrowed 2,500 and is not expected to pay it back, written off with a reason
 
     python3 scripts/load-demo-data.py [http://localhost:8080] [--years 5]
 
@@ -619,12 +624,153 @@ def jewellery():
     return f"{len(JEWELLERY) + 1} pieces of gold, silver, platinum and diamond, one bought from the bank and part of the loose gold sold."
 
 
+# ------------------------------------------------------------------------------------------------- 7. note folders
+
+# (folder, [(months ago, day, title, body, tags)]): general notes kept in folders, apart from the diary (the notes with no folder).
+FOLDER_NOTES = {
+    "Recipes": [
+        (9, 4, "Dal tadka", "Boil toor dal with turmeric. Temper with ghee, cumin, garlic and dried red chillies. Finish with a squeeze of lemon.", ["recipe", "dinner"]),
+        (6, 12, "Masala dosa batter", "Three cups rice, one cup urad dal, a spoon of fenugreek. Soak, grind, ferment overnight.\n\nThe batter keeps three days in the fridge.", ["recipe", "breakfast"]),
+        (3, 20, "Paneer butter masala", "Fry the paneer lightly first. The gravy is tomato, cashew and a little cream; kasuri methi at the end.", ["recipe", "dinner"]),
+        (1, 8, "Weekday lunch box", "Rotate through four lunches so the shopping list stays short: rajma, poha, veg pulao, curd rice.", ["recipe", "groceries"]),
+    ],
+    "Study Materials": [
+        (11, 3, "Personal finance basics", "Pay yourself first, keep six months of expenses aside, and never invest money needed within three years in shares.", ["finance", "learning"]),
+        (8, 15, "Mutual fund terms", "NAV is the price of one unit. Expense ratio is taken from the fund every day, so lower is better for the same kind of fund.", ["finance", "mutual-funds"]),
+        (5, 9, "Tax saving options", "Section 80C covers the provident fund, the ELSS funds and life insurance premiums, up to the yearly limit. Keep the proofs together.", ["tax", "learning"]),
+        (2, 17, "Reading list", "The Psychology of Money, The Intelligent Investor, and one book on index funds. One chapter a day.", ["books", "learning"]),
+    ],
+    "Travel Ideas": [
+        (10, 6, "Kerala backwaters", "Houseboat in Alleppey, two nights. Best between November and February. Book a month ahead.", ["trip", "kerala"]),
+        (7, 22, "Himachal in summer", "Manali and Kasol, a week. Take the overnight bus one way and a cab back.", ["trip", "mountains"]),
+        (4, 11, "Packing list", "Charger, power bank, medicines, a copy of the tickets, a light rain jacket, and some cash.", ["trip", "checklist"]),
+        (1, 25, "Annual trip budget", "Flights, stay, food and local travel add up to about the amount in the Vacation Fund. Check prices three months ahead.", ["trip", "budget"]),
+    ],
+    "Gift Ideas": [
+        (8, 2, "Mother's birthday", "A silk saree or a good pair of reading glasses. Ask my sister before buying.", ["gift", "family"]),
+        (5, 14, "Anniversary", "A weekend away is better than a thing. Check the Ledger for the room in the budget.", ["gift", "family"]),
+        (2, 5, "Festival gifts", "Sweets and dry fruits for the office, books for the kids. Order early, delivery slots fill up.", ["gift", "festival"]),
+    ],
+}
+
+
+def note_folders():
+    if call("GET", "/api/notes/folders")["folders"]:
+        raise Skip("this database already has note folders.")
+    count = 0
+    for name, items in FOLDER_NOTES.items():
+        folder = call("POST", "/api/notes/folders", dict(name=name))["id"]
+        for ago, dom, title, body, tags in items:
+            day = on(min(ago, MONTHS - 1), dom)
+            if day <= today:
+                call("POST", "/api/notes", dict(date=day.isoformat(), title=title, body=body, tags=tags, folderId=folder))
+                count += 1
+    return f"{len(FOLDER_NOTES)} note folders (Recipes, Study Materials, Travel Ideas, Gift Ideas) with {count} notes in them."
+
+
+# ------------------------------------------------------------------------------------------------- 8. recurring deposits
+
+def recurring_deposits():
+    if call("GET", "/api/recurring-deposits")["configured"]:
+        raise Skip("Recurring Deposits are already set up.")
+    bank = next((a["id"] for a in call("GET", "/api/accounts") if a["name"] == "Savings Bank"), None)
+    if not bank:
+        raise Skip("there is no Savings Bank account to deposit from.")
+    call("POST", "/api/recurring-deposits/setup")
+    made = 0
+    # one still open: 5,000 a month for the last year, 36 months in all
+    first = min(11, MONTHS - 1)
+    home = call("POST", "/api/recurring-deposits/deposits", dict(name="Home RD", startDate=on(first, 5).isoformat(), termMonths=36,
+                                                                  monthlyAmount=5000, interestRate=6.8, alreadyDeposited=None))
+    deposit_id = next(d["id"] for d in home["open"] if d["name"] == "Home RD")
+    for ago in range(first, -1, -1):
+        day = on(ago, 5)
+        if day <= today:
+            call("POST", f"/api/recurring-deposits/deposits/{deposit_id}/deposit", dict(fromAccountId=bank, amount=5000, date=day.isoformat()))
+            made += 1
+    # one that ran its twelve months and was closed with the interest
+    if MONTHS >= 15:
+        view = call("POST", "/api/recurring-deposits/deposits", dict(name="Festival RD", startDate=on(14, 10).isoformat(), termMonths=12,
+                                                                      monthlyAmount=3000, interestRate=6.5, alreadyDeposited=None))
+        festival = next(d["id"] for d in view["open"] if d["name"] == "Festival RD")
+        for ago in range(14, 2, -1):
+            call("POST", f"/api/recurring-deposits/deposits/{festival}/deposit", dict(fromAccountId=bank, amount=3000, date=on(ago, 10).isoformat()))
+            made += 1
+        call("POST", f"/api/recurring-deposits/deposits/{festival}/close", dict(toAccountId=bank, amountReceived=37200, date=on(2, 10).isoformat()))
+    return f"{made} monthly deposits into Home RD (open) and Festival RD (closed with its interest)." if MONTHS >= 15 \
+        else f"{made} monthly deposits into Home RD (open)."
+
+
+# ------------------------------------------------------------------------------------------------- 9. foreign currency
+
+def foreign_currency():
+    if any(a.get("currency", "INR") != "INR" for a in call("GET", "/api/accounts")):
+        raise Skip("this database already has a foreign-currency account.")
+    bank = next((a["id"] for a in call("GET", "/api/accounts") if a["name"] == "Savings Bank"), None)
+    if not bank:
+        raise Skip("there is no Savings Bank account to transfer from.")
+    months = min(MONTHS, 24)
+    rate = {"USD": 82.0, "EUR": 89.0}
+
+    def rate_in(code, ago):                       # drifts up a little every month, so the net worth line and the rates sheet have a story
+        return round(rate[code] + (months - ago) * (0.12 if code == "USD" else 0.1), 2)
+
+    for ago in range(months - 1, -1, -1):
+        for code in rate:
+            call("PUT", "/api/exchange-rates", dict(currency=code, date=on(ago, 1).isoformat(), rate=rate_in(code, ago)))
+    call("POST", "/api/setup/accounts", [
+        dict(name="US Dollar Account", type="BANK", level=None, parentName=None, openingBalance=1500, targetAmount=None, creditLimit=None, currency="USD"),
+        dict(name="Euro Account", type="BANK", level=None, parentName=None, openingBalance=800, targetAmount=None, creditLimit=None, currency="EUR"),
+    ])
+    ids = {a["name"]: a["id"] for a in call("GET", "/api/accounts")}
+    usd, eur = ids["US Dollar Account"], ids["Euro Account"]
+    cat = categories()
+    count = 0
+    for ago in range(months - 1, -1, -1):
+        day = on(ago, 8)
+        if day > today:
+            continue
+        call("POST", "/api/transactions", dict(date=day.isoformat(), kind="INCOME", fromAccountId=None, toAccountId=usd, amount=650,
+                                               categoryId=cat.get("Business"), note="Freelance invoice (USD)"))
+        call("POST", "/api/transactions", dict(date=on(ago, 15).isoformat(), kind="EXPENSE", fromAccountId=usd, toAccountId=None, amount=140,
+                                               categoryId=cat.get("Shopping"), note="Online subscriptions (USD)")) if on(ago, 15) <= today else None
+        count += 2
+        if ago % 3 == 0:                          # every quarter: rupees moved over to the dollar account (two currencies, so the received amount is given)
+            send = 40000
+            call("POST", "/api/transactions", dict(date=on(ago, 20).isoformat(), kind="TRANSFER", fromAccountId=bank, toAccountId=usd, amount=send,
+                                                   toAmount=round(send / rate_in("USD", ago), 2), note="Moved to the dollar account")) if on(ago, 20) <= today else None
+            count += 1
+        if ago % 6 == 0:                          # twice a year: a Euro trip
+            call("POST", "/api/transactions", dict(date=on(ago, 12).isoformat(), kind="EXPENSE", fromAccountId=eur, toAccountId=None, amount=210,
+                                                   categoryId=cat.get("Entertainment"), note="Hotel in Lisbon (EUR)")) if on(ago, 12) <= today else None
+            count += 1
+    return f"US Dollar and Euro accounts, {2 * months} monthly exchange rates and {count} dated transactions in those currencies (and rupee transfers between them)."
+
+
+# ------------------------------------------------------------------------------------------------- 10. a written-off loan
+
+def written_off_loan():
+    if call("GET", "/api/loans/write-offs"):
+        raise Skip("this database already has a write-off.")
+    bank = next((a["id"] for a in call("GET", "/api/accounts") if a["name"] == "Savings Bank"), None)
+    if not bank:
+        raise Skip("there is no Savings Bank account to lend from.")
+    kiran = call("POST", "/api/borrowers", dict(name="Kiran", openingAmount=0))["id"]
+    tx(categories(), on(min(8, MONTHS - 1), 11), "EXPENSE", bank, None, 2500, "Loans Given", "Short loan for his rent", kiran)
+    call("POST", f"/api/borrowers/{kiran}/write-off", dict(note="Moved abroad; not expected to be paid back"))
+    return "a friend (Kiran) who borrowed 2,500 and is not expected to pay it back, written off with a reason."
+
+
 STEPS = [("Accounts and transactions", accounts_and_transactions),
          ("Emergency Fund, goal funds, loans and Ledger", funds),
          ("Diary notes with tags", notes),
          ("Reminders", reminders),
          ("Mutual funds and shares", portfolios),
-         ("Jewellery", jewellery)]
+         ("Jewellery", jewellery),
+         ("Note folders", note_folders),
+         ("Recurring Deposits", recurring_deposits),
+         ("Foreign currency accounts and exchange rates", foreign_currency),
+         ("A written-off loan", written_off_loan)]
 
 
 def run(years=5):
