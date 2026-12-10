@@ -12,6 +12,7 @@ const browser = await (ENGINE === "webkit" ? webkit : chromium).launch();
 const out = {};
 for (const theme of arg("themes", "dark,light").split(",")) for (const [width, height] of sizes) for (let run = 0; run < runs; run++) {
     const { page, context } = await openApp(browser, { theme, viewport: { width, height }, today: "2026-12-08", fixtures });
+    if (process.argv.includes("--no-blur")) await page.addStyleTag({ content: "*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}" });
     for (const view of views) {
         const settle = await page.evaluate(async v => {
             const t0 = performance.now();

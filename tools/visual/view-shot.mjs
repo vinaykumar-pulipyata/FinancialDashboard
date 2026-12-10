@@ -14,7 +14,7 @@ for (const theme of arg("themes", "dark,light").split(",")) for (const [width, h
     for (const view of views) {
         await page.evaluate(v => document.querySelector(`.ws-tab[data-view="${v}"], .menu-view[data-view="${v}"]`)?.click(), view);
         await page.waitForTimeout(2200);
-        await page.screenshot({ path: `${dir}/${view}.png`, fullPage: true });
+        await page.screenshot({ path: `${dir}/${view}.png`, fullPage: !process.argv.includes("--viewport") });
     }
     await context.close();
 }
