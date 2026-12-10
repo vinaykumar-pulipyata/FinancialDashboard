@@ -135,22 +135,22 @@
    BLUR BUDGET (the rule, checked by luminous-field.test.js): blurred area at most 45% of the viewport; one blur radius token, --glass-blur (20px; never above 24px);
    at most two glass layers over each other; blur and alpha are never animated; no glass inside a scrolling list or per row; a counting figure sits on a solid
    inner layer. The 60 fps gate on the target iPad is measured when real glass is first applied (P1-3). */
-:root:not([data-theme="color"]) .tier-glass-hero, :root:not([data-theme="color"]) .tier-glass-float, :root:not([data-theme="color"]) .tier-solid-lit, :root:not([data-theme="color"]) .tier-solid-dense { --tier-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.06), transparent 40%); position: relative; }
-:root[data-theme="light"] .tier-glass-hero, :root[data-theme="light"] .tier-glass-float, :root[data-theme="light"] .tier-solid-lit { --tier-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.55), transparent 45%); }
+:root .tier-glass-hero, :root .tier-glass-float, :root .tier-solid-lit, :root .tier-solid-dense { --tier-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.06), transparent 40%); position: relative; }
+:root[data-theme="light"] .tier-glass-hero, :root[data-theme="color"] .tier-glass-hero, :root[data-theme="light"] .tier-glass-float, :root[data-theme="color"] .tier-glass-float, :root[data-theme="light"] .tier-solid-lit, :root[data-theme="color"] .tier-solid-lit { --tier-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.55), transparent 45%); }
 
-:root:not([data-theme="color"]) .tier-glass-hero, :root:not([data-theme="color"]) .tier-glass-float {
+:root .tier-glass-hero, :root .tier-glass-float {
     border: 0;
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     box-shadow: var(--shadow-glass), var(--edge-hi);
 }
-:root:not([data-theme="color"]) .tier-glass-hero { background: var(--tier-sheen), var(--color-glass); border-radius: var(--radius-hero); }
-:root:not([data-theme="color"]) .tier-glass-float { background: var(--color-glass-strong); border-radius: var(--radius-sheet); }
-:root:not([data-theme="color"]) .tier-solid-lit { background: var(--tier-sheen), var(--color-surface); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-glass), var(--edge-hi); }
-:root:not([data-theme="color"]) .tier-solid-dense { background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); box-shadow: none; }
+:root .tier-glass-hero { background: var(--tier-sheen), var(--color-glass); border-radius: var(--radius-hero); }
+:root .tier-glass-float { background: var(--color-glass-strong); border-radius: var(--radius-sheet); }
+:root .tier-solid-lit { background: var(--tier-sheen), var(--color-surface); border: 0; border-radius: var(--radius-card); box-shadow: var(--shadow-glass), var(--edge-hi); }
+:root .tier-solid-dense { background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); box-shadow: none; }
 
 /* the lit rim: a 1px gradient edge drawn by a masked layer, so the radius is kept (T1, T2 and T3 only) */
-:root:not([data-theme="color"]) .tier-glass-hero::after, :root:not([data-theme="color"]) .tier-glass-float::after, :root:not([data-theme="color"]) .tier-solid-lit::after {
+:root .tier-glass-hero::after, :root .tier-glass-float::after, :root .tier-solid-lit::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
     background: var(--edge-rim);
     -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor;
@@ -159,17 +159,17 @@
 
 /* fallbacks: no blur available, transparency reduced, higher contrast asked for, or forced colours: the same layout on a solid raised surface that keeps its edge */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    :root:not([data-theme="color"]) .tier-glass-hero, :root:not([data-theme="color"]) .tier-glass-float { background: var(--color-surface-raised); }
+    :root .tier-glass-hero, :root .tier-glass-float { background: var(--color-surface-raised); }
 }
 @media (prefers-reduced-transparency: reduce) {
-    :root:not([data-theme="color"]) .tier-glass-hero, :root:not([data-theme="color"]) .tier-glass-float { background: var(--color-surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    :root .tier-glass-hero, :root .tier-glass-float { background: var(--color-surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
-    :root:not([data-theme="color"]) .tier-glass-hero, :root:not([data-theme="color"]) .tier-glass-float { background: var(--color-surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; border: var(--border-width) solid var(--color-control-border); }
-    :root:not([data-theme="color"]) .tier-solid-lit { border: var(--border-width) solid var(--color-control-border); }
-    :root:not([data-theme="color"]) .tier-solid-dense { border-color: var(--color-control-border); }
+    :root .tier-glass-hero, :root .tier-glass-float { background: var(--color-surface-raised); -webkit-backdrop-filter: none; backdrop-filter: none; border: var(--border-width) solid var(--color-control-border); }
+    :root .tier-solid-lit { border: var(--border-width) solid var(--color-control-border); }
+    :root .tier-solid-dense { border-color: var(--color-control-border); }
 }
 @media (forced-colors: active) {
-    :root:not([data-theme="color"]) .tier-glass-hero, :root:not([data-theme="color"]) .tier-glass-float, :root:not([data-theme="color"]) .tier-solid-lit, :root:not([data-theme="color"]) .tier-solid-dense { background: Canvas; border: var(--border-width) solid CanvasText; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
-    :root:not([data-theme="color"]) .tier-glass-hero::after, :root:not([data-theme="color"]) .tier-glass-float::after, :root:not([data-theme="color"]) .tier-solid-lit::after { display: none; }
+    :root .tier-glass-hero, :root .tier-glass-float, :root .tier-solid-lit, :root .tier-solid-dense { background: Canvas; border: var(--border-width) solid CanvasText; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    :root .tier-glass-hero::after, :root .tier-glass-float::after, :root .tier-solid-lit::after { display: none; }
 }

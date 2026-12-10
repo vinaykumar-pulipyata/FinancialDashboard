@@ -10,14 +10,15 @@ const { css, own, light, dark, contrast } = require("./theme-vars");
 const base = css("base.css");
 const components = css("components.css");
 const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
-const read = f => fs.readFileSync(f, "utf8");
+const { stripColorTwins } = require("./css-dark-light");
+const read = f => { const text = fs.readFileSync(f, "utf8"); return f.endsWith(".css") ? stripColorTwins(text) : text; };
 
-test("the field is on the page background in Dark and Light (their own token each) and nowhere else, not in the Color theme", () => {
+test("the field is on the page background in Dark, Light and Color (their own token each)", () => {
     assert.match(base, /:root\[data-theme="dark"\] body::before\s*\{\s*background:\s*var\(--field-dark\);\s*\}/);
     assert.match(base, /:root\[data-theme="light"\] body::before\s*\{\s*background:\s*var\(--field-light\);\s*\}/);
     const setsBackground = [...base.matchAll(/([^{}]*)body::before\s*\{[^}]*background\s*:/g)].map(m => m[1].trim());
-    assert.deepEqual(setsBackground.map(s => s.replace(/.*(:root\[data-theme="[a-z]+"\]).*/s, "$1")).sort(), [':root[data-theme="dark"]', ':root[data-theme="light"]']);
-    assert.doesNotMatch(base, /data-theme="color"\][^{}]*body::before/);
+    assert.deepEqual(setsBackground.map(s => s.replace(/.*(:root\[data-theme="[a-z]+"\]).*/s, "$1")).sort(), [':root[data-theme="color"]', ':root[data-theme="dark"]', ':root[data-theme="light"]']);
+    assert.match(base, /:root\[data-theme="color"\] body::before\s*\{\s*background:\s*var\(--field-color\);\s*\}/);
     const shared = base.match(/:root\[data-theme="dark"\] body::before,\s*:root\[data-theme="light"\] body::before\s*\{([^}]*)\}/)[1];
     for (const rule of ["position: fixed", "inset: 0", "z-index: -1", "pointer-events: none"]) assert.ok(shared.includes(rule), rule);
 });

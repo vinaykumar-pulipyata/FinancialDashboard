@@ -128,7 +128,7 @@
 
 /* Phase M: moving the time scrubber changes no layout. A tile always has the same parts; in the past (.in-past) the line, the market line and the month pill fade
    out and the "Today" pill fades in over the same place (the pills share one grid cell). */
-.lt-pills { display: inline-grid; }
+.lt-pills { display: inline-grid; flex: 0 0 100%; }   /* the pill always has its own line under the count, so the sparkline at the right of the count never crosses it */
 .lt-pills > .lt-pill { grid-area: 1 / 1; justify-self: start; }
 .lt-pill.past { opacity: 0; }
 .level-tile.in-past .lt-pill.past { opacity: 1; }

@@ -2,18 +2,18 @@
    the strip is not shown and the panels always are. Dark and Light only: the Color theme keeps its panels as they were (the strip stays display: none there). */
 .dock-strip { display: none; }
 @media (max-width: 1439px) {
-    :root:is([data-theme="dark"], [data-theme="light"]) .dock-strip:not(.hidden) { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 10px 14px; min-height: 44px;
+    :root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .dock-strip:not(.hidden) { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; width: 100%; box-sizing: border-box; margin-bottom: 10px; padding: 10px 14px; min-height: 44px;
         border: 1px solid var(--color-hairline); border-radius: var(--radius-hero); background: color-mix(in srgb, var(--color-surface) 55%, transparent);
         color: var(--color-text); font: inherit; font-size: var(--t-caption); text-align: left; cursor: pointer; }
-    :root:is([data-theme="dark"], [data-theme="light"]) .dock-strip:hover { border-color: var(--color-accent); }
-    :root:is([data-theme="dark"], [data-theme="light"]) .dock-title { font-weight: var(--fw-semibold); font-size: var(--t-body); margin-right: 4px; }
-    :root:is([data-theme="dark"], [data-theme="light"]) .dock-chip { color: var(--color-muted); white-space: nowrap; }
-    :root:is([data-theme="dark"], [data-theme="light"]) .dock-chip b { color: var(--color-text); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
-    :root:is([data-theme="dark"], [data-theme="light"]) .dock-alert { font-weight: var(--fw-semibold); white-space: nowrap; }
-    :root:is([data-theme="dark"], [data-theme="light"]) .dock-alert.late { color: var(--color-neg); }
-    :root:is([data-theme="dark"], [data-theme="light"]) .dock-alert.today { color: var(--color-warn); }
-    :root:is([data-theme="dark"], [data-theme="light"]) .dock-chevron { margin-left: auto; }
-    :root:is([data-theme="dark"], [data-theme="light"]) .dock-strip[aria-expanded="true"] .dock-chevron { transform: rotate(180deg); }
-    :root:is([data-theme="dark"], [data-theme="light"]) .reminder-bar[data-dock="closed"] { display: none; }
+    :root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .dock-strip:hover { border-color: var(--color-accent); }
+    :root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .dock-title { font-weight: var(--fw-semibold); font-size: var(--t-body); margin-right: 4px; }
+    :root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .dock-chip { color: var(--color-muted); white-space: nowrap; }
+    :root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .dock-chip b { color: var(--color-text); font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+    :root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .dock-alert { font-weight: var(--fw-semibold); white-space: nowrap; }
+    :root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .dock-alert.late { color: var(--color-neg); }
+    :root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .dock-alert.today { color: var(--color-warn); }
+    :root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .dock-chevron { margin-left: auto; }
+    :root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .dock-strip[aria-expanded="true"] .dock-chevron { transform: rotate(180deg); }
+    :root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .reminder-bar[data-dock="closed"] { display: none; }
 }
-@media (max-width: 1439px) and (prefers-reduced-motion: no-preference) { :root:is([data-theme="dark"], [data-theme="light"]) .dock-chevron { transition: transform var(--dur-fast) var(--ease-out); } }
+@media (max-width: 1439px) and (prefers-reduced-motion: no-preference) { :root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .dock-chevron { transition: transform var(--dur-fast) var(--ease-out); } }

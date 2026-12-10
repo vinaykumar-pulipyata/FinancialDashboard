@@ -5,20 +5,20 @@
    - Every dialog title reads in the text colour; the accent is kept for the one thing to press.
    - A control with a wrong value says so with a red edge and a shape, never colour alone (the message is the toast or the line under it). */
 
-:root:is([data-theme="dark"], [data-theme="light"]) .modal-header h2 { color: var(--color-text); }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .modal-header h2 { color: var(--color-text); }
 
-:root:is([data-theme="dark"], [data-theme="light"]) .modal[class*="txn-"] .modal-header { background: transparent; border-bottom: 1px solid var(--color-hairline); }
-:root:is([data-theme="dark"], [data-theme="light"]) .modal[class*="txn-"] .modal-header h2,
-:root:is([data-theme="dark"], [data-theme="light"]) .modal[class*="txn-"] .modal-close { color: var(--color-text); }
-:root:is([data-theme="dark"], [data-theme="light"]) .modal[class*="txn-"] .modal-body { background: transparent; }
-:root:is([data-theme="dark"], [data-theme="light"]) .modal[class*="txn-"] .btn-primary { background: var(--color-accent-fill); }
-:root:is([data-theme="dark"], [data-theme="light"]) .modal[class*="txn-"] .txn-form :is(input, select, textarea):focus { outline: 2px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-focus); }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .modal[class*="txn-"] .modal-header { background: transparent; border-bottom: 1px solid var(--color-hairline); }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .modal[class*="txn-"] .modal-header h2,
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .modal[class*="txn-"] .modal-close { color: var(--color-text); }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .modal[class*="txn-"] .modal-body { background: transparent; }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .modal[class*="txn-"] .btn-primary { background: var(--color-accent-fill); }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .modal[class*="txn-"] .txn-form :is(input, select, textarea):focus { outline: 2px solid var(--color-focus); outline-offset: 1px; border-color: var(--color-focus); }
 
 /* the kind control: the active kind is a filled segment; a tablet gets 44 px targets (components.css has the rest of the touch rules) */
-:root:is([data-theme="dark"], [data-theme="light"]) .txn-kinds .chip { font-weight: var(--fw-semibold); }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .txn-kinds .chip { font-weight: var(--fw-semibold); }
 @media (pointer: coarse) {
-    :root:is([data-theme="dark"], [data-theme="light"]) .txn-kinds .chip { min-height: 44px; }
+    :root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .txn-kinds .chip { min-height: 44px; }
 }
 
-:root:is([data-theme="dark"], [data-theme="light"]) :is(input, select, textarea):user-invalid { border-color: var(--color-neg); box-shadow: 0 0 0 1px var(--color-neg); }
-:root:is([data-theme="dark"], [data-theme="light"]) :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--color-neg); box-shadow: 0 0 0 1px var(--color-neg); }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) :is(input, select, textarea):user-invalid { border-color: var(--color-neg); box-shadow: 0 0 0 1px var(--color-neg); }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--color-neg); box-shadow: 0 0 0 1px var(--color-neg); }

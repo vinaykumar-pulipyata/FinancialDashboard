@@ -29,6 +29,6 @@ main:focus { outline: none; }
 
 /* Phase B: labels read in sentence case in Dark and Light (the uppercase tracked labels are retired; DESIGN.md Typography). The smallest ones step up
    from 11px to --t-micro (12px, "the smallest text anywhere"). The Color theme keeps its labels as they were. */
-:root:is([data-theme="dark"], [data-theme="light"]) :is(.flow-level-label, .level-off, .lt-num, .chart-table th, .cal-dow, .ef-tile .label, .side-title,
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) :is(.flow-level-label, .level-off, .lt-num, .chart-table th, .cal-dow, .ef-tile .label, .side-title,
     .note-day, .ins-card h3, .reminder-head, .txn-row.head) { text-transform: none; letter-spacing: 0; }
-:root:is([data-theme="dark"], [data-theme="light"]) :is(.flow-level-label, .chart-table th, .cal-dow, .ef-tile .label, .txn-row.head) { font-size: var(--t-micro); }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) :is(.flow-level-label, .chart-table th, .cal-dow, .ef-tile .label, .txn-row.head) { font-size: var(--t-micro); }

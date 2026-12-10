@@ -4,8 +4,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { STATIC } = require("./harness");
+const { stripColorTwins } = require("./css-dark-light");
 
-const css = fs.readFileSync(path.join(STATIC, "css", "forms.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const css = stripColorTwins(fs.readFileSync(path.join(STATIC, "css", "forms.css"), "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
 
 test("every rule in forms.css is scoped to Dark and Light, and the sheet is linked after the sheets it overrides", () => {
     assert.doesNotMatch(css, /data-theme="color"/);

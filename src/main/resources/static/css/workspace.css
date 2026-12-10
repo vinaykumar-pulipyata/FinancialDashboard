@@ -22,43 +22,43 @@
 :root[data-theme="light"] .cal-add { box-shadow: 0 4px 14px -2px color-mix(in srgb, var(--glow-accent) 60%, transparent); }   /* no white inner edge on white: it would eat the top of the circle */
 
 @media (min-width: 900px) and (max-width: 1100px) {   /* R1 at 1024x768 (Dark and Light): one row of view buttons and a slimmer range row */
-    :root[data-theme="dark"] .ws-tab, :root[data-theme="light"] .ws-tab { padding: 6px 8px; font-size: 13px; }
-    :root[data-theme="dark"] section:has(> .ws-tabs), :root[data-theme="light"] section:has(> .ws-tabs) { margin-bottom: 8px; }
-    :root[data-theme="dark"] .ws-range, :root[data-theme="light"] .ws-range { padding-bottom: 4px; margin-bottom: 6px; }
+    :root[data-theme="dark"] .ws-tab, :root[data-theme="light"] .ws-tab, :root[data-theme="color"] .ws-tab { padding: 6px 8px; font-size: 13px; }
+    :root[data-theme="dark"] section:has(> .ws-tabs), :root[data-theme="light"] section:has(> .ws-tabs), :root[data-theme="color"] section:has(> .ws-tabs) { margin-bottom: 8px; }
+    :root[data-theme="dark"] .ws-range, :root[data-theme="light"] .ws-range, :root[data-theme="color"] .ws-range { padding-bottom: 4px; margin-bottom: 6px; }
 }
 @media (min-width: 900px) and (max-width: 1100px) {
-    :root[data-theme="dark"] .ws-tabs, :root[data-theme="light"] .ws-tabs { padding: 6px 8px; gap: 2px; }
+    :root[data-theme="dark"] .ws-tabs, :root[data-theme="light"] .ws-tabs, :root[data-theme="color"] .ws-tabs { padding: 6px 8px; gap: 2px; }
 }
 
 /* P1-4R3: the view buttons are one recessed glass track with a raised, lit active segment; drawn icons, no per-button outlines. */
-:root[data-theme="dark"] .ws-tabs, :root[data-theme="light"] .ws-tabs { gap: 2px; padding: 5px; border: 0; border-radius: 18px; }
+:root[data-theme="dark"] .ws-tabs, :root[data-theme="light"] .ws-tabs, :root[data-theme="color"] .ws-tabs { gap: 2px; padding: 5px; border: 0; border-radius: 18px; }
 :root[data-theme="dark"] .ws-tabs { background: linear-gradient(180deg, color-mix(in srgb, var(--color-text) 4%, transparent), color-mix(in srgb, var(--color-text) 8%, transparent)), color-mix(in srgb, var(--color-surface-sunken) 80%, transparent);
     box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45), inset 0 -1px 0 color-mix(in srgb, var(--color-text) 8%, transparent), 0 18px 34px -24px rgba(0, 0, 0, 0.8); }
-:root[data-theme="light"] .ws-tabs { background: color-mix(in srgb, var(--color-gold-fill) 7%, var(--color-surface-sunken));
+:root[data-theme="light"] .ws-tabs, :root[data-theme="color"] .ws-tabs { background: color-mix(in srgb, var(--color-gold-fill) 7%, var(--color-surface-sunken));
     box-shadow: inset 0 2px 4px color-mix(in srgb, var(--color-gold) 22%, transparent), inset 0 -1px 0 var(--color-surface), 0 16px 30px -22px color-mix(in srgb, var(--color-gold) 60%, transparent); }
-:root[data-theme="dark"] .ws-tab, :root[data-theme="light"] .ws-tab { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 13px; background: transparent; color: var(--color-text-2); }
-:root[data-theme="dark"] .ws-tab:hover, :root[data-theme="light"] .ws-tab:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 7%, transparent); border: 0; }
+:root[data-theme="dark"] .ws-tab, :root[data-theme="light"] .ws-tab, :root[data-theme="color"] .ws-tab { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 13px; background: transparent; color: var(--color-text-2); }
+:root[data-theme="dark"] .ws-tab:hover, :root[data-theme="light"] .ws-tab:hover, :root[data-theme="color"] .ws-tab:hover { color: var(--color-text); background: color-mix(in srgb, var(--color-text) 7%, transparent); border: 0; }
 :root[data-theme="dark"] .ws-tab.active { color: var(--color-text); border: 0;
     background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 28%, transparent), color-mix(in srgb, var(--color-accent-2) 26%, transparent)), var(--color-surface);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 50%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-text) 20%, transparent), 0 10px 18px -10px rgba(0, 0, 0, 0.7); }
-:root[data-theme="light"] .ws-tab.active { color: var(--color-text); border: 0; background: var(--color-surface);
+:root[data-theme="light"] .ws-tab.active, :root[data-theme="color"] .ws-tab.active { color: var(--color-text); border: 0; background: var(--color-surface);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold-fill) 75%, transparent), 0 10px 18px -10px color-mix(in srgb, var(--color-gold) 65%, transparent), 0 1px 2px color-mix(in srgb, var(--color-gold) 25%, transparent); }
-:root[data-theme="dark"] .ws-tab .icon, :root[data-theme="light"] .ws-tab .icon { flex: none; color: var(--color-accent); }
-:root[data-theme="dark"] .ws-tab:not(.active) .icon, :root[data-theme="light"] .ws-tab:not(.active) .icon { color: var(--color-muted); }
-:root[data-theme="dark"] .ws-tab.has-alert::after, :root[data-theme="light"] .ws-tab.has-alert::after {
+:root[data-theme="dark"] .ws-tab .icon, :root[data-theme="light"] .ws-tab .icon, :root[data-theme="color"] .ws-tab .icon { flex: none; color: var(--color-accent); }
+:root[data-theme="dark"] .ws-tab:not(.active) .icon, :root[data-theme="light"] .ws-tab:not(.active) .icon, :root[data-theme="color"] .ws-tab:not(.active) .icon { color: var(--color-muted); }
+:root[data-theme="dark"] .ws-tab.has-alert::after, :root[data-theme="light"] .ws-tab.has-alert::after, :root[data-theme="color"] .ws-tab.has-alert::after {
     content: ""; flex: none; width: 15px; height: 15px; margin-left: 0; background: var(--yellow);
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E") center / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E") center / contain no-repeat; }
 @media (prefers-reduced-motion: no-preference) {
-    :root[data-theme="dark"] .ws-tab, :root[data-theme="light"] .ws-tab { transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
-    :root[data-theme="dark"] .ws-tab:active, :root[data-theme="light"] .ws-tab:active { transform: scale(0.97); }
+    :root[data-theme="dark"] .ws-tab, :root[data-theme="light"] .ws-tab, :root[data-theme="color"] .ws-tab { transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+    :root[data-theme="dark"] .ws-tab:active, :root[data-theme="light"] .ws-tab:active, :root[data-theme="color"] .ws-tab:active { transform: scale(0.97); }
 }
 /* The drawn tab icons replace the emoji in Dark and Light only; the Color theme keeps the emoji exactly as before. */
 .ws-tab .icon { display: none; }
-:root[data-theme="dark"] .ws-tab .icon, :root[data-theme="light"] .ws-tab .icon { display: inline-block; }
-:root[data-theme="dark"] .ws-tab .tab-emoji, :root[data-theme="light"] .ws-tab .tab-emoji { display: none; }
+:root[data-theme="dark"] .ws-tab .icon, :root[data-theme="light"] .ws-tab .icon, :root[data-theme="color"] .ws-tab .icon { display: inline-block; }
+:root[data-theme="dark"] .ws-tab .tab-emoji, :root[data-theme="light"] .ws-tab .tab-emoji, :root[data-theme="color"] .ws-tab .tab-emoji { display: none; }
 @media (min-width: 900px) and (max-width: 1100px) {   /* 1024: all seven segments on one row, so the month band stays on the first screen */
-    :root[data-theme="dark"] .ws-tabs, :root[data-theme="light"] .ws-tabs { padding: 4px; gap: 1px; }
-    :root[data-theme="dark"] .ws-tab, :root[data-theme="light"] .ws-tab { padding: 6px 7px; gap: 5px; font-size: 13px; }
-    :root[data-theme="dark"] .ws-tab .icon, :root[data-theme="light"] .ws-tab .icon { width: 15px; height: 15px; }
+    :root[data-theme="dark"] .ws-tabs, :root[data-theme="light"] .ws-tabs, :root[data-theme="color"] .ws-tabs { padding: 4px; gap: 1px; }
+    :root[data-theme="dark"] .ws-tab, :root[data-theme="light"] .ws-tab, :root[data-theme="color"] .ws-tab { padding: 6px 7px; gap: 5px; font-size: 13px; }
+    :root[data-theme="dark"] .ws-tab .icon, :root[data-theme="light"] .ws-tab .icon, :root[data-theme="color"] .ws-tab .icon { width: 15px; height: 15px; }
 }

@@ -8,7 +8,7 @@
 @media (prefers-contrast: no-preference) and (not (forced-colors: active)) and (not (prefers-reduced-transparency: reduce)) {
 
     /* ---- the view card, on every view ---- */
-    :root[data-theme="dark"] .ws-card, :root[data-theme="light"] .ws-card { position: relative; border: 0; }
+    :root[data-theme="dark"] .ws-card, :root[data-theme="light"] .ws-card, :root[data-theme="color"] .ws-card { position: relative; border: 0; }
     :root[data-theme="dark"] .ws-card {
         background:
             var(--tier-sheen),
@@ -18,7 +18,7 @@
             radial-gradient(50% 80% at 99% 114%, color-mix(in srgb, var(--color-accent-2) 30%, transparent), transparent 68%);
         box-shadow: var(--shadow-glass), inset 0 1px 0 color-mix(in srgb, var(--color-text) 20%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-text) 4%, transparent);
         -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6); backdrop-filter: blur(var(--glass-blur)) saturate(1.6); }
-    :root[data-theme="light"] .ws-card {
+    :root[data-theme="light"] .ws-card, :root[data-theme="color"] .ws-card {
         background:
             var(--tier-sheen),
             linear-gradient(135deg, color-mix(in srgb, var(--color-surface) 58%, transparent), color-mix(in srgb, var(--color-surface) 30%, transparent)),
@@ -27,7 +27,7 @@
         box-shadow: 0 30px 56px -30px color-mix(in srgb, var(--color-gold) 56%, transparent), 0 10px 26px -16px color-mix(in srgb, var(--color-accent) 34%, transparent), inset 0 1px 0 var(--color-surface), inset 0 0 0 1px color-mix(in srgb, var(--color-surface) 70%, transparent);
         -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6); backdrop-filter: blur(var(--glass-blur)) saturate(1.6); }
     /* the lit rim, on every view (the Calendar's solid tier already draws it; this keeps it when the class is taken off) */
-    :root[data-theme="dark"] .ws-card::after, :root[data-theme="light"] .ws-card::after {
+    :root[data-theme="dark"] .ws-card::after, :root[data-theme="light"] .ws-card::after, :root[data-theme="color"] .ws-card::after {
         content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: var(--edge-rim);
         -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor;
         mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); mask-composite: exclude; }
@@ -38,10 +38,10 @@
             linear-gradient(135deg, color-mix(in srgb, var(--color-text) 10%, transparent), color-mix(in srgb, var(--color-text) 3%, transparent)),
             color-mix(in srgb, var(--color-glass) 70%, transparent);
         box-shadow: var(--shadow-glass), inset 0 1px 0 color-mix(in srgb, var(--color-text) 22%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--color-text) 5%, transparent); }
-    :root[data-theme="light"] .ws-tabs {
+    :root[data-theme="light"] .ws-tabs, :root[data-theme="color"] .ws-tabs {
         background: linear-gradient(135deg, color-mix(in srgb, var(--color-surface) 70%, transparent), color-mix(in srgb, var(--color-surface) 34%, transparent));
         box-shadow: 0 22px 40px -26px color-mix(in srgb, var(--color-gold) 56%, transparent), inset 0 1px 0 var(--color-surface), inset 0 0 0 1px color-mix(in srgb, var(--color-surface) 70%, transparent); }
     /* the chosen tab is a brighter pane of the same glass */
     :root[data-theme="dark"] .ws-tab.active { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-text) 32%, transparent), 0 10px 20px -10px color-mix(in srgb, var(--color-accent) 45%, transparent); }
-    :root[data-theme="light"] .ws-tab.active { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold-fill) 75%, transparent), inset 0 1px 0 var(--color-surface), 0 10px 18px -10px color-mix(in srgb, var(--color-gold) 60%, transparent); }
+    :root[data-theme="light"] .ws-tab.active, :root[data-theme="color"] .ws-tab.active { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold-fill) 75%, transparent), inset 0 1px 0 var(--color-surface), 0 10px 18px -10px color-mix(in srgb, var(--color-gold) 60%, transparent); }
 }

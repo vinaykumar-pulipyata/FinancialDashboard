@@ -36,13 +36,14 @@ test("income and expense keep the existing tested colours (not brighter ones)", 
     assert.deepEqual([own.light["--color-pos"], own.light["--color-neg"], own.dark["--color-pos"], own.dark["--color-neg"]], ["#1B7646", "#B3302B", "#4fc38a", "#ff8f86"]);
 });
 
-test("the Color theme is untouched: exactly its own twelve values, and it sets none of the new tokens", () => {
+test("the Color theme sets exactly its own twelve values and the colour of its ambient field, and none of the other new tokens", () => {
     const set = variables(block(css("color-theme.css"), ':root[data-theme="color"]'));
     assert.deepEqual(set, {
         "--color-bg": "#EAF4F1", "--color-surface-sunken": "#DDEDE8", "--color-text": "#10211F", "--color-text-2": "#33504C", "--color-muted": "#476660",
         "--color-border": "rgba(15, 118, 110, 0.22)", "--color-control-border": "#5C7A74", "--color-accent": "#0F766E", "--color-accent-fill": "#0F766E",
-        "--color-accent-soft": "#DDF1EE", "--color-focus": "#0F766E", "--tint": "rgba(15, 118, 110, 0.06)" });
-    for (const name of THEME_DEPENDENT.concat(SHARED)) assert.ok(!(name in set), name);
+        "--color-accent-soft": "#DDF1EE", "--color-focus": "#0F766E", "--tint": "rgba(15, 118, 110, 0.06)", "--field-color": set["--field-color"] });
+    assert.match(set["--field-color"], /^radial-gradient\(/, "the Color field is Light's with the gold and violet turned to mint and aqua");
+    for (const name of THEME_DEPENDENT.concat(SHARED)) assert.ok(!(name in set), name);   // the Color field has its own name, --field-color
 });
 
 // ---- contrast ------------------------------------------------------------------------------------------------------------------------------------------------

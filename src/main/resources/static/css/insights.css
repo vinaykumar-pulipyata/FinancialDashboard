@@ -47,9 +47,9 @@
 
 /* Phase F4 (Dark and Light): one sentence leads, then the evidence. The sentence is the largest text on the page; the observation panels are flat
    tints with a full border (no gloss), as tall as their content. */
-:root:is([data-theme="dark"], [data-theme="light"]) .ins-headline { margin: 4px 0 14px; font-size: var(--t-title); line-height: 1.35; font-weight: var(--fw-semibold); max-width: 62ch; }
-:root:is([data-theme="dark"], [data-theme="light"]) .ins-obs-grid { align-items: start; }
-:root:is([data-theme="dark"], [data-theme="light"]) .ins-obs-grid .ins-sub { background: color-mix(in srgb, var(--ins-tone, var(--color-accent)) 12%, var(--color-surface)); border: 1px solid color-mix(in srgb, var(--ins-tone, var(--color-accent)) 38%, var(--color-hairline)); box-shadow: none; }
-:root:is([data-theme="dark"], [data-theme="light"]) .ins-obs-grid .ins-sub-up { --ins-tone: var(--color-neg); }
-:root:is([data-theme="dark"], [data-theme="light"]) .ins-obs-grid .ins-sub-down { --ins-tone: var(--color-pos); }
-:root:is([data-theme="dark"], [data-theme="light"]) .ins-obs-grid .ins-sub-tip { --ins-tone: var(--color-accent); }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .ins-headline { margin: 4px 0 14px; font-size: var(--t-title); line-height: 1.35; font-weight: var(--fw-semibold); max-width: 62ch; }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .ins-obs-grid { align-items: start; }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .ins-obs-grid .ins-sub { background: color-mix(in srgb, var(--ins-tone, var(--color-accent)) 12%, var(--color-surface)); border: 1px solid color-mix(in srgb, var(--ins-tone, var(--color-accent)) 38%, var(--color-hairline)); box-shadow: none; }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .ins-obs-grid .ins-sub-up { --ins-tone: var(--color-neg); }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .ins-obs-grid .ins-sub-down { --ins-tone: var(--color-pos); }
+:root:is([data-theme="dark"], [data-theme="light"], [data-theme="color"]) .ins-obs-grid .ins-sub-tip { --ins-tone: var(--color-accent); }

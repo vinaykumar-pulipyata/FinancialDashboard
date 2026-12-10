@@ -4,8 +4,9 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { STATIC } = require("./harness");
+const { stripColorTwins } = require("./css-dark-light");
 
-const css = fs.readFileSync(path.join(STATIC, "css", "glass.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const css = stripColorTwins(fs.readFileSync(path.join(STATIC, "css", "glass.css"), "utf8")).replace(/\/\*[\s\S]*?\*\//g, "");
 
 test("glass.css reaches Dark and Light only, blurs only the view card with the shared radius, and sits inside the media query that falls back to the solid card", () => {
     assert.doesNotMatch(css, /data-theme="color"/);

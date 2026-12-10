@@ -244,9 +244,11 @@ section {
    transition, no filter, no will-change; it never moves after the page is drawn. The Color theme has no field. Cards and every other surface are opaque, so only
    the page background between and behind them is tinted. Hidden for increased contrast, forced colours and print. */
 :root[data-theme="dark"] body::before,
-:root[data-theme="light"] body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+:root[data-theme="light"] body::before,
+:root[data-theme="color"] body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 :root[data-theme="dark"] body::before { background: var(--field-dark); }
 :root[data-theme="light"] body::before { background: var(--field-light); }
+:root[data-theme="color"] body::before { background: var(--field-color); }
 @media (prefers-contrast: more) { body::before { display: none !important; } }
 @media (forced-colors: active) { body::before { display: none !important; } }
 @media print { body::before { display: none !important; } }
@@ -255,26 +257,26 @@ section {
    accent (full cyan at 40px read as electric), and the identity moves to a restrained lit rule: a hairline at the foot of the header and a short rule
    under each section title. Each rule is the element's own background, and the padding it needs is taken off the margin below it, so nothing moves.
    No glow, no text-shadow, no gradient text, no extra layer. */
-:root[data-theme="dark"] .brand h1, :root[data-theme="light"] .brand h1,
-:root[data-theme="dark"] .section-title, :root[data-theme="light"] .section-title { color: var(--color-text); }
-:root[data-theme="dark"] header, :root[data-theme="light"] header { padding-bottom: 8px; margin-bottom: 22px; background-repeat: no-repeat; background-position: left bottom; background-size: 100% 1px; }
+:root[data-theme="dark"] .brand h1, :root[data-theme="light"] .brand h1, :root[data-theme="color"] .brand h1,
+:root[data-theme="dark"] .section-title, :root[data-theme="light"] .section-title, :root[data-theme="color"] .section-title { color: var(--color-text); }
+:root[data-theme="dark"] header, :root[data-theme="light"] header, :root[data-theme="color"] header { padding-bottom: 8px; margin-bottom: 22px; background-repeat: no-repeat; background-position: left bottom; background-size: 100% 1px; }
 :root[data-theme="dark"] header {
     background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 55%, transparent), color-mix(in srgb, var(--color-accent-2) 28%, transparent) 45%, transparent 85%); }
-:root[data-theme="light"] header {
+:root[data-theme="light"] header, :root[data-theme="color"] header {
     background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-gold-fill) 90%, transparent), color-mix(in srgb, var(--color-accent) 40%, transparent) 45%, transparent 85%); }
-:root[data-theme="dark"] .section-title, :root[data-theme="light"] .section-title { padding-bottom: 5px; margin-bottom: 9px; background-repeat: no-repeat; background-position: left bottom; background-size: 28px 2px; }
+:root[data-theme="dark"] .section-title, :root[data-theme="light"] .section-title, :root[data-theme="color"] .section-title { padding-bottom: 5px; margin-bottom: 9px; background-repeat: no-repeat; background-position: left bottom; background-size: 28px 2px; }
 :root[data-theme="dark"] .section-title { background-image: linear-gradient(90deg, var(--color-accent), color-mix(in srgb, var(--color-accent-2) 70%, transparent)); }
-:root[data-theme="light"] .section-title { background-image: linear-gradient(90deg, var(--color-gold-fill), var(--color-accent)); }
+:root[data-theme="light"] .section-title, :root[data-theme="color"] .section-title { background-image: linear-gradient(90deg, var(--color-gold-fill), var(--color-accent)); }
 :root .panel-head .section-title { padding-bottom: 4px; margin-bottom: -4px; }   /* in a view's heading row (every section title today) the rule sits just below the line and takes no room: padding and negative margin cancel, so the row keeps its height and the title its place */
 @media (forced-colors: active), (prefers-contrast: more) {
     :root[data-theme] header, :root[data-theme] .section-title { background-image: none; } }
 
 /* P1-4 (Dark and Light only): the title and the month line sit on one line when there is room (the subtitle carries the month); narrower, the subtitle wraps under
    the title as before. Same type sizes, same DOM and reading order. */
-:root[data-theme="dark"] .brand, :root[data-theme="light"] .brand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 18px; }
-:root[data-theme="dark"] .brand p, :root[data-theme="light"] .brand p { margin: 0; }
+:root[data-theme="dark"] .brand, :root[data-theme="light"] .brand, :root[data-theme="color"] .brand { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 18px; }
+:root[data-theme="dark"] .brand p, :root[data-theme="light"] .brand p, :root[data-theme="color"] .brand p { margin: 0; }
 @media (min-width: 900px) and (max-width: 1100px) {   /* R1 at 1024x768: a tighter header and banner so the month band is on the first screen */
-    :root[data-theme="dark"] header, :root[data-theme="light"] header { padding-bottom: 6px; margin-bottom: 8px; }
-    :root[data-theme="dark"] .backup-banner, :root[data-theme="light"] .backup-banner { padding: 8px 14px; font-size: 13px; }
-    :root[data-theme="dark"] .container, :root[data-theme="light"] .container { padding-top: 20px; }
+    :root[data-theme="dark"] header, :root[data-theme="light"] header, :root[data-theme="color"] header { padding-bottom: 6px; margin-bottom: 8px; }
+    :root[data-theme="dark"] .backup-banner, :root[data-theme="light"] .backup-banner, :root[data-theme="color"] .backup-banner { padding: 8px 14px; font-size: 13px; }
+    :root[data-theme="dark"] .container, :root[data-theme="light"] .container, :root[data-theme="color"] .container { padding-top: 20px; }
 }

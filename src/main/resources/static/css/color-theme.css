@@ -17,4 +17,6 @@
     --color-accent-soft: #DDF1EE;
     --color-focus: #0F766E;
     --tint: rgba(15, 118, 110, 0.06);
+    /* the ambient light behind the glass: Light's field with its gold and violet turned to mint and aqua, so the page keeps the Color theme's mint-teal look */
+    --field-color: radial-gradient(58vw 52vh at 2% -6%, rgba(12, 140, 130, 0.17), transparent 70%), radial-gradient(50vw 50vh at 100% 4%, rgba(40, 140, 200, 0.13), transparent 70%), radial-gradient(76vw 52vh at 18% 122%, rgba(40, 176, 150, 0.34), transparent 70%), radial-gradient(46vw 40vh at 96% 96%, rgba(40, 176, 150, 0.16), transparent 70%), radial-gradient(36vw 30vh at 22% 33%, rgba(12, 140, 130, 0.26), transparent 70%), radial-gradient(34vw 28vh at 84% 42%, rgba(40, 176, 150, 0.44), transparent 70%), radial-gradient(30vw 24vh at 56% 52%, rgba(40, 140, 200, 0.14), transparent 70%), radial-gradient(20vw 34vh at 0% 58%, rgba(12, 140, 130, 0.24), transparent 70%), radial-gradient(50vw 24px at 54% 176px, rgba(12, 140, 130, 0.38), transparent 72%), radial-gradient(64vw 22px at 72% 462px, rgba(40, 176, 150, 0.52), transparent 72%), radial-gradient(60vw 3vh at 80% 36%, rgba(40, 140, 200, 0.20), transparent 72%);
 }

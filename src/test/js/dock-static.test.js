@@ -4,6 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { STATIC } = require("./harness");
+const { stripColorTwins } = require("./css-dark-light");
 
 const read = f => fs.readFileSync(path.join(STATIC, f), "utf8");
 
@@ -14,8 +15,8 @@ test("the strip is a button right before the panels, closed, and names what it c
     assert.match(html, /href="css\/dock\.css"/);
 });
 
-test("the Color theme is not touched: the strip is display: none by default and every rule under the breakpoint is Dark/Light-scoped", () => {
-    const css = read("css/dock.css").replace(/\/\*[\s\S]*?\*\//g, "");
+test("the strip is display: none by default and every rule under the breakpoint is Dark/Light-scoped (Color gets the same rules as twins: color-parity.test.js)", () => {
+    const css = stripColorTwins(read("css/dock.css")).replace(/\/\*[\s\S]*?\*\//g, "");
     assert.match(css, /^\s*\.dock-strip \{ display: none; \}/);
     assert.doesNotMatch(css, /data-theme="color"/);
     const selectors = [...css.matchAll(/(?:^|[}\n])\s*([^{}@]+?)\s*\{/g)].map(m => m[1].trim()).filter(s => s !== ".dock-strip");

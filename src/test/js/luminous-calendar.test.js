@@ -7,7 +7,8 @@ const path = require("node:path");
 const { STATIC } = require("./harness");
 const { css, own, light, dark, contrast } = require("./theme-vars");
 
-const read = f => fs.readFileSync(path.join(STATIC, f), "utf8");
+const { stripColorTwins } = require("./css-dark-light");
+const read = f => { const text = fs.readFileSync(path.join(STATIC, f), "utf8"); return f.endsWith(".css") ? stripColorTwins(text) : text; };
 const cal = css("calendar.css"), rem = css("reminders.css"), rail = css("header-menu.css"), ws = css("workspace.css"), base = css("base.css");
 const p14 = {
     calendar: cal.slice(cal.indexOf(':root[data-theme="dark"] .cal-band, :root[data-theme="light"] .cal-band {')),

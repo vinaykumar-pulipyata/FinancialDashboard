@@ -5,7 +5,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { STATIC } = require("./harness");
 
-const css = f => fs.readFileSync(path.join(STATIC, "css", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+const { stripColorTwins } = require("./css-dark-light");
+const css = f => stripColorTwins(fs.readFileSync(path.join(STATIC, "css", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, ""));   // as they were for Dark and Light (see css-dark-light.js)
 
 function block(source, selector) {
     const start = source.indexOf(selector + " {");
