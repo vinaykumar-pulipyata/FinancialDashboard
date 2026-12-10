@@ -8,7 +8,7 @@ The private diary, note folders, your own reminders and the bills that are comin
 
 - **Note folders**: Notes has a row of folders: All notes, Daily Calendar Notes (your private diary, the notes with no folder) and any folders you make with + Folder (Recipes, Study Materials...). Pick one to list only its notes (search and tags work inside it); Rename folder and Delete folder show for a chosen folder, and only an empty folder can be deleted. The note window has a Folder choice and a new note starts in the folder on show. Every note still has a day and shows on the Calendar.
 
-- **Coming up.** Up to three panels just under the page title, side by side (stacked on a narrow window; an empty panel is left out):
+- **Coming up.** Under 1440 px (Dark and Light) the panels fold into one strip showing a count per panel and what is late or due today; click it to open them (closed at first). Up to three panels just under the page title, side by side (stacked on a narrow window; an empty panel is left out):
   **Bills** lists credit card bills (when a due day is set and the card owes something; with a statement day, only once that statement exists and has something left to pay) and Ledger payments due within
   the next 7 days, and Ledger bills that are late (up to 30 days), with the amount and the day; **Reminders** lists your
   own one-off **reminders** (see Reminders below) with a tick box until they are done, and **Recurring** lists your repeating ones from

@@ -4,7 +4,7 @@ const { createPage } = require("./harness");
 
 /* Your own reminders: the Coming up bar, the Calendar and the form. Dates are built from the real clock where the bar uses it. */
 function page() {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/net-worth.js", "panels/period-filter.js",
+    const p = createPage().load("core/constants.js", "core/icons.js", "core/util.js", "core/state.js", "core/currency.js", "panels/net-worth.js", "panels/period-filter.js",
         "panels/insights-calc.js", "panels/budget-calc.js", "panels/my-reminders.js", "panels/reminders.js", "panels/calendar.js");
     p.run(`var calls = [], refreshed = 0, wsView = "calendar";
         function showWorkspaceView() {}

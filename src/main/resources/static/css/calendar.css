@@ -247,3 +247,12 @@
 :root[data-theme="light"] .cal-band .cal-totals-row > span.net { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold-fill) 70%, var(--color-accent) 30%), 0 12px 24px -14px color-mix(in srgb, var(--color-gold) 60%, transparent); }
 :root[data-theme="light"] .cal-cell:not(.blank):not(.heat):not(.in-range):not(.today):not(.selected):not(:has(.cal-amt, .cal-chip, .cal-due)) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold) 13%, transparent); }
 :root[data-theme="light"] .cal-remind .mark-icon { color: color-mix(in srgb, var(--color-gold) 82%, black); }
+
+/* Phase C2 and C4 (Dark and Light only). The marks and chips inside a day are information, not controls: the whole day cell is the button
+   (58 px tall at least, 76 px on a laptop), so a finger always has a large target; they are made easier to read instead, 12 px type and 16 px icons.
+   An empty day in Dark gets a visible edge and a little more fill, so the grid reads as a grid. */
+:root[data-theme="dark"] .cal-chip, :root[data-theme="light"] .cal-chip { font-size: var(--t-micro); line-height: 1.5; }
+:root[data-theme="dark"] .cal-more, :root[data-theme="light"] .cal-more { font-size: var(--t-micro); }
+:root[data-theme="dark"] .cal-marks .mark-icon, :root[data-theme="light"] .cal-marks .mark-icon { width: 16px; height: 16px; }
+:root[data-theme="dark"] .cal-cell:not(.blank):not(.heat):not(.in-range):not(.today):not(.selected):not(:has(.cal-amt, .cal-chip, .cal-due)) {
+    border-color: var(--color-hairline); background: color-mix(in srgb, var(--color-text) 4.5%, transparent); }

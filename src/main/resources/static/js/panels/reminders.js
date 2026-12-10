@@ -8,6 +8,7 @@
 
 import { rupeeTransactions } from "../core/currency.js";
 import { accounts, allCategories, budgets, cardDueDays, cardStatementDays, ledger, transactions, userReminders } from "../core/state.js";
+import { svgIcon } from "../core/icons.js";
 import { $, el, isoDay, markedLabel, riseOnce, rupees } from "../core/util.js";
 import { budgetAlerts, budgetText } from "./budget-calc.js";
 import { renderCalendar, setCalMonth, setCalSelected } from "./calendar.js";
@@ -206,13 +207,53 @@ function reminderRow(item) {
     return line;
 }
 
+/* Under 1440 px the panels fold into one strip (css/reminders.css): "Coming up", a count per panel and, in red, what is late or due today.
+   It is closed until opened, and stays as it was when the page redraws. From 1440 px up the strip is not shown and the panels always are. */
+let dockOpen = false;
+
+/* What the strip says: one entry per panel with its count, and the number of items that are late or due today. */
+function dockSummary(items, alerts, done) {
+    const parts = PANELS.map(p => ({ title: p.title, count: items.filter(p.has).length })).filter(p => p.count > 0);
+    if (alerts.length > 0) parts.push({ title: "Budgets", count: alerts.length });
+    if (done.length > 0) parts.push({ title: "Done", count: done.length });
+    return {
+        parts,
+        late: items.filter(i => i.days < 0).length + alerts.filter(a => a.state === "over").length,
+        today: items.filter(i => i.days === 0).length,
+    };
+}
+
+function paintDock(bar, summary, visible) {
+    const strip = $("dockStrip");
+    if (!strip.dataset.wired) {
+        strip.dataset.wired = "1";
+        strip.addEventListener("click", () => { dockOpen = !dockOpen; paintDockState(); });
+    }
+    strip.classList.toggle("hidden", !visible);
+    strip.replaceChildren(el("span", { className: "dock-title", textContent: "Coming up" }),
+        ...summary.parts.map(p => el("span", { className: "dock-chip" }, p.title + " ", el("b", { textContent: String(p.count) }))),
+        ...(summary.late > 0 ? [el("span", { className: "dock-alert late", textContent: `${summary.late} late` })] : []),
+        ...(summary.today > 0 ? [el("span", { className: "dock-alert today", textContent: `${summary.today} today` })] : []),
+        svgIcon("chevron-down", { size: 16, className: "dock-chevron" }));
+    paintDockState();
+}
+
+function paintDockState() {
+    const strip = $("dockStrip");
+    $("remindersBar").dataset.dock = dockOpen ? "open" : "closed";
+    strip.setAttribute("aria-expanded", String(dockOpen));
+    strip.title = dockOpen ? "Hide the Coming up panels" : "Show the Coming up panels";
+}
+
 export function renderReminders() {
     const bar = $("remindersBar");
     bar.innerHTML = "";
     const items = upcomingDues();
     const done = recentlyDone();
     const alerts = budgetAlerts(budgets, rupeeTransactions(), allCategories, isoDay(new Date()));
-    bar.classList.toggle("hidden", items.length === 0 && done.length === 0 && alerts.length === 0);
+    const anything = items.length > 0 || done.length > 0 || alerts.length > 0;
+    bar.classList.toggle("hidden", !anything);
+    paintDock(bar, dockSummary(items, alerts, done), anything);
     for (const panel of PANELS) {
         const mine = items.filter(panel.has);
         if (mine.length === 0) continue;

@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="css/exchange-rates.css">
     <link rel="stylesheet" href="css/notes.css">
     <link rel="stylesheet" href="css/reminders.css">
+    <link rel="stylesheet" href="css/dock.css">
     <link rel="stylesheet" href="css/jewellery.css">
     <link rel="stylesheet" href="css/recurring-deposits.css">
     <link rel="stylesheet" href="css/reminders-view.css">
@@ -147,6 +148,8 @@
     <div class="backup-banner hidden" id="backupBanner" role="alert"></div>
 
     <!-- Coming up, under the header: Bills, Reminders and Recurring panels (bills due within a week, your reminders); an item opens that day in the Calendar -->
+    <!-- Under 1440 px the panels fold into one strip (counts, and what is late or due today); the strip opens and closes them -->
+    <button type="button" class="dock-strip hidden" id="dockStrip" aria-expanded="false" aria-controls="remindersBar"></button>
     <section class="reminder-bar tier-glass-hero hidden" id="remindersBar" aria-label="Coming up"></section>
 
     <main id="main" tabindex="-1">

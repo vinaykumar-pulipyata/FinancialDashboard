@@ -4,7 +4,7 @@ const { createPage } = require("./harness");
 
 /* "Coming up": card bills and Ledger payments due within a week. Every test pins "now" to Monday 12 October 2026. */
 function page() {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/insights-calc.js", "panels/budget-calc.js", "panels/reminders.js");
+    const p = createPage().load("core/constants.js", "core/icons.js", "core/util.js", "core/state.js", "core/currency.js", "panels/insights-calc.js", "panels/budget-calc.js", "panels/reminders.js");
     p.run(`var NOW = new Date(2026, 9, 12, 15, 30);
            var calMonth = null, calSelected = null, wsView = "stats", views = [], rendered = 0;
            function setCalMonth(v) { calMonth = v; } function setCalSelected(v) { calSelected = v; }
@@ -91,7 +91,7 @@ test("the wording: late, today, tomorrow, in N days", () => {
 });
 
 test("the bar is hidden when nothing is due, and lists each item otherwise, late and today in bold", () => {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/insights-calc.js", "panels/budget-calc.js", "panels/reminders.js");
+    const p = createPage().load("core/constants.js", "core/icons.js", "core/util.js", "core/state.js", "core/currency.js", "panels/insights-calc.js", "panels/budget-calc.js", "panels/reminders.js");
     p.run(`var wsView = "calendar", calMonth = null, calSelected = null; function setCalMonth(v) { calMonth = v; } function setCalSelected(v) { calSelected = v; } function showWorkspaceView() {} function renderCalendar() {}`);
     // the real clock is used by renderReminders(), so build the data relative to today
     p.run(`accounts = []; ledger = { configured: false }; renderReminders()`);
@@ -208,7 +208,7 @@ test("a purchase or payment on the statement day itself belongs to the next stat
 });
 
 test("a budget of this month that is close to or over its limit is listed in a Budgets panel that opens the Budgets view", () => {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/insights-calc.js", "panels/budget-calc.js", "panels/reminders.js");
+    const p = createPage().load("core/constants.js", "core/icons.js", "core/util.js", "core/state.js", "core/currency.js", "panels/insights-calc.js", "panels/budget-calc.js", "panels/reminders.js");
     p.run(`var wsView = "calendar", views = []; function setCalMonth() {} function setCalSelected() {} function showWorkspaceView(v) { views.push(v); } function renderCalendar() {}
            accounts = []; ledger = { configured: false }; renderReminders()`);
     assert.ok(p.node("remindersBar").classList.contains("hidden"), "no budgets, nothing coming up: no bar");
@@ -227,4 +227,28 @@ test("a budget of this month that is close to or over its limit is listed in a B
     assert.deepEqual(p.run("views"), ["budgets"]);
     p.run(`budgets = [{ id: 1, categoryId: 1, amount: "5000" }]; renderReminders()`);
     assert.ok(p.node("remindersBar").classList.contains("hidden"), "plenty left: no alert");
+});
+
+test("under 1440 px the panels fold into a strip: a count per panel, what is late and due today, closed until it is opened", () => {
+    const p = page();
+    p.run(`accounts = []; ledger = { configured: false }; renderReminders()`);
+    assert.ok(p.node("dockStrip").classList.contains("hidden"), "nothing coming up: no strip");
+    p.run(`var t = new Date(); var iso = n => isoDay(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n));
+           ledger = { configured: true, buckets: [
+             { name: "Late", buffer: false, nextPaymentDate: iso(-2), paymentAmount: 10 },
+             { name: "Now", buffer: false, nextPaymentDate: iso(0), paymentAmount: 20 },
+             { name: "Soon", buffer: false, nextPaymentDate: iso(3), paymentAmount: 30 }] };
+           renderReminders()`);
+    const strip = p.node("dockStrip");
+    assert.ok(!strip.classList.contains("hidden"));
+    assert.match(strip.allText, /^Coming upBills 31 late1 today$/, "the title, the panel count, then what needs attention");
+    assert.equal(strip.attrs["aria-expanded"], "false");
+    assert.equal(p.node("remindersBar").dataset.dock, "closed");
+    strip.fire("click");
+    assert.equal(strip.attrs["aria-expanded"], "true");
+    assert.equal(p.node("remindersBar").dataset.dock, "open");
+    p.run(`renderReminders()`);   // a redraw (new data) keeps it open
+    assert.equal(p.node("remindersBar").dataset.dock, "open");
+    p.node("dockStrip").fire("click");
+    assert.equal(p.node("remindersBar").dataset.dock, "closed");
 });
