@@ -6,7 +6,7 @@ import { TYPE_LABELS } from "../core/constants.js";
 import { refreshData } from "../core/refresh.js";
 import { accounts, ledger, portfolios, recurringDeposits } from "../core/state.js";
 import { hideTooltip, showTooltip, showTooltipAt } from "../core/tooltip.js";
-import { $, api, el, formatDate, growsOnce, rupees, rupees2, setBarWidth } from "../core/util.js";
+import { $, api, el, emojiMark, formatDate, growsOnce, markedLabel, rupees, rupees2, setBarWidth } from "../core/util.js";
 import { renderAccounts } from "./accounts.js";
 import { field } from "./transaction-form.js";
 import { toastError } from "../core/toast.js";
@@ -46,7 +46,7 @@ export async function setUpLedger() {
 export function ledgerCard() {
     const card = el("div", { className: "ef-card ledger-card" });
     const head = el("div", { className: "ef-head" },
-        el("div", { className: "ef-title" }, "📒 Future Expenses Ledger", ledgerInfoTip()));
+        el("div", { className: "ef-title" }, markedLabel("📒 Future Expenses Ledger"), ledgerInfoTip()));
     card.append(head);
 
     if (!ledgerIsSetUp()) {
@@ -175,7 +175,7 @@ export function isLedgerFunding(t) {
 }
 
 export function ledgerFundingDelete(t) {
-    const button = el("button", { className: "icon-btn", type: "button", textContent: "🗑️", title: "Delete this funding" });
+    const button = el("button", { className: "icon-btn", type: "button", title: "Delete this funding" }, emojiMark("🗑️"));
     button.setAttribute("aria-label", "Delete this funding of the Future Expenses Ledger");
     button.addEventListener("click", () => deleteLedgerFunding(t));
     return button;
@@ -359,7 +359,7 @@ function openFundDialog() {
     const sources = ledgerFundingSources();
     openLedgerDialog("Fund Ledger", "Continue", body => {
         f.from = el("select", {}, ...sources.map(a => el("option", { value: a.id, disabled: a.ringFenced,
-            textContent: `${a.name} (${TYPE_LABELS[a.type]})${a.ringFenced ? " 🔒 ring-fenced" : ""}` })));
+            textContent: `${a.name} (${TYPE_LABELS[a.type]})${a.ringFenced ? " (ring-fenced)" : ""}` })));
         f.amount = numberInput();
         body.append(field("From account", f.from), field("Amount (₹)", f.amount),
             el("div", { className: "edit-hint", textContent: `Your monthly plan is ${rupees2(ledger.monthlyPlan)}.` }));

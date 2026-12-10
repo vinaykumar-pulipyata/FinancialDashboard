@@ -110,7 +110,7 @@ export function cardCyclesBlock(card, redraw) {
     if (!liabilityOpen(card.id)) return null;
     const block = el("div", { className: "cc-block" }, el("div", { className: "cc-heading", textContent: "Statement cycles" }));
     const { grouped, cycles } = cardCycles({ card, statementDay: cardStatementDays.get(card.id), dueDay: cardDueDays.get(card.id), transactions, today: isoDay(new Date()) });
-    if (!grouped) block.append(el("div", { className: "cc-note", textContent: "No statement day is set for this card, so the cycles are calendar months. Set one with the ✏️." }));
+    if (!grouped) block.append(el("div", { className: "cc-note", textContent: "No statement day is set for this card, so the cycles are calendar months. Set one with the Edit (pencil) button." }));
     const index = Math.min(Math.max(cyclePage.get(card.id) || 0, 0), cycles.length - 1);   // new transactions can change how many there are
     block.append(cycleBlock(card, cycles, index, redraw));
     return block;

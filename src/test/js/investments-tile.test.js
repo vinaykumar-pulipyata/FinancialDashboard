@@ -68,7 +68,7 @@ test("ring-fenced money is not added into a level's total, but the level says so
     assert.equal(tile(p, 2).find(n => n.className === "lt-total")[0].textContent, "₹700.00");
     assert.equal(tile(p, 2).find(n => n.className === "lt-count")[0].textContent, "2 accounts");
     p.run(`function peekAmount() { return el("span"); } function goalTargetReached() { return false; } function fenceBanner() { return el("div"); } openLevel = 2; renderAccounts()`);
-    assert.match(p.node("levelBody").find(n => n.className === "level-fenced")[0].textContent, /₹5,000\.00 is ring-fenced.*net worth/);
+    assert.match(p.node("levelBody").find(n => n.className === "level-fenced")[0].allText, /₹5,000\.00 is ring-fenced.*net worth/);
     assert.equal(p.run("accounts.reduce((s, a) => s + a.balanceInr, 0)"), 5000 + 700 + 5000 + 27950.75 + 100000 + 1000, "the page's own sums still hold every account");
 });
 

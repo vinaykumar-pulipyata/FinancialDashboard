@@ -18,7 +18,7 @@
 .cal-cell.blank { border: none; background: none; cursor: default; }
 .cal-cell:hover:not(.blank) { border-color: var(--accent); }
 .cal-cell.in-range { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
-.cal-cell.today .cal-num { background: var(--accent-fill); color: #fff; }
+.cal-cell.today .cal-num { background: var(--accent-fill); color: var(--color-on-accent); }
 .cal-cell.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .cal-num { font-size: 12px; font-weight: var(--fw-semibold); align-self: flex-start; min-width: 20px; text-align: center; border-radius: 999px; padding: 1px 4px; }
 .cal-amt { font-size: 11px; font-weight: var(--fw-semibold); white-space: nowrap; }
@@ -56,7 +56,7 @@
 .cal-cell.heat { border-color: transparent; }
 .cal-cell.heat .cal-amt { color: inherit; }
 .cal-cell.heat.future { background: var(--surface); color: var(--muted); border: 1px dashed var(--border); }
-.cal-cell.heat.today .cal-num { background: var(--accent-fill); color: #fff; }
+.cal-cell.heat.today .cal-num { background: var(--accent-fill); color: var(--color-on-accent); }
 .heat-expense.heat-l0 { background: var(--heat-e0); color: var(--heat-et0); }
 .heat-expense.heat-l1 { background: var(--heat-e1); color: var(--heat-et1); }
 .heat-expense.heat-l2 { background: var(--heat-e2); color: var(--heat-et2); }

@@ -3,7 +3,7 @@
 
 import { clientLog, describeError } from "../core/client-log.js";
 import { setNoteDays } from "../core/state.js";
-import { $, api, el, isoDay } from "../core/util.js";
+import { $, api, el, emojiMark, isoDay, markedLabel } from "../core/util.js";
 import { renderCalendar } from "./calendar.js";
 import { dlg, ledgerFail, openLedgerDialog, runLedger } from "./ledger.js";
 import { field } from "./transaction-form.js";
@@ -119,10 +119,10 @@ export function noteCard(note) {
     const card = el("div", { className: "note-card", role: "button", tabIndex: 0 });
     const open = () => note.locked ? toast("This note was sealed with an earlier password. Set that password again to read it.")
         : diaryHidden(note) ? askToReveal() : readNote(note);
-    if (folderName(note)) card.append(el("div", { className: "note-folder-tag", textContent: "📁 " + folderName(note) }));
+    if (folderName(note)) card.append(el("div", { className: "note-folder-tag" }, emojiMark("📁"), " " + folderName(note)));
     if (note.locked) {
         card.classList.add("note-hidden");
-        card.append(el("div", { className: "note-body", textContent: "🔒 Sealed with an earlier password" }));
+        card.append(el("div", { className: "note-body" }, markedLabel("🔒 Sealed with an earlier password")));
     } else if (diaryHidden(note)) {
         card.classList.add("note-hidden");
         card.append(el("div", { className: "note-title", textContent: HIDDEN_TITLE }), el("div", { className: "note-body", textContent: HIDDEN_BODY }));
@@ -183,7 +183,7 @@ function renderFolderBar() {
     const choices = [["all", "All notes", total], ["daily", "Daily Calendar Notes", folderList.daily],
         ...folderList.folders.map(f => [String(f.id), "📁 " + f.name, f.count])];
     for (const [key, label, count] of choices) {
-        const chip = el("button", { className: "chip" + (noteFolder === key ? " active" : ""), type: "button", textContent: `${label} (${count})` });
+        const chip = el("button", { className: "chip" + (noteFolder === key ? " active" : ""), type: "button" }, markedLabel(label), ` (${count})`);
         chip.addEventListener("click", () => { noteFolder = key; notePage = 1; loadNotes().catch(e => toastError(e.message)); });
         bar.append(chip);
     }
@@ -191,7 +191,7 @@ function renderFolderBar() {
     add.addEventListener("click", addFolder);
     bar.append(add);
     const eye = el("button", { className: "txn-link", type: "button",
-        textContent: diaryRevealed ? "🔓 Hide the diary" : "🔒 Diary hidden · Show", title: diaryRevealed ? "Hide the Daily Calendar Notes again" : "Type your password to read the Daily Calendar Notes" });
+        title: diaryRevealed ? "Hide the Daily Calendar Notes again" : "Type your password to read the Daily Calendar Notes" }, markedLabel(diaryRevealed ? "🔓 Hide the diary" : "🔒 Diary hidden · Show"));
     eye.addEventListener("click", () => diaryRevealed ? hideDiary() : askToReveal());
     bar.append(eye);
     const chosen = folderList.folders.find(f => String(f.id) === noteFolder);

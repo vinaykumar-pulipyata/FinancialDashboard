@@ -9,7 +9,7 @@
 
 import { LIABILITIES } from "../core/constants.js";
 import { accounts } from "../core/state.js";
-import { $, balanceInr, countTo, el, rupees2, stopCount } from "../core/util.js";
+import { $, balanceInr, countTo, el, emojiMark, rupees2, stopCount } from "../core/util.js";
 import { infoTag } from "../core/popover.js";
 
 const NW_TIPS = {
@@ -73,7 +73,7 @@ function paintFigures(justRevealed = false) {
     paintParts();
     const eye = $("nwEye");
     if (eye) {
-        eye.textContent = nwRevealed ? "🙈" : "👁️";
+        eye.replaceChildren(emojiMark(nwRevealed ? "🙈" : "👁️"));
         eye.title = nwRevealed ? "Hide the amounts" : "Show the amounts";
         eye.setAttribute("aria-pressed", String(nwRevealed));
     }

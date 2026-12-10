@@ -85,9 +85,9 @@ test("the wording: late, today, tomorrow, in N days", () => {
     const p = page();
     assert.deepEqual([-3, -1, 0, 1, 5].map(d => p.run(`whenText(${d})`)), ["3 days late", "1 day late", "today", "tomorrow", "in 5 days"]);
     p.run(`ledger = { configured: true, buckets: [{ name: "Wifi", buffer: false, nextPaymentDate: "2026-10-09", paymentAmount: 1100 }] }`);
-    assert.match(p.run(`reminderText(upcomingDues(NOW)[0])`), /^📦 Wifi: ₹1,100 due Fri,? 9 Oct \(3 days late\)$/);
+    assert.match(p.run(`reminderText(upcomingDues(NOW)[0])`), /^Wifi: ₹1,100 due Fri,? 9 Oct \(3 days late\)$/);
     p.run(`ledger = { configured: true, buckets: [{ name: "Wifi", buffer: false, nextPaymentDate: "2026-10-14", paymentAmount: null }] }`);
-    assert.match(p.run(`reminderText(upcomingDues(NOW)[0])`), /^📦 Wifi due /, "no amount, no colon");
+    assert.match(p.run(`reminderText(upcomingDues(NOW)[0])`), /^Wifi due /, "no amount, no colon");
 });
 
 test("the bar is hidden when nothing is due, and lists each item otherwise, late and today in bold", () => {
@@ -197,7 +197,7 @@ test("a card's statement day is a monthly reminder: listed in Bills from a week 
     assert.equal(parts.main, "🧾 Visa statement");
     assert.match(parts.detail, /^₹13,000 outstanding so far · /);
     assert.ok(p.run(`PANELS[0].has(upcomingDues(NOW)[0])`), "it is in the Bills panel");
-    assert.match(p.run(`reminderText(upcomingDues(NOW)[0])`), /^🧾 Visa statement is generated Wed,? 14 Oct/);
+    assert.match(p.run(`reminderText(upcomingDues(NOW)[0])`), /^Visa statement is generated Wed,? 14 Oct/);
 });
 
 test("a purchase or payment on the statement day itself belongs to the next statement", () => {

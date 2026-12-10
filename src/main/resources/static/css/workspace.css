@@ -4,11 +4,11 @@
 .ws-tab { border: 1px solid var(--border); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 8px 18px;
     font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .ws-tab:hover { color: var(--accent); border-color: var(--accent); }
-.ws-tab.active { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+.ws-tab.active { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--color-on-accent); }
 
 .ws-range { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border); }
 .ws-range label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-.ws-range .chip.active { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+.ws-range .chip.active { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--color-on-accent); }
 
 /* The + at the far right of the row: a red round button that opens a new Expense form (which has Income and Transfer buttons). */
 .cal-add-wrap { position: relative; margin-left: auto; }   /* far right of the row */
@@ -16,7 +16,7 @@
     display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0, 0, 0, .18); }
 /* Colour: the + is an ACTION, not a loss, so in Dark and Light it keeps the accent fill of every primary button (P1-3; red means expense or loss only).
    The Color theme keeps its red, written with :where() so its specificity and cascade are exactly what they were. */
-:where(:root[data-theme="color"]) .cal-add { background: var(--red-fill); border-color: var(--red-fill); color: #fff; }
+:where(:root[data-theme="color"]) .cal-add { background: var(--red-fill); border-color: var(--red-fill); color: var(--color-on-accent); }
 :root[data-theme="dark"] .cal-add, :root[data-theme="light"] .cal-add { border-color: var(--color-accent-fill); }
 :root[data-theme="dark"] .cal-add { box-shadow: var(--edge-hi), 0 4px 14px -2px color-mix(in srgb, var(--glow-accent) 60%, transparent); }
 :root[data-theme="light"] .cal-add { box-shadow: 0 4px 14px -2px color-mix(in srgb, var(--glow-accent) 60%, transparent); }   /* no white inner edge on white: it would eat the top of the circle */

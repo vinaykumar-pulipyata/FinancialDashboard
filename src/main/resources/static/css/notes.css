@@ -14,7 +14,7 @@
     border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent);
     cursor: pointer; white-space: nowrap; }
 .tag-pill:hover, .tag-pill:focus-visible { background: color-mix(in srgb, var(--accent) 22%, transparent); outline: none; }
-.tag-pill.active { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+.tag-pill.active { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--color-on-accent); }
 .tag-pill .tag-count { font-weight: 400; opacity: .8; }
 .tag-input { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
 .tag-input input { flex: 1 1 120px; min-width: 100px; border: none; outline: none; padding: 4px; font: inherit; font-size: 14px; background: transparent; color: var(--text); }

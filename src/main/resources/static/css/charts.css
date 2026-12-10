@@ -28,7 +28,7 @@
 /* The ring is a thick stroked arc with rounded ends. Hovering a slice (or its table row) swells it and softens the rest. */
 .donut .slice {
     fill: none; stroke-width: 24; stroke-linecap: round; cursor: default;
-    transition: stroke-width .15s ease, opacity .15s ease;
+    transition: stroke-width var(--dur-fast) ease, opacity var(--dur-fast) ease;
 }
 .donut .slice.flat { stroke-linecap: butt; }
 .donut .slice.s0 { stroke: var(--s0); }
@@ -62,7 +62,7 @@
 .chart-table td:first-child { overflow-wrap: anywhere; }
 .chart-table th { text-align: left; font-size: 11px; font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding: 4px 4px; border-bottom: 1px solid var(--border); }
 .chart-table th.num, .chart-table td.num { text-align: right; }
-.chart-table td { padding: 7px 4px; border-bottom: 1px solid var(--border); transition: background .12s ease; }
+.chart-table td { padding: 7px 4px; border-bottom: 1px solid var(--border); transition: background var(--dur-fast) ease; }
 .chart-table tfoot td { font-weight: var(--fw-semibold); border-bottom: none; }
 .chart-table .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
 .chart-table tr.row-active td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
@@ -118,7 +118,7 @@
 .cat-base { stroke: var(--border); stroke-width: 1; }
 .cat-area { fill: var(--bar); opacity: .12; }
 .cat-line { fill: none; stroke: var(--bar); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.cat-dot { fill: var(--bar); stroke: var(--surface); stroke-width: 2; transition: transform .12s ease; transform-box: fill-box; transform-origin: center; }
+.cat-dot { fill: var(--bar); stroke: var(--surface); stroke-width: 2; transition: transform var(--dur-fast) ease; transform-box: fill-box; transform-origin: center; }
 .cat-cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0; }
 .cat-value { font-size: 11px; fill: var(--text); text-anchor: middle; }
 .cat-month { font-size: 11px; fill: var(--muted); text-anchor: middle; }
@@ -127,8 +127,8 @@
 .cat-col:hover .cat-cross, .cat-col:focus .cat-cross { opacity: .6; }
 .cat-col:hover .cat-dot, .cat-col:focus .cat-dot { transform: scale(1.35); }
 @media (prefers-reduced-motion: no-preference) {
-    .cat-line.grow { stroke-dasharray: 1; animation: cat-draw .7s ease-out; }
-    .cat-area.grow { animation: cat-fade .7s ease-out; }
+    .cat-line.grow { stroke-dasharray: 1; animation: cat-draw var(--dur-hero) ease-out; }
+    .cat-area.grow { animation: cat-fade var(--dur-hero) ease-out; }
     @keyframes cat-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
     @keyframes cat-fade { from { opacity: 0; } to { opacity: .12; } }
 }
@@ -136,7 +136,7 @@
 
 /* The Stats period: Weekly / Monthly / Annually / Period, then the arrows and name or the From and To boxes. */
 .stats-period { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.stats-period .chip.active { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+.stats-period .chip.active { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--color-on-accent); }
 .stats-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .stats-nav label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .stats-label { min-width: 150px; text-align: center; font-size: 14px; }

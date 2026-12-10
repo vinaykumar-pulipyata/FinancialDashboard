@@ -49,7 +49,7 @@ test("P1-3 headings: the title and the section titles stay readable on the page 
 
 test("P1-3 add action: the + is the accent fill in Dark and Light, red only in the Color theme, and keeps its size, hover and focus", () => {
     assert.doesNotMatch(workspace.match(/\.cal-add \{[^}]*\}/)[0], /red-fill|#fff|color:/, "the base rule carries no colour, so .btn-primary (accent) applies, with its hover");
-    assert.match(workspace, /:where\(:root\[data-theme="color"\]\) \.cal-add \{ background: var\(--red-fill\); border-color: var\(--red-fill\); color: #fff; \}/);
+    assert.match(workspace, /:where\(:root\[data-theme="color"\]\) \.cal-add \{ background: var\(--red-fill\); border-color: var\(--red-fill\); color: var\(--color-on-accent\); \}/);
     const both = workspace.match(/:root\[data-theme="dark"\] \.cal-add, :root\[data-theme="light"\] \.cal-add \{([^}]*)\}/)[1];
     assert.doesNotMatch(both, /red|background/); assert.match(both, /border-color: var\(--color-accent-fill\)/);
     const dk = workspace.match(/(?:^|\n)\s*:root\[data-theme="dark"\] \.cal-add \{([^}]*)\}/)[1], lt = workspace.match(/(?:^|\n)\s*:root\[data-theme="light"\] \.cal-add \{([^}]*)\}/)[1];

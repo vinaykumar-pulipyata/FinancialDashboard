@@ -4,7 +4,7 @@ import { LEVEL_NAMES, LIABILITIES, TYPE_LABELS } from "../core/constants.js";
 import {
     accounts, cardDueDays, cardStatementDays, creditLimits, debtEmis, emergencyFund, ledger, loans, portfolios, transactions, vehicles,
 } from "../core/state.js";
-import { $, addMonthsClamped, balanceInr, countTo, el, growsOnce, inCurrency, isoDay, ordinal, riseOnce, rupees, rupees2, setBarWidth } from "../core/util.js";
+import { $, addMonthsClamped, balanceInr, countTo, el, emojiMark, growsOnce, inCurrency, isoDay, markedLabel, ordinal, riseOnce, rupees, rupees2, setBarWidth } from "../core/util.js";
 import { LEVEL_GUIDE, openAddAccount } from "./add-account.js";
 import { openEditAccount, openWriteOffDebt } from "./edit-account.js";
 import { efTile, emergencyCard, monthYear } from "./emergency-fund.js";
@@ -121,7 +121,7 @@ function renderLevelBody(display, byId) {
     const here = accounts.filter(a => a.active && a.level === level);
     const fenced = here.filter(a => a.ringFenced).reduce((sum, a) => sum + balanceInr(a), 0);
     if (fenced !== 0) {   // not in the level's total above, still in net worth
-        group.append(el("div", { className: "level-fenced", textContent: `🔒 ${rupees2(fenced)} is ring-fenced: not added to this level's total, still counted in net worth.` }));
+        group.append(el("div", { className: "level-fenced" }, markedLabel(`🔒 ${rupees2(fenced)} is ring-fenced: not added to this level's total, still counted in net worth.`)));
     }
     const counted = here.filter(a => !a.ringFenced);
     const market = levelMarket(counted, counted.reduce((sum, a) => sum + balanceInr(a), 0));
@@ -173,13 +173,13 @@ function accountRow(a, byId) {
     if (a.id != null) {
         const edit = document.createElement("button");
         edit.className = "icon-btn row-edit";
-        edit.textContent = "✏️";
+        edit.append(emojiMark("✏️"));
         edit.title = "Edit this account";
         edit.setAttribute("aria-label", "Edit " + a.name);
         edit.addEventListener("click", () => openEditAccount(a));
         const view = document.createElement("button");
         view.className = "icon-btn row-edit";
-        view.textContent = "🧾";
+        view.append(emojiMark("🧾"));
         view.title = "Show this account's transactions";
         view.setAttribute("aria-label", "Transactions of " + a.name);
         view.addEventListener("click", () => showTransactionsFor({ account: a.id }));
@@ -253,7 +253,7 @@ function vehicleReminder(a) {
     }
     const update = el("button", { className: "txn-link", type: "button", textContent: "Update value" });
     update.addEventListener("click", () => openEditAccount(a));
-    return el("div", { className: "value-reminder", role: "note" }, el("span", { textContent: "⚠ " + text }), update);
+    return el("div", { className: "value-reminder", role: "note" }, el("span", {}, markedLabel("⚠ " + text)), update);
 }
 
 /* The money that came into a goal fund over the last 3 months, per month. Same rule as the Emergency Fund's average. */
@@ -420,7 +420,7 @@ function personRow(b, kind) {
     const row = el("div", { className: "account-row child" });
     const name = el("span", { className: "name", textContent: b.name });
     if (editable) {
-        const edit = el("button", { className: "icon-btn row-edit", textContent: "✏️", title: "Edit this person" });
+        const edit = el("button", { className: "icon-btn row-edit", title: "Edit this person" }, emojiMark("✏️"));
         edit.setAttribute("aria-label", "Edit " + b.name);
         edit.addEventListener("click", () => openPerson(b));
         name.prepend(personToggle(b, renderAccounts));   // the name folds out their transactions

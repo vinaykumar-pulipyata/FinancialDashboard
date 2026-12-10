@@ -19,7 +19,7 @@
 .ins-item.tip { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); background: color-mix(in srgb, var(--accent) 7%, var(--tint)); }
 .ins-item.up, .ins-item.down, .ins-item.tip { padding-left: 15px; }   /* the text stays where it was beside the old 4px bar */
 .ins-row { display: flex; gap: 16px; margin-bottom: 18px; }
-.ins-card { box-sizing: border-box; width: calc(50% - 8px); padding: 12px 5%; border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(160deg, color-mix(in srgb, #fff 25%, var(--tint)), var(--tint)); box-shadow: 0 1px 4px color-mix(in srgb, #000 10%, transparent); }
+.ins-card { box-sizing: border-box; width: calc(50% - 8px); padding: 12px 5%; border: 1px solid var(--border); border-radius: 12px; background: linear-gradient(160deg, color-mix(in srgb, var(--color-white) 25%, var(--tint)), var(--tint)); box-shadow: 0 1px 4px color-mix(in srgb, black 10%, transparent); }
 .ins-card h3 { margin: 0 0 4px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .ins-card-big { border-color: color-mix(in srgb, var(--red) 45%, var(--border)); }
 .ins-card-count { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
@@ -29,11 +29,11 @@
 .ins-count { font-size: 26px; font-weight: var(--fw-semibold); line-height: 1.2; }
 .ins-observations { padding: 14px; border: 1px solid var(--border); border-radius: 8px; }
 .ins-obs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.ins-obs-grid .ins-sub { margin: 0; padding: 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, #fff 35%, transparent); background: linear-gradient(160deg, color-mix(in srgb, #fff 30%, var(--tint)), var(--tint)); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 60%, transparent), 0 2px 6px color-mix(in srgb, #000 15%, transparent); }
+.ins-obs-grid .ins-sub { margin: 0; padding: 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--color-white) 35%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--color-white) 30%, var(--tint)), var(--tint)); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-white) 60%, transparent), 0 2px 6px color-mix(in srgb, black 15%, transparent); }
 @media (max-width: 800px) { .ins-obs-grid { grid-template-columns: 1fr; } .ins-row { flex-direction: column; } .ins-card { width: 100%; } }
-.ins-obs-grid .ins-sub-up { background: linear-gradient(160deg, color-mix(in srgb, #fff 35%, color-mix(in srgb, var(--red) 40%, var(--tint))), color-mix(in srgb, var(--red) 40%, var(--tint)) 55%, color-mix(in srgb, var(--red) 55%, var(--tint))); }
-.ins-obs-grid .ins-sub-down { background: linear-gradient(160deg, color-mix(in srgb, #fff 35%, color-mix(in srgb, var(--green) 40%, var(--tint))), color-mix(in srgb, var(--green) 40%, var(--tint)) 55%, color-mix(in srgb, var(--green) 55%, var(--tint))); }
-.ins-obs-grid .ins-sub-tip { background: linear-gradient(160deg, color-mix(in srgb, #fff 35%, color-mix(in srgb, var(--accent) 40%, var(--tint))), color-mix(in srgb, var(--accent) 40%, var(--tint)) 55%, color-mix(in srgb, var(--accent) 55%, var(--tint))); }
+.ins-obs-grid .ins-sub-up { background: linear-gradient(160deg, color-mix(in srgb, var(--color-white) 35%, color-mix(in srgb, var(--red) 40%, var(--tint))), color-mix(in srgb, var(--red) 40%, var(--tint)) 55%, color-mix(in srgb, var(--red) 55%, var(--tint))); }
+.ins-obs-grid .ins-sub-down { background: linear-gradient(160deg, color-mix(in srgb, var(--color-white) 35%, color-mix(in srgb, var(--green) 40%, var(--tint))), color-mix(in srgb, var(--green) 40%, var(--tint)) 55%, color-mix(in srgb, var(--green) 55%, var(--tint))); }
+.ins-obs-grid .ins-sub-tip { background: linear-gradient(160deg, color-mix(in srgb, var(--color-white) 35%, color-mix(in srgb, var(--accent) 40%, var(--tint))), color-mix(in srgb, var(--accent) 40%, var(--tint)) 55%, color-mix(in srgb, var(--accent) 55%, var(--tint))); }
 
 .ins-card .ins-big-amount { font-size: 26px; font-weight: var(--fw-semibold); line-height: 1.2; }
 .ins-card .ins-big-what, .ins-card .ins-big-when { display: inline; margin: 0; }

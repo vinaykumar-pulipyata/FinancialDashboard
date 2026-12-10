@@ -3,7 +3,7 @@
    The accounts typed in are kept in memory and saved together (all or nothing) on the last content screen. */
 
 import { TYPE_LABELS } from "../core/constants.js";
-import { $, api, el, ordinal, parseDueDay, rupees } from "../core/util.js";
+import { $, api, el, emojiMark, ordinal, parseDueDay, rupees } from "../core/util.js";
 import { refreshData } from "../core/refresh.js";
 
 const SETUP_STEPS = ["Welcome", "Account types", "Bank & Cash", "Loans & credit", "Everything else", "Done"];
@@ -105,7 +105,7 @@ function setupAddScreen(root) {
         const mine = setup.entries.filter(e => cfg.types.includes(e.type));
         if (mine.length === 0) list.append(el("div", { className: "setup-empty", textContent: "Nothing added yet. You can skip this screen." }));
         for (const e of mine) {
-            const remove = el("button", { className: "icon-btn", textContent: "✕", title: "Remove" });
+            const remove = el("button", { className: "icon-btn", title: "Remove" }, emojiMark("✕"));
             remove.addEventListener("click", () => { setup.entries.splice(setup.entries.indexOf(e), 1); refresh(); });
             const amount = rupees(e.balance || 0);
             const limit = e.type === "CREDIT_CARD" ? ` · limit ${rupees(e.creditLimit)}` + (e.statementDay ? ` · statement on the ${ordinal(e.statementDay)}` : "") + (e.dueDay ? ` · bill due on the ${ordinal(e.dueDay)}` : "") : "";

@@ -173,8 +173,8 @@ test("a write-off row has a pencil that changes its day and reason and a bin tha
     p.run(`transactions = []; splitSettlements = []; writeOffs = [{ id: 5, borrowerId: 10, amount: 20000, writtenOn: "2026-09-01", note: "Lost his job" }];
         splitBlocksOpen.add(10); var refreshed = 0; function refreshData() { refreshed++; return Promise.resolve(); }; var asked = 0; async function confirmDialog() { asked++; return true; }`);
     const block = p.raw(`personTransactionsBlock({ id: 10, name: "Kiran" })`);
-    const [edit] = block.find(n => n.tag === "button" && n.textContent === "✏️");
-    const [bin] = block.find(n => n.tag === "button" && n.textContent === "🗑");
+    const [edit] = block.find(n => n.tag === "button" && n.allText === "✏️");
+    const [bin] = block.find(n => n.tag === "button" && n.allText === "🗑");
     assert.ok(edit && bin, "both buttons are on the row");
     edit.fire("click");
     assert.match(p.node("ledgerTitle").textContent, /Write-off/);
@@ -202,7 +202,7 @@ test("a write-off row has a pencil that changes its day and reason and a bin tha
 test("the write-off window refuses an empty reason", () => {
     const p = page();
     p.run(`transactions = []; splitSettlements = []; writeOffs = [{ id: 5, borrowerId: 10, amount: 20000, writtenOn: "2026-09-01", note: "Lost his job" }]; splitBlocksOpen.add(10)`);
-    p.raw(`personTransactionsBlock({ id: 10, name: "Kiran" })`).find(n => n.textContent === "✏️")[0].fire("click");
+    p.raw(`personTransactionsBlock({ id: 10, name: "Kiran" })`).find(n => n.allText === "✏️")[0].fire("click");
     p.node("ledgerBody").find(n => n.tag === "input")[1].value = "   ";
     p.run(`dlg.onPrimary()`);
     assert.match(p.node("ledgerError").textContent, /Say why/);

@@ -25,7 +25,7 @@ export const ICON_NAMES = Object.freeze([
     // kinds of transaction: money in, money out, money moved
     "income", "expense", "transfer",
     // kinds of account
-    "landmark", "credit-card", "banknote", "piggy-bank", "home", "car", "gem", "users", "circle-dashed",
+    "landmark", "credit-card", "banknote", "piggy-bank", "home", "car", "gem", "users", "circle-dashed", "folder", "life-buoy",
 ]);
 
 const KNOWN_ICONS = new Set(ICON_NAMES);

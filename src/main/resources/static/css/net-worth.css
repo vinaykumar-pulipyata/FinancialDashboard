@@ -24,18 +24,18 @@
 .nw-year { font-size: 10px; fill: var(--muted); text-anchor: middle; }
 .nw-pill { fill: var(--accent-fill); }
 .nw-pill.neg { fill: var(--red-fill); }
-.nw-pill-text { font-size: 12px; font-weight: var(--fw-semibold); fill: #ffffff; text-anchor: middle; }
+.nw-pill-text { font-size: 12px; font-weight: var(--fw-semibold); fill: var(--color-on-accent); text-anchor: middle; }
 
 .nw-area { fill: url(#nwArea); }
 .nw-bar { fill: var(--series); }
 .nw-bar.neg { fill: var(--red); }
 .nw-col:hover .nw-bar, .nw-col:focus-within .nw-bar { opacity: .8; }
 .nw-line { fill: none; stroke: var(--series); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.nw-dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; transition: transform .15s ease; transform-box: fill-box; transform-origin: center; }
+.nw-dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; transition: transform var(--dur-fast) ease; transform-box: fill-box; transform-origin: center; }
 .nw-halo { fill: color-mix(in srgb, var(--accent) 18%, transparent); }
 
 /* Pointing at a month draws a vertical guide and enlarges its point. */
-.nw-cross { stroke: color-mix(in srgb, var(--accent) 45%, transparent); stroke-width: 1; opacity: 0; transition: opacity .12s ease; }
+.nw-cross { stroke: color-mix(in srgb, var(--accent) 45%, transparent); stroke-width: 1; opacity: 0; transition: opacity var(--dur-fast) ease; }
 .nw-col:hover .nw-cross, .nw-col:focus-within .nw-cross { opacity: 1; }
 .nw-col:hover .nw-dot, .nw-col:focus-within .nw-dot { transform: scale(1.35); }
 .nw-hit { fill: transparent; cursor: default; }
@@ -43,12 +43,12 @@
 
 /* The line draws itself in the first time it appears. */
 @media (prefers-reduced-motion: no-preference) {
-    .nw-line.grow { stroke-dasharray: 1; stroke-dashoffset: 1; animation: nw-draw 1s ease forwards; }
-    .nw-area.grow, .nw-dot.grow { animation: nw-fade .9s ease both; }
+    .nw-line.grow { stroke-dasharray: 1; stroke-dashoffset: 1; animation: nw-draw var(--dur-draw) ease forwards; }
+    .nw-area.grow, .nw-dot.grow { animation: nw-fade var(--dur-hero) ease both; }
 }
 @media (prefers-reduced-motion: no-preference) {
     /* Columns rise from the zero line one after another; the dots pop in along the line (--i is the month's place). */
-    .nw-bar.grow { transform-box: fill-box; transform-origin: center bottom; animation: nw-rise .6s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+    .nw-bar.grow { transform-box: fill-box; transform-origin: center bottom; animation: nw-rise var(--dur-hero) var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
     .nw-bar.neg.grow { transform-origin: center top; }
     .nw-dot.grow { animation-delay: calc(.6s + var(--i, 0) * 30ms); }
 }
@@ -70,7 +70,7 @@
 .nw-flip-inner { display: grid; transform-style: preserve-3d; }
 .nw-face { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .nw-face.back { transform: rotateY(180deg); }
-@media (prefers-reduced-motion: no-preference) { .nw-flip-inner { transition: transform .6s ease; } }
+@media (prefers-reduced-motion: no-preference) { .nw-flip-inner { transition: transform var(--dur-hero) ease; } }
 .nw-flip.flipped .nw-flip-inner { transform: rotateY(180deg); }
 .nw-allocation { padding-top: 4px; }
 .nw-allocation.hidden { display: none; }

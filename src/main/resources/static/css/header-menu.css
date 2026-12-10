@@ -28,7 +28,7 @@
 .menu-group.dismissed > .menu-sub { display: none; }   /* just after choosing an item; until the pointer leaves the group */
 .side-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; text-align: left; white-space: nowrap; }
 .side-icon { flex: none; width: 20px; text-align: center; font-size: 16px; }
-.side-item[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+.side-item[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--color-on-accent); }
 
 /* collapsed: only the ☰ button is left, in a slim bar; the title, the groups and every action are hidden until it is opened again */
 :root[data-sidebar="collapsed"] .side-items, :root[data-sidebar="collapsed"] .side-label { display: none; }

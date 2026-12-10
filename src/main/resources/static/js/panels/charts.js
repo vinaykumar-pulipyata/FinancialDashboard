@@ -5,7 +5,7 @@ import { NOT_SPENDING_KEYS } from "../core/constants.js";
 import { allCategories } from "../core/state.js";
 import { rupeeTransactions } from "../core/currency.js";
 import { hideTooltip, showTooltip, showTooltipAt } from "../core/tooltip.js";
-import { $, el, growsOnce, rupees } from "../core/util.js";
+import { $, el, growsOnce, markedLabel, rupees } from "../core/util.js";
 import { compactRupees } from "./net-worth.js";
 import { monthShort } from "./period-filter.js";
 import { renderStatsPeriod, statsInPeriod, statsMonthKeys, statsPeriodIn, statsRange } from "./stats-period.js";
@@ -276,7 +276,7 @@ function renderDonut(box, kind, title) {
         });
         const parentId = drill.slot >= 0 ? slotRanking(kind)[drill.slot] : null;       // no category: nothing to jump to
         const category = drillSub ? (drillSub.id === parentId ? null : drillSub.id) : parentId;   // "Directly in" has no category of its own to pick
-        const jump = category == null ? null : el("button", { className: "cat-back", type: "button", textContent: "🧾 View transactions" });
+        const jump = category == null ? null : el("button", { className: "cat-back", type: "button" }, markedLabel("🧾 View transactions"));
         if (jump) jump.addEventListener("click", () => {
             const { from, to } = statsRange();
             showTransactionsFor({ category, kind, from, to });

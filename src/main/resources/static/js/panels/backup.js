@@ -1,7 +1,7 @@
 /* Backups: a warning bar when the data is not safe, and a popup with the details, the second folder and Back up now. */
 
 import { clientLog } from "../core/client-log.js";
-import { $, api, el, formatDate } from "../core/util.js";
+import { $, api, el, emojiMark, formatDate } from "../core/util.js";
 
 let backupStatus = null;
 
@@ -31,7 +31,7 @@ function renderBackup() {
     banner.innerHTML = "";
     banner.append(el("span", { className: "backup-banner-text", textContent: s.banner || "" }));
     if (dismissable) {
-        const hide = el("button", { className: "backup-dismiss", type: "button", textContent: "✕", title: "Hide this warning" });
+        const hide = el("button", { className: "backup-dismiss", type: "button", title: "Hide this warning" }, emojiMark("✕"));
         hide.setAttribute("aria-label", "Hide this warning");
         hide.addEventListener("click", e => {
             e.stopPropagation();   // the bar itself opens the Backups popup

@@ -5,7 +5,7 @@
 
 import { refreshData } from "../core/refresh.js";
 import { accounts, jewellery } from "../core/state.js";
-import { api, el, rupees2 } from "../core/util.js";
+import { api, el, emojiMark, markedLabel, rupees2 } from "../core/util.js";
 import { dlg, ledgerFail, num, numberInput, openLedgerDialog, runLedger } from "./ledger.js";
 import { field } from "./transaction-form.js";
 import { toastError } from "../core/toast.js";
@@ -43,10 +43,10 @@ function itemRow(item) {
     const perGram = Number(item.weight) > 0 ? ` · ${rupees2(Number(item.boughtPrice) / Number(item.weight))}/g` : "";
     const sell = el("button", { className: "btn btn-small btn-secondary", type: "button", textContent: "Sell", title: "Sell " + item.name });
     sell.addEventListener("click", () => openSellDialog(item));
-    const edit = el("button", { className: "icon-btn", type: "button", textContent: "✏️", title: "Edit " + item.name });
+    const edit = el("button", { className: "icon-btn", type: "button", title: "Edit " + item.name  }, emojiMark("✏️"));
     edit.setAttribute("aria-label", "Edit " + item.name);
     edit.addEventListener("click", () => openItemDialog(item));
-    const remove = el("button", { className: "icon-btn", type: "button", textContent: "🗑️", title: "Remove " + item.name + (item.paidByAccount ? " (puts the money back)" : " (no money moves)") });
+    const remove = el("button", { className: "icon-btn", type: "button", title: "Remove " + item.name + (item.paidByAccount ? " (puts the money back)" : " (no money moves)")  }, emojiMark("🗑️"));
     remove.setAttribute("aria-label", "Remove " + item.name);
     remove.addEventListener("click", () => removeItem(item));
     return el("div", { className: "jw-item" },
@@ -61,7 +61,7 @@ function itemRow(item) {
 export function jewelleryCard() {
     const card = el("div", { className: "ef-card jewellery-card" });
     const head = el("div", { className: "ef-head" },
-        el("div", { className: "ef-title" }, "💍 Jewellery",
+        el("div", { className: "ef-title" }, markedLabel("💍 Jewellery"),
             infoTag(ABOUT)));
     card.append(head);
 

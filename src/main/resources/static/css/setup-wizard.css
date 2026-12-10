@@ -8,7 +8,7 @@
 .glance-card .what { font-size: 13px; color: var(--text); margin-bottom: 4px; }
 .glance-card .get { font-size: 12px; color: var(--muted); line-height: 1.5; }
 .glance-tag { display: inline-block; margin-top: 8px; font-size: 11px; font-weight: var(--fw-semibold); border-radius: 999px; padding: 1px 9px; border: 1px solid var(--border); color: var(--muted); }
-.glance-tag.now { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+.glance-tag.now { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--color-on-accent); }
 
 .setup-lead { font-size: 15px; line-height: 1.6; margin: 0 0 12px; color: var(--text); }
 .setup-points { margin: 0 0 14px; padding-left: 22px; font-size: 14px; line-height: 1.7; }

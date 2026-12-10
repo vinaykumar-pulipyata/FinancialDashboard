@@ -121,7 +121,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
     .toast { animation: toast-in var(--dur-base) var(--ease-out); }
-    .btn[aria-busy="true"]::after { animation: btn-spin .8s linear infinite; }
+    .btn[aria-busy="true"]::after { animation: btn-spin var(--dur-spin) linear infinite; }
 }
 @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes btn-spin { to { transform: rotate(360deg); } }
@@ -153,8 +153,8 @@
 :root:not([data-theme="color"]) .tier-glass-hero::after, :root:not([data-theme="color"]) .tier-glass-float::after, :root:not([data-theme="color"]) .tier-solid-lit::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
     background: var(--edge-rim);
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+    -webkit-mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); -webkit-mask-composite: xor;
+    mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0); mask-composite: exclude;
 }
 
 /* fallbacks: no blur available, transparency reduced, higher contrast asked for, or forced colours: the same layout on a solid raised surface that keeps its edge */

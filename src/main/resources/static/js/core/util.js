@@ -46,7 +46,7 @@ export function ordinal(n) {
 /* Builds a DOM element: el("div", { className: "x" }, child, ...) */
 export function el(tag, props, ...children) {
     const node = Object.assign(document.createElement(tag), props);
-    node.append(...children);
+    node.append(...children.flat());   // a child may be a list, such as markedLabel(text)
     return node;
 }
 
@@ -108,7 +108,7 @@ export function replay(node, className) {
 
 /* Lets the rows matching the selector collapse away, then resolves so the caller can redraw without them. Resolves at once
    when nothing matches or the person asked for less motion. */
-export function collapseOut(selector, ms = 220) {
+export function collapseOut(selector, ms = 200) {
     const rows = typeof document === "undefined" ? [] : [...document.querySelectorAll(selector)];
     if (rows.length === 0 || wantsLessMotion()) return Promise.resolve();
     rows.forEach(row => row.classList.add("collapse"));
@@ -151,7 +151,12 @@ export function stopCount(node, text) {
 
 /* A small marker that shows its emoji in the Color theme and a drawn icon from the icon sprite in Dark and Light (css/calendar.css picks one). Both are always in the page, so the
    text of a row or a day reads as before. The icon names here are fixed constants, never data. */
-const MARK_ICONS = Object.freeze({ "📝": "pencil", "🔔": "bell", "🔁": "repeat", "💳": "credit-card", "📦": "receipt", "🎯": "target" });
+const MARK_ICONS = Object.freeze({
+    "📝": "pencil", "✏": "pencil", "🗑": "trash", "🧾": "receipt", "📦": "receipt", "🔔": "bell", "🔁": "repeat", "💳": "credit-card", "🎯": "target",
+    "👁": "eye", "🙈": "eye-off", "🔒": "lock", "🔓": "unlock", "⚠": "alert", "✕": "x", "📁": "folder", "🛟": "life-buoy", "💍": "gem",
+    "📒": "notebook", "📈": "trending-up", "💹": "bar-chart",
+});
+const withoutVariation = emoji => emoji.replace(/\uFE0F/g, "");
 
 export function emojiMark(emoji) {
     const mark = document.createElement("span");
@@ -167,15 +172,18 @@ export function emojiMark(emoji) {
     svg.setAttribute("focusable", "false");
     svg.setAttribute("aria-hidden", "true");
     const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-    use.setAttribute("href", "#i-" + (MARK_ICONS[emoji] || "circle-dashed"));
+    use.setAttribute("href", "#i-" + (MARK_ICONS[withoutVariation(emoji)] || "circle-dashed"));
     svg.append(use);
     mark.append(glyph, svg);
     return mark;
 }
 
+/* the emoji that start a label and get a drawn icon in Dark and Light */
+const MARK_PREFIX = new RegExp("^(" + Object.keys(MARK_ICONS).map(k => k + "\\uFE0F?").join("|") + ")\\s*", "u");
+
 /* "💳 Mobile plan" -> [marker, " ", "Mobile plan"]; text without a known marker comes back as it is. */
 export function markedLabel(text) {
-    const m = /^(📝|🔔|🔁|💳|📦|🎯)\s*/u.exec(text);
+    const m = MARK_PREFIX.exec(text);
     return m ? [emojiMark(m[1]), (m[0].length > m[1].length ? " " : "") + text.slice(m[0].length)] : [text];
 }
 

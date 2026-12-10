@@ -29,21 +29,21 @@
 .usage-fill, .ef-fill, .lg-fill {
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--bar-from, #3b6ea5), var(--bar-to, #6da7ec));
+    background: linear-gradient(90deg, var(--bar-from, var(--bar-blue-from)), var(--bar-to, var(--bar-blue-to)));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 0 6px var(--bar-glow, rgba(59, 110, 165, 0.3));
     transform-origin: left center;
-    transition: filter .15s ease;
+    transition: filter var(--dur-fast) ease;
 }
 
 /* Colours. Green means done or healthy, amber in between, red needs attention, blue is everything else. */
 .lg-fill.funded, .ef-fill.reached, .usage-fill.low {
-    --bar-from: #2e7d32; --bar-to: #66bb6a; --bar-glow: rgba(46, 125, 50, 0.35);
+    --bar-from: var(--bar-ok-from); --bar-to: var(--bar-ok-to); --bar-glow: rgba(46, 125, 50, 0.35);
 }
 .usage-fill.mid {
-    --bar-from: #b58900; --bar-to: #e6c04d; --bar-glow: rgba(181, 137, 0, 0.35);
+    --bar-from: var(--bar-mid-from); --bar-to: var(--bar-mid-to); --bar-glow: rgba(181, 137, 0, 0.35);
 }
 .usage-fill.high {
-    --bar-from: #c62828; --bar-to: #ef6b6b; --bar-glow: rgba(198, 40, 40, 0.35);
+    --bar-from: var(--bar-high-from); --bar-to: var(--bar-high-to); --bar-glow: rgba(198, 40, 40, 0.35);
 }
 /* The 12px bar sits in a 24px hit area so it is easy to point at. */
 .lg-bar-hit { padding: 6px 0; cursor: default; border-radius: 8px; }
@@ -52,7 +52,7 @@
 
 /* Only a bar that is new on the page grows in; a redraw keeps the bars as they are. */
 @media (prefers-reduced-motion: no-preference) {
-    .usage-fill.grow, .ef-fill.grow, .lg-fill.grow { animation: bar-grow .7s cubic-bezier(.2, .8, .2, 1) both; }
+    .usage-fill.grow, .ef-fill.grow, .lg-fill.grow { animation: bar-grow var(--dur-hero) cubic-bezier(.2, .8, .2, 1) both; }
 }
 
 @keyframes bar-grow {

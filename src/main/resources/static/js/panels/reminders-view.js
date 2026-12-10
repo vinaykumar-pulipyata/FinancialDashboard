@@ -5,7 +5,7 @@
 
 import { MONTH_NAMES } from "../core/constants.js";
 import { userReminders } from "../core/state.js";
-import { $, el, formatDate } from "../core/util.js";
+import { $, el, emojiMark, formatDate } from "../core/util.js";
 import { isRepeating, removeReminder, reminderCheckbox } from "./my-reminders.js";
 import { showReminderDay } from "./reminders.js";
 import { toastError } from "../core/toast.js";
@@ -19,9 +19,9 @@ const opened = new Map();   // month key -> true/false once the user has opened 
 const daysLate = r => isoDayNo(r.doneOn) - isoDayNo(r.date);
 
 function remindersViewRow(r) {
-    const title = el("button", { className: "reminder-text", type: "button", textContent: (r.occurrence ? "🔁 " : "") + r.title, title: "Show the day it was for in the Calendar" });
+    const title = el("button", { className: "reminder-text", type: "button", title: "Show the day it was for in the Calendar" }, ...(r.occurrence ? [emojiMark("🔁"), " "] : []), r.title);
     title.addEventListener("click", () => showReminderDay(r.date));
-    const remove = el("button", { className: "reminder-delete", type: "button", textContent: "🗑️", title: "Delete this reminder" });
+    const remove = el("button", { className: "reminder-delete", type: "button", title: "Delete this reminder" }, emojiMark("🗑️"));
     remove.setAttribute("aria-label", "Delete " + r.title);
     remove.addEventListener("click", () => removeReminder(r.id).catch(err => toastError(err.message)));
     const late = daysLate(r);
@@ -29,7 +29,7 @@ function remindersViewRow(r) {
     if (late > 0) row.append(el("span", { className: "rv-late", textContent: late === 1 ? "1 day late" : `${late} days late` }));
     row.append(el("span", { className: "rv-for", textContent: "was for " + formatDate(r.date) }),
         el("span", { className: "reminder-when", textContent: "done " + formatDate(r.doneOn) }));
-    if (!r.occurrence) row.append(remove);   // the 🗑️ would delete the whole repeating reminder; one day of it is unticked with its box
+    if (!r.occurrence) row.append(remove);   // the bin would delete the whole repeating reminder; one day of it is unticked with its box
     return row;
 }
 

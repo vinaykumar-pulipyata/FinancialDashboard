@@ -4,7 +4,7 @@
    and keeps the amount of a fund that has reached its target behind an eye, so it is out of sight until you look. */
 
 import { refreshData } from "../core/refresh.js";
-import { api, el } from "../core/util.js";
+import { api, el, emojiMark, markedLabel } from "../core/util.js";
 import { toastError } from "../core/toast.js";
 import { confirmDialog } from "../core/dialog.js";
 
@@ -40,7 +40,7 @@ export function fenceBanner({ id, name, reached, fenced }) {
         const release = el("button", { className: "btn btn-secondary btn-small", textContent: "Release" });
         release.addEventListener("click", () => releaseRingFence(id, name));
         return el("div", { className: "fence-banner locked" },
-            el("div", { className: "fence-text" }, el("strong", { textContent: "🔒 Ring-fenced. " }),
+            el("div", { className: "fence-text" }, el("strong", {}, markedLabel("🔒 Ring-fenced. ")),
                 "You can add money, but nothing can be spent or transferred out until you release it."),
             release);
     }
@@ -48,7 +48,7 @@ export function fenceBanner({ id, name, reached, fenced }) {
         const fence = el("button", { className: "btn btn-primary btn-small", textContent: "Ring-fence it" });
         fence.addEventListener("click", () => ringFence(id));
         return el("div", { className: "fence-banner" },
-            el("div", { className: "fence-text" }, el("strong", { textContent: "🎯 Target reached. " }),
+            el("div", { className: "fence-text" }, el("strong", {}, markedLabel("🎯 Target reached. ")),
                 "Ring-fence the fund so it can't be spent by accident. You can add to it, and release it when you need it."),
             fence);
     }
@@ -61,7 +61,7 @@ const peeked = new Set();
 
 export function peekAmount(text, key) {
     const value = el("span", { className: "masked-value" });
-    const eye = el("button", { className: "reveal-toggle", title: "Show or hide the amount", type: "button", textContent: "👁️" });
+    const eye = el("button", { className: "reveal-toggle", title: "Show or hide the amount", type: "button" }, emojiMark("👁️"));
     const paint = () => { value.textContent = peeked.has(key) ? text : "₹ ••••••••"; };
     eye.addEventListener("click", () => {
         if (peeked.has(key)) peeked.delete(key); else peeked.add(key);

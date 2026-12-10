@@ -1,7 +1,7 @@
 /* Backups: the warning bar at the top of the dashboard and the Backups popup. */
 
 .backup-banner { padding: 10px 16px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; font-weight: 600; cursor: pointer; line-height: 1.4; }
-.backup-banner.error { background: var(--red-fill); color: #fff; }
+.backup-banner.error { background: var(--red-fill); color: var(--color-on-accent); }
 .backup-banner.warning { background: color-mix(in srgb, var(--yellow) 18%, var(--surface)); color: var(--text); border: 1px solid var(--yellow); }
 .backup-banner.hidden { display: none; }
 .backup-banner.warning { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

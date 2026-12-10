@@ -39,7 +39,7 @@
     box-shadow: 0 10px 25px rgba(0,0,0,0.2);
     opacity: 0;
     pointer-events: none;
-    transition: opacity .15s ease;
+    transition: opacity var(--dur-fast) ease;
     z-index: 5;
 }
 

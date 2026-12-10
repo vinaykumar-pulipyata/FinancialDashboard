@@ -2,7 +2,7 @@
 
 import { refreshData } from "../core/refresh.js";
 import { accounts, emergencyFund, ledger } from "../core/state.js";
-import { $, api, el, growsOnce, rupees2, setBarWidth } from "../core/util.js";
+import { $, api, el, emojiMark, growsOnce, markedLabel, rupees2, setBarWidth } from "../core/util.js";
 import { openEditAccount } from "./edit-account.js";
 import { fenceBanner } from "./ring-fence.js";
 import { infoTag } from "../core/popover.js";
@@ -36,14 +36,14 @@ export function emergencyCard() {
     const f = emergencyFund;
     const card = el("div", { className: "ef-card" });
     const head = el("div", { className: "ef-head" },
-        el("div", { className: "ef-title" }, "🛟 Emergency Fund", efInfoTip()));
+        el("div", { className: "ef-title" }, markedLabel("🛟 Emergency Fund"), efInfoTip()));
     const open = el("button", { className: "btn " + (f.configured ? "btn-secondary" : "btn-primary"),
         textContent: f.configured ? "Settings" : "Set up" });
     open.addEventListener("click", openEmergencySetup);
     if (f.configured && f.ringFenced) {
         // Ring-fenced: nothing to change or look at until it is released, so no buttons here.
     } else if (f.configured) {
-        const edit = el("button", { className: "icon-btn row-edit", textContent: "✏️" });
+        const edit = el("button", { className: "icon-btn row-edit" }, emojiMark("✏️"));
         edit.title = "Edit the account's name and balance";
         edit.setAttribute("aria-label", "Edit the Emergency Fund account");
         edit.addEventListener("click", () => openEditAccount(accounts.find(a => a.id === f.accountId)));

@@ -211,7 +211,7 @@ section {
 
     background: var(--accent-fill);
 
-    color: #ffffff;
+    color: var(--color-on-accent);
 }
 
 .btn-secondary {
@@ -234,7 +234,7 @@ section {
 
 .chip { border: 1px solid var(--border); background: none; border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--muted); }
 
-.chip.active { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+.chip.active { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--color-on-accent); }
 
 .empty-state { color: var(--muted); text-align: center; padding: 30px 0; }
 

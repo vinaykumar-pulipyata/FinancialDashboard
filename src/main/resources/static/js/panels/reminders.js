@@ -116,11 +116,11 @@ const shortDay = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", 
 
 function reminderText(item) {
     const day = new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
-    if (item.kind === "reminder") return `${item.repeating ? "🔁" : "🔔"} ${item.name} (${day}, ${whenText(item.days)})`;
-    if (item.kind === "statement") return `🧾 ${item.name} statement is generated ${day} (${whenText(item.days)}): ${rupees(item.amount)} ${item.days === 0 ? "on the statement" : "outstanding so far"}`;
+    if (item.kind === "reminder") return `${item.repeating ? "Repeating reminder" : "Reminder"}: ${item.name} (${day}, ${whenText(item.days)})`;
+    if (item.kind === "statement") return `${item.name} statement is generated ${day} (${whenText(item.days)}): ${rupees(item.amount)} ${item.days === 0 ? "on the statement" : "outstanding so far"}`;
     return item.kind === "card"
-        ? `💳 ${item.name}: ${rupees(item.amount)} ${item.statement ? `on the statement of ${shortDay(item.statement)}` : "owed"}, bill due ${day} (${whenText(item.days)})`
-        : `📦 ${item.name}${item.amount != null ? ": " + rupees(item.amount) : ""} due ${day} (${whenText(item.days)})`;
+        ? `${item.name}: ${rupees(item.amount)} ${item.statement ? `on the statement of ${shortDay(item.statement)}` : "owed"}, bill due ${day} (${whenText(item.days)})`
+        : `${item.name}${item.amount != null ? ": " + rupees(item.amount) : ""} due ${day} (${whenText(item.days)})`;
 }
 
 /* Opens the Calendar on a day. */

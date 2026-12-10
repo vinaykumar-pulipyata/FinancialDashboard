@@ -9,7 +9,7 @@
 .modal[class*="txn-"] .modal-header { background: var(--op); border-bottom: none; border-radius: 16px 16px 0 0; }
 
 .modal[class*="txn-"] .modal-header h2,
-.modal[class*="txn-"] .modal-close { color: #ffffff; }
+.modal[class*="txn-"] .modal-close { color: var(--color-on-accent); }
 
 .modal[class*="txn-"] .btn-primary { background: var(--op); }
 
@@ -36,7 +36,7 @@
 
 .btn-delete { background: none; border: 1px solid var(--red); color: var(--red); }
 
-.btn-delete:hover { background: var(--red-fill); color: #fff; }
+.btn-delete:hover { background: var(--red-fill); color: var(--color-on-accent); }
 
 .modal-footer .btn-delete { margin-right: 8px; }
 

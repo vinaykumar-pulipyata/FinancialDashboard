@@ -16,7 +16,7 @@
 .cat-btn { border: 1px solid var(--border); background: none; border-radius: 6px; padding: 3px 9px; font-size: 12px; cursor: pointer; color: var(--text); }
 .cat-btn:hover { background: var(--bg); }
 .cat-btn.danger { color: var(--red); border-color: var(--red); }
-.cat-btn.danger:hover { background: var(--red-fill); color: #fff; }
+.cat-btn.danger:hover { background: var(--red-fill); color: var(--color-on-accent); }
 
 #catList input[type=text], .cat-add input[type=text] { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; background: var(--surface); color: var(--text); }
 

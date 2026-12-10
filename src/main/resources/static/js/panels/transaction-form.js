@@ -89,7 +89,7 @@ function fillAccountOptions(select, keepId = null, forSpending = false, excludeI
         // the account the transaction already uses so a note or date can still be changed.
         const locked = forSpending && a.ringFenced && a.id !== keepId;
         select.append(el("option", { value: a.id, disabled: locked,
-            textContent: `${a.name} (${TYPE_LABELS[a.type]}${a.currency && a.currency !== "INR" ? " · " + a.currency : ""})${a.ringFenced ? " 🔒 ring-fenced" : ""}` }));
+            textContent: `${a.name} (${TYPE_LABELS[a.type]}${a.currency && a.currency !== "INR" ? " · " + a.currency : ""})${a.ringFenced ? " (ring-fenced)" : ""}` }));
     }
     return select;
 }
@@ -285,7 +285,7 @@ const SELL_HELP = "Selling an investment or gold? Record it as a transfer: From 
     + "Mutual Funds and Shares have a Withdraw button on their own cards.";
 
 /* What the (i) beside Category says: categories are made in the Edit categories window only. */
-const NEW_CATEGORY_HELP = "To add a new category or sub category, open the ☰ menu on the left and choose Edit / Add categories under Categories.";
+const NEW_CATEGORY_HELP = "To add a new category or sub category, open the menu on the left and choose Edit / Add categories under Categories.";
 
 /* Category and sub category selectors, and (for Loans Given / Collected) the person, who can be added on the spot. */
 function categoryFields(existing = null) {

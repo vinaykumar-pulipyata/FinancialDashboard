@@ -33,9 +33,9 @@ test("open reminders are due: today, soon and late for as long as it takes; late
     assert.ok(!p.run("upcomingDues()").some(i => i.name === "Old bill"), "the Ledger rule is unchanged");
 });
 
-test("a reminder reads with a bell, its day and when", () => {
+test("a reminder reads with its kind, its day and when", () => {
     const p = page();
-    assert.match(p.run(`reminderText({ kind: "reminder", name: "Call the CA", date: "2026-10-14", days: 2 })`), /^🔔 Call the CA \(Wed,? 14 Oct, in 2 days\)$/);
+    assert.match(p.run(`reminderText({ kind: "reminder", name: "Call the CA", date: "2026-10-14", days: 2 })`), /^Reminder: Call the CA \(Wed,? 14 Oct, in 2 days\)$/);
     assert.match(p.run(`reminderText({ kind: "reminder", name: "Call the CA", date: "2026-10-09", days: -3 })`), /3 days late\)$/);
 });
 

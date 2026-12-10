@@ -191,12 +191,12 @@ test("the folder bar lists All notes, the Daily Calendar Notes and each folder w
     const p = page();
     p.run(`folderList = { daily: 3, folders: [{ id: 4, name: "Recipes", count: 2 }, { id: 5, name: "Study Materials", count: 0 }] }; noteFolder = "4"; renderFolderBar()`);
     const bar = p.node("noteFolders");
-    assert.deepEqual(bar.find(n => String(n.className).startsWith("chip")).map(n => n.textContent),
+    assert.deepEqual(bar.find(n => String(n.className).startsWith("chip")).map(n => n.allText),
         ["All notes (5)", "Daily Calendar Notes (3)", "📁 Recipes (2)", "📁 Study Materials (0)", "+ Folder"]);
-    assert.equal(bar.find(n => String(n.className).includes("active"))[0].textContent, "📁 Recipes (2)");
-    assert.deepEqual(bar.find(n => n.className === "txn-link").map(n => n.textContent), ["🔒 Diary hidden · Show", "Rename folder", "Delete folder"]);
+    assert.equal(bar.find(n => String(n.className).includes("active"))[0].allText, "📁 Recipes (2)");
+    assert.deepEqual(bar.find(n => n.className === "txn-link").map(n => n.allText), ["🔒 Diary hidden · Show", "Rename folder", "Delete folder"]);
     p.run(`noteFolder = "daily"; renderFolderBar()`);
-    assert.deepEqual(p.node("noteFolders").find(n => n.className === "txn-link").map(n => n.textContent), ["🔒 Diary hidden · Show"], "the diary is not a folder");
+    assert.deepEqual(p.node("noteFolders").find(n => n.className === "txn-link").map(n => n.allText), ["🔒 Diary hidden · Show"], "the diary is not a folder");
 });
 
 test("the note window offers the Daily Calendar Notes and the folders, and a new note starts in the folder on show", () => {
