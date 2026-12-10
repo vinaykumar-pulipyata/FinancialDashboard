@@ -2,6 +2,8 @@
    amount and a current value (typed in by hand); the gain or loss is worked out. All actions are buttons at the top of
    the card: Add, Invest and Withdraw; each row has a pencil to edit it (name, quantity, invested, current value) or remove it. The dialog is the Ledger's, reused. */
 
+import { glanceBar } from "./glance-bar.js";
+import { portfolioGlance } from "./glance-calc.js";
 import { refreshData } from "../core/refresh.js";
 import { accounts, portfolios, transactions } from "../core/state.js";
 import { api, el, emojiMark, isoDay, markedLabel, rupees2 } from "../core/util.js";
@@ -147,6 +149,8 @@ export function portfolioCard(kind) {
         " · Current value ", el("strong", { textContent: rupees2(p.currentValue) }),
         " · Gain ", el("strong", { className: "gain " + gainClass(p.gain), textContent: gainText(p.gain, p.gainPercent) }),
         expanded ? "" : ` · ${p.holdings.length} ${p.holdings.length === 1 ? cfg.one : cfg.one + "s"}`));
+    const glance = glanceBar(portfolioGlance(p), "portfolio-" + kind);   // one bar, one sentence: what the money is worth against what went in
+    if (glance) card.append(glance);
     if (expanded) {   // collapsed: the header, buttons and totals are enough
         if (view === "stats") card.append(portfolioStatsView(kind));
         else if (view === "allocation") card.append(portfolioAllocationView(kind));

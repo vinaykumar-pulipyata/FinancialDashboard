@@ -2,6 +2,8 @@
    Its buckets are slices of that money. All actions are buttons at the top of the card: Fund Ledger, Add bucket,
    Edit, Pay, Transfer and Close. The bucket rows themselves have no buttons. */
 
+import { glanceBar } from "./glance-bar.js";
+import { ledgerGlance } from "./glance-calc.js";
 import { TYPE_LABELS } from "../core/constants.js";
 import { refreshData } from "../core/refresh.js";
 import { accounts, ledger, portfolios, recurringDeposits } from "../core/state.js";
@@ -92,6 +94,8 @@ export function ledgerCard() {
         "Ledger total ", el("strong", { className: "lg-total", textContent: rupees2(ledger.balance) }),
         ` · Monthly plan ${rupees2(ledger.monthlyPlan)}`,
         expanded ? "" : ` · ${open.length} ${open.length === 1 ? "bucket" : "buckets"}`));
+    const glance = glanceBar(ledgerGlance(ledger), "ledger");   // one bar, one sentence: how much of the bills is set aside
+    if (glance) card.append(glance);
 
     if (!expanded) return card;      // collapsed: the header, the buttons and the summary are enough
 

@@ -5,7 +5,7 @@ const { createPage } = require("./harness");
 /* A loan row: how much of it is repaid (a bar and a line), and a fold with its transactions under it, as a credit card has. */
 function page() {
     const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/transaction-tags.js", "core/split-calc.js", "panels/split-form.js", "panels/transaction-form.js",
-        "panels/loan-calc.js", "panels/liability-fold.js", "panels/loan-block.js", "panels/accounts.js");
+        "panels/loan-calc.js", "panels/liability-fold.js", "panels/loan-block.js", "panels/level-trend-calc.js", "panels/level-spark.js", "panels/accounts.js");
     p.run(`function isPortfolioAccount() { return false; } function isJewelleryAccount() { return false; } function isRecurringDepositAccount() { return false; } function clientLog() {}
         function openEditAccount() {}  function showTransactionsFor() {}  function openLiabilityPayment() { return Promise.resolve(); }
         function txnRowElement(t) { const n = el("div", { className: "txn-row" }); n.dataset.txnId = t.id; return n; }

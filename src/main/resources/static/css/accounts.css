@@ -115,3 +115,11 @@
 .level-market-big { font-size: 24px; font-weight: var(--fw-semibold); }
 .level-fenced { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
 .level-market-small { font-size: 13px; color: var(--muted); }
+
+/* Phase E1: a tile shows how its level moved. The pill is words (▲ / ▼ and "this month"), so colour is never the only cue; the sparkline has
+   no numbers and sits at the right of the total. */
+.lt-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.lt-pill { font-size: var(--t-micro); font-weight: var(--fw-semibold); padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); white-space: nowrap; }
+.lt-pill.bad { background: rgba(0, 0, 0, 0.28); }
+.lt-spark { position: absolute; right: 16px; top: 62px; width: 88px; height: 26px; opacity: 0.9; pointer-events: none; }
+.lt-spark polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }

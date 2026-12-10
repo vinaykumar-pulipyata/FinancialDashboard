@@ -59,3 +59,8 @@
     from { transform: scaleX(0); }
     to { transform: scaleX(1); }
 }
+
+/* The Ledger, Mutual Funds and Shares cards' bar (panels/glance-bar.js) borrows the Emergency Fund bar; these two states are for it. */
+.ef-fill.close { --bar-from: var(--bar-mid-from); --bar-to: var(--bar-mid-to); --bar-glow: rgba(181, 137, 0, 0.35); }
+.ef-fill.short { --bar-from: var(--bar-high-from); --bar-to: var(--bar-high-to); --bar-glow: rgba(198, 40, 40, 0.35); }
+.glance { margin: 8px 0 4px; }

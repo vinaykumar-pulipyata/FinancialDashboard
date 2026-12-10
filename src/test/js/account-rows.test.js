@@ -4,7 +4,7 @@ const { createPage } = require("./harness");
 
 /* Investment and gold rows carry an (i) saying a sale is recorded as a transfer; other rows do not. */
 function page() {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/transaction-tags.js", "core/split-calc.js", "panels/split-form.js", "panels/transaction-form.js", "panels/loan-calc.js", "panels/liability-fold.js", "panels/loan-block.js", "panels/accounts.js");
+    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/transaction-tags.js", "core/split-calc.js", "panels/split-form.js", "panels/transaction-form.js", "panels/loan-calc.js", "panels/liability-fold.js", "panels/loan-block.js", "panels/level-trend-calc.js", "panels/level-spark.js", "panels/accounts.js");
     p.run(`function isPortfolioAccount() { return false; } function isJewelleryAccount() { return false; } function isRecurringDepositAccount() { return false; }  function clientLog() {}
         function openEditAccount() {}  function showTransactionsFor() {}  function openLiabilityPayment() { return Promise.resolve(); }
         const row = a => accountRow(Object.assign({ level: 3, parentId: null, active: true, balance: 100, openingBalance: 100, ringFenced: false }, a), new Map());`);

@@ -17,6 +17,7 @@ import { openLiabilityPayment } from "./liability-payment.js";
 import { openPerson } from "./person.js";
 import { hasOpenBalance, personToggle, personTransactionsBlock, settleButton } from "./split-block.js";
 import { isJewelleryAccount, jewelleryCard } from "./jewellery.js";
+import { levelSpark, tileTrend } from "./level-spark.js";
 import { isRecurringDepositAccount, recurringDepositsCard } from "./recurring-deposits.js";
 import { isPortfolioAccount, portfolioCard } from "./portfolio.js";
 import { fenceBanner, goalTargetReached, peekAmount } from "./ring-fence.js";
@@ -44,13 +45,18 @@ export function renderAccounts() {
         const all = accounts.filter(a => a.active && a.level === level);   // the Emergency Fund, Ledger and portfolios count too
         const total = all.filter(a => !a.ringFenced).reduce((sum, a) => sum + balanceInr(a), 0);   // foreign accounts count in rupees; Mutual Funds and Shares at what they cost; ring-fenced money is not added here, only in net worth
         const market = levelMarket(all, total);
+        const trend = tileTrend(all.filter(a => !a.ringFenced), transactions, isoDay(new Date()));   // the six-month line and "this month" pill; null for money owed to you
         const [num, name] = (LEVEL_NAMES[level] || "Level " + level).split(" · ");
         const tile = el("button", { className: `level-tile level-${level}`, type: "button" },
             el("span", { className: "lt-num", textContent: num }),
             el("span", { className: "lt-name", textContent: name || "" }),
             el("span", { className: "lt-total", textContent: rupees2(tileTotals.get(level) ?? total), title: market ? "Total invested" : "" }),
             ...(market ? [el("span", { className: "lt-sub", textContent: marketText(market) })] : []),
-            el("span", { className: "lt-count", textContent: `${all.length} ${all.length === 1 ? "account" : "accounts"}` }));
+            el("span", { className: "lt-foot" },
+                el("span", { className: "lt-count", textContent: `${all.length} ${all.length === 1 ? "account" : "accounts"}` }),
+                ...(trend ? [el("span", { className: "lt-pill " + trend.tone, textContent: trend.text })] : [])));
+        const spark = trend && levelSpark(trend.points);
+        if (spark) tile.append(spark);
         if (LEVEL_GUIDE[level]?.holds) {   // an (i) in the corner; hovering it (or focusing the tile) shows what the level holds
             const info = el("span", { className: "lt-info", textContent: "ⓘ" },
                 el("span", { className: "lt-tip", role: "tooltip", textContent: LEVEL_GUIDE[level].holds }));
