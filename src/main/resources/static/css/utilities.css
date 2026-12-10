@@ -8,7 +8,7 @@
 
 /* Money. Plex's digits are one width, so figures in a column line up; .money also keeps an amount on one line. The rupee sign and the paise
    can be set smaller and quieter with .money-cur and .money-paise (a span around each), as the large figures will. */
-.money { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.money, .num, .amt, .cal-amt, .lt-total, .nw-amt, .nw-part-amt, .pf-total, .lg-total, .jw-total, .rd-amount, .ins-big-amount, .split-balance { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
 .money-figure { font-size: var(--t-figure); line-height: var(--lh-figure); font-weight: var(--fw-semibold); }
 .money-hero { font-family: var(--font-serif); font-size: var(--t-display); line-height: var(--lh-display); font-weight: var(--fw-medium); letter-spacing: var(--tracking-display); }
 .money-cur, .money-paise { font-size: 0.7em; font-weight: var(--fw-regular); color: var(--color-muted); }
@@ -26,3 +26,9 @@
 .skip-link { position: fixed; top: 8px; left: 8px; z-index: var(--z-toast); padding: 10px 16px; border-radius: var(--radius-glass-sm); background: var(--accent-fill); color: var(--color-on-accent); font-weight: var(--fw-semibold); text-decoration: none; transform: translateY(-200%); }
 .skip-link:focus, .skip-link:focus-visible { transform: none; outline: 3px solid var(--color-text); outline-offset: 2px; }
 main:focus { outline: none; }
+
+/* Phase B: labels read in sentence case in Dark and Light (the uppercase tracked labels are retired; DESIGN.md Typography). The smallest ones step up
+   from 11px to --t-micro (12px, "the smallest text anywhere"). The Color theme keeps its labels as they were. */
+:root:is([data-theme="dark"], [data-theme="light"]) :is(.flow-level-label, .level-off, .lt-num, .chart-table th, .cal-dow, .ef-tile .label, .side-title,
+    .note-day, .ins-card h3, .reminder-head, .txn-row.head) { text-transform: none; letter-spacing: 0; }
+:root:is([data-theme="dark"], [data-theme="light"]) :is(.flow-level-label, .chart-table th, .cal-dow, .ef-tile .label, .txn-row.head) { font-size: var(--t-micro); }

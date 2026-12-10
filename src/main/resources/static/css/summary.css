@@ -1,9 +1,7 @@
 /* Net worth figures in the Net worth view. */
 
 .net-worth {
-    font-size: clamp(38px, 7vw, 68px);
-    font-weight: var(--fw-semibold);
-    color: var(--accent);
+    color: var(--accent);   /* the size, face and weight come from .money-hero (utilities.css) */
     margin: 5px 0;
 }
 
@@ -86,4 +84,4 @@
 .nw-part-label { text-align: left; color: var(--muted); font-size: 14px; }
 .nw-part-amt { text-align: right; font-size: 19px; font-weight: var(--fw-semibold); color: var(--muted); font-variant-numeric: tabular-nums; }   /* same size and weight as the amounts above, so the digits line up in their columns */
 .nw-rule { grid-column: 1 / -1; border-top: 2px solid var(--text); margin: 4px 0 2px; }
-.nw-figures .net-worth { grid-column: 1 / -1; margin: 0; font-size: clamp(40px, 7vw, 64px); font-weight: var(--fw-semibold); color: var(--accent); }
+.nw-figures .net-worth { grid-column: 1 / -1; margin: 0; color: var(--accent); }

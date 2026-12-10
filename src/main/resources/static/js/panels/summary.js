@@ -108,7 +108,7 @@ function buildNetWorthFigures(mount) {
     const toggle = el("button", { className: "icon-btn ledger-toggle js-nw-toggle", type: "button", textContent: "▸" });
     toggle.setAttribute("aria-label", "What Assets is made of");
     toggle.addEventListener("click", () => { nwPartsOpen = !nwPartsOpen; paintParts(); });
-    const total = el("span", { className: "nw-amt net-worth js-nw-total", textContent: NW_MASK });   // the number under the rule is the total; no words on screen
+    const total = el("span", { className: "nw-amt net-worth money money-hero js-nw-total", textContent: NW_MASK });   // the number under the rule is the total; no words on screen
     total.setAttribute("aria-label", "Net worth");
     const assets = nwLine("", "assets", "Assets");
     assets[1].append(" ", toggle);

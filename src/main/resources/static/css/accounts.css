@@ -105,7 +105,7 @@
 .lt-info:hover .lt-tip, .level-tile:focus-visible .lt-tip { display: block; }
 .lt-num { font-size: 14px; font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: .6px; opacity: .9; }
 .lt-name { font-size: 24px; font-weight: var(--fw-semibold); }
-.lt-total { margin-top: auto; font-size: 34px; font-weight: var(--fw-semibold); }
+.lt-total { margin-top: auto; font-size: var(--t-figure); line-height: var(--lh-figure); font-weight: var(--fw-semibold); }
 .lt-sub { font-size: 12px; opacity: .92; }   /* the market value and the gain or loss, small, under the big total invested */
 .lt-count { font-size: 14px; opacity: .9; }
 .level-back { margin-bottom: 12px; }

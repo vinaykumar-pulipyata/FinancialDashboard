@@ -83,7 +83,7 @@
     --fw-regular: 400;
     --fw-medium: 500;
     --fw-semibold: 600;
-    --t-display: clamp(2rem, 6vw, 3rem);      /* the net worth figure on the Overview */
+    --t-display: clamp(2.25rem, 4.5vw, 3.5rem);      /* the net worth figure on the Overview */
     --t-figure: 1.75rem;                      /* the headline number of a card */
     --t-title: 1.375rem;                      /* the title of a page */
     --t-heading: 1.0625rem;                   /* the title of a card */
