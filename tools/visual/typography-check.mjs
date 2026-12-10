@@ -1,7 +1,8 @@
 // Phase B check: does any amount wrap onto two lines, get clipped, or push the page sideways? Runs the real pages from disk with a recorded
 // answer set (no server, no port):  node typography-check.mjs [--label NAME] [--fixture demo|worst-case] [--viewports 768x1024,1024x768,1440x900]
 // Writes out/typography-<label>.json and prints the offenders. Exit code 1 when there are any.
-import { chromium } from "playwright-core";
+import { chromium, webkit } from "playwright-core";
+const ENGINE = process.argv.includes("--engine") ? process.argv[process.argv.indexOf("--engine") + 1] : "chromium";   // chromium (default) or webkit (the Safari engine)
 import { mkdirSync, writeFileSync } from "node:fs";
 const shots = process.argv.includes("--shots");   // also save a picture of every checked state in out/shots-<label>/
 import { loadFixtures, openApp, MISSING } from "./lib/replay.mjs";
@@ -31,13 +32,16 @@ function measure() {
         const key = name + "|" + text;
         if (seen.has(key)) continue;
         seen.add(key);
-        if (el.getClientRects().length > 1 || box.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - parseFloat(style.borderTopWidth) - parseFloat(style.borderBottomWidth) > line * 1.6) out.wrapped.push(`${name}: ${text}`);
+        // the height of the TEXT itself (a table cell is as tall as its row, which a long name beside it can make two lines high)
+        const range = document.createRange(); range.selectNodeContents(el);
+        const textHeight = range.getBoundingClientRect().height;
+        if (el.getClientRects().length > 1 || textHeight > line * 1.6) out.wrapped.push(`${name}: ${text}`);
         if (el.scrollWidth > el.clientWidth + 1 && style.overflow !== "visible") out.clipped.push(`${name}: ${text}`);
     }
     return out;
 }
 
-const browser = await chromium.launch();
+const browser = await (ENGINE === "webkit" ? webkit : chromium).launch();
 const result = {};
 let bad = 0;
 for (const fixtureName of fixtureNames) {

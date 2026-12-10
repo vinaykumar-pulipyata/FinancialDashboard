@@ -9,7 +9,7 @@
    drawAllocation does the drawing for both. The ring draws itself in the same way as the Stats rings (.donut.sweep). */
 
 import { hideTooltip, showTooltip, showTooltipAt } from "../core/tooltip.js";
-import { $, el, rupees } from "../core/util.js";
+import { $, el, growsOnce, rupees } from "../core/util.js";
 import { arcLine, paletteClass, RING_GAP, RING_RADIUS, RING_WIDTH, shareText, svgEl, TAU } from "./charts.js";
 import { amountsRevealed, assetsByKind, totalDebt } from "./summary.js";
 
@@ -39,7 +39,7 @@ export function drawAllocation(box, spec) {
 
     const cx = 140, cy = 140;
     const outer = RING_RADIUS + RING_WIDTH / 2, cap = RING_WIDTH / 2;
-    const svg = svgEl("svg", { class: "donut sweep", viewBox: "0 0 280 280", width: "280", height: "280", role: "img",   // a size of its own, so it cannot collapse to nothing
+    const svg = svgEl("svg", { class: "donut" + (growsOnce("ring-" + title) ? " sweep" : ""), viewBox: "0 0 280 280", width: "280", height: "280", role: "img",   // a size of its own, so it cannot collapse to nothing
         "aria-label": `${title}: ` + slices.map(s => `${s.name} ${shareText(s.amount / total * 100)}`).join(", ") });
     svg.append(svgEl("circle", { class: "donut-trace", cx, cy, r: RING_RADIUS, pathLength: "1" }));
     const sliceEls = new Map(), rowEls = new Map();

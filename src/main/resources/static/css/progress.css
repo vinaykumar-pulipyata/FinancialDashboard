@@ -52,7 +52,7 @@
 
 /* Only a bar that is new on the page grows in; a redraw keeps the bars as they are. */
 @media (prefers-reduced-motion: no-preference) {
-    .usage-fill.grow, .ef-fill.grow, .lg-fill.grow { animation: bar-grow var(--dur-hero) cubic-bezier(.2, .8, .2, 1) both; }
+    .usage-fill.grow, .ef-fill.grow, .lg-fill.grow { animation: bar-grow var(--dur-enter) cubic-bezier(.2, .8, .2, 1) both; }
 }
 
 @keyframes bar-grow {

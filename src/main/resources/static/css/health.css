@@ -17,7 +17,7 @@
 .health-ring.low .arc { stroke: var(--color-neg); }
 .health-item.none .health-value { color: var(--color-muted); font-weight: var(--fw-medium); }
 @media (prefers-reduced-motion: no-preference) {
-    .health-ring .arc.grow { animation: health-arc var(--dur-hero) var(--ease-out) both; }
+    .health-ring .arc.grow { animation: health-arc var(--dur-enter) var(--ease-out) both; }
     @keyframes health-arc { from { stroke-dasharray: 0 999; } to { stroke-dasharray: var(--len) 999; } }
 }
 @media (max-width: 899px) {

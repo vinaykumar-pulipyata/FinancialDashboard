@@ -248,7 +248,7 @@
     --bar-mid-from: #B58900; --bar-mid-to: #E6C04D;
     --bar-high-from: #C62828; --bar-high-to: #EF6B6B;
     --dur-draw: 1000ms;                       /* a line graph and the Stats ring drawing in */
-    --dur-flash: 1400ms;                      /* a saved row flashing */
+    --dur-flash: 800ms;                       /* a saved row flashing */
     --dur-spin: 800ms;                        /* a busy button spinner, one turn */
 }
 :root[data-theme="dark"] {

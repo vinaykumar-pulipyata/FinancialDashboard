@@ -96,7 +96,8 @@
     text-align: left; cursor: pointer; font-family: inherit; color: var(--color-on-accent);
     background: color-mix(in srgb, var(--lv) 72%, black); box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
     transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
-.level-tile:hover, .level-tile:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, .2); outline: none; }
+.level-tile:hover, .level-tile:focus-visible { box-shadow: 0 10px 24px rgba(0, 0, 0, .2); }
+.level-tile:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }   /* the lift that used to say "this one" is gone, so the keyboard gets a ring */
 .level-tile { position: relative; }
 .lt-info { position: absolute; top: 14px; right: 16px; font-size: 18px; line-height: 1; opacity: .85; cursor: help; }
 .lt-info:hover { opacity: 1; }

@@ -267,7 +267,7 @@ function renderDonut(box, kind, title) {
     const outer = RING_RADIUS + RING_WIDTH / 2;
     const cap = RING_WIDTH / 2;                              // a round end sticks out by half the ring width
     const summary = slices.map(s => `${s.name} ${rupees(s.amount)}`).join(", ");
-    const svg = svgEl("svg", { class: "donut sweep", viewBox: "0 0 280 280", role: "img",
+    const svg = svgEl("svg", { class: "donut" + (growsOnce("ring-" + kind) ? " sweep" : ""), viewBox: "0 0 280 280", role: "img",
         "aria-label": `${title}. Total ${rupees(total)}. ${summary}` });
 
     svg.append(svgEl("circle", { class: "donut-trace", cx, cy, r: RING_RADIUS, pathLength: "1" }));   // the thin circle drawn first (css/motion.css)

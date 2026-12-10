@@ -1,11 +1,12 @@
 // Phase C: layout shift while the dashboard loads (the Layout Instability API, on the real pages with the recorded data, no server).
 // node shift-check.mjs [--runs 3]   Prints the shift score per theme and size and the elements that moved most; exit 1 above 0.01.
-import { chromium } from "playwright-core";
+import { chromium, webkit } from "playwright-core";
+const ENGINE = process.argv.includes("--engine") ? process.argv[process.argv.indexOf("--engine") + 1] : "chromium";   // chromium (default) or webkit (the Safari engine)
 import { loadFixtures, routeApp, ORIGIN } from "./lib/replay.mjs";
 const runs = Number(process.argv[process.argv.indexOf("--runs") + 1]) || 3;
 const sizes = [[768, 1024], [1024, 768], [1280, 800], [1440, 900]];
 const fixtures = loadFixtures("fixtures/demo-api.json");
-const browser = await chromium.launch();
+const browser = await (ENGINE === "webkit" ? webkit : chromium).launch();
 let worst = 0;
 for (const theme of ["dark", "light", "color"]) for (const [width, height] of sizes) {
     const scores = [], movers = new Map();

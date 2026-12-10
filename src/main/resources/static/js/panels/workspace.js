@@ -2,7 +2,7 @@
    every change turns the card over. It has two faces: the view on show is on one, the next view is moved onto the other
    before the turn, and the old one goes back to the holder once the turn has finished. Calendar is on show first. */
 
-import { $, replay } from "../core/util.js";
+import { $ } from "../core/util.js";
 import { renderNetWorth } from "./net-worth.js";
 import { showCategories } from "./categories.js";
 import { showImport } from "./import.js";
@@ -12,7 +12,7 @@ import { toastError } from "../core/toast.js";
 const WS_VIEW_IDS = { import: "importView", calendar: "calendarView", transactions: "txnView", stats: "statsView", insights: "insightsView", budgets: "budgetsView", accounts: "accountsView", level: "levelView", networth: "networthView", notes: "notesView", reminders: "remindersView", categories: "categoriesView" };
 const WS_NO_RANGE = new Set(["accounts", "level", "notes", "reminders", "stats", "insights", "budgets", "categories", "import"]);   // views that hide the Today / From / To row
 const WS_NO_ADD = new Set(["networth", "stats", "reminders", "insights", "budgets", "categories", "import"]);                          // views that hide the red + (new transaction)
-const FLIP_MS = 650;   // a little longer than the .6s turn in flip.css
+const FLIP_MS = 360;   // a little longer than the turn in flip.css (--dur-enter, 320 ms)
 export let wsView = "calendar";
 let wsTimer = null;
 
@@ -30,12 +30,10 @@ export function showWorkspaceView(view) {
     const flip = $("wsFlip");
     const nextFace = flip.classList.contains("flipped") ? $("wsFaceA") : $("wsFaceB");
     nextFace.append($(WS_VIEW_IDS[view]));
-    replay($(WS_VIEW_IDS[view]), "view-in");   // the content settles in as the card comes round
     nextFace.classList.remove("collapsed");
     flip.classList.toggle("flipped");
     wsView = view;
     $("wsCard")?.classList.toggle("tier-solid-lit", view === "calendar");   // the Calendar is the lit stage; the other views keep the plain card
-    if (view === "stats" || view === "networth") document.querySelectorAll(".donut").forEach(ring => replay(ring, "sweep"));   // the rings draw again each time Stats or Net worth is opened
     if (view === "categories") showCategories();   // a clean list each time the page is opened
     if (view === "import") showImport();   // a clean page each time
     if (view === "notes") loadNotes().catch(e => toastError(e.message));

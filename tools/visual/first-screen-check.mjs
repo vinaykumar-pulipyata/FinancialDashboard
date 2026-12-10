@@ -1,12 +1,13 @@
 // Phase C: is the first week of the Calendar on the first screen? Prints, per theme and size, where the Calendar's first row of days ends
 // (it must be <= the window height), with the Coming up strip closed (as it starts) and, under 1280 px, opened.  node first-screen-check.mjs [--shots]
-import { chromium } from "playwright-core";
+import { chromium, webkit } from "playwright-core";
+const ENGINE = process.argv.includes("--engine") ? process.argv[process.argv.indexOf("--engine") + 1] : "chromium";   // chromium (default) or webkit (the Safari engine)
 import { mkdirSync } from "node:fs";
 import { loadFixtures, openApp } from "./lib/replay.mjs";
 const shots = process.argv.includes("--shots");
 const sizes = [[768, 1024], [1024, 768], [1280, 800], [1440, 900]];
 const fixtures = loadFixtures("fixtures/demo-api.json");
-const browser = await chromium.launch();
+const browser = await (ENGINE === "webkit" ? webkit : chromium).launch();
 let bad = 0;
 for (const theme of ["dark", "light", "color"]) for (const [width, height] of sizes) {
     const { page, context } = await openApp(browser, { theme, viewport: { width, height }, today: "2026-12-08", fixtures });

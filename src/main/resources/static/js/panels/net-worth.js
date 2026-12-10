@@ -4,7 +4,7 @@
 
 import { netWorthSeries, transactions } from "../core/state.js";
 import { hideTooltip, showTooltip, showTooltipAt } from "../core/tooltip.js";
-import { $, el, replay, rupees, rupees2 } from "../core/util.js";
+import { $, el, growsOnce, rupees, rupees2 } from "../core/util.js";
 import { svgEl } from "./charts.js";
 import { amountsRevealed } from "./summary.js";
 import { periodFrom, periodLabel, periodMonthKeys, periodRange, periodTo } from "./period-filter.js";
@@ -173,7 +173,7 @@ function netWorthSvg(series, NW_W, isQuarterly = false) {
         svg.append(svgEl("line", { class: "nw-base", x1: NW_LEFT, x2: NW_W - NW_RIGHT, y1: y(0), y2: y(0) }));
     }
 
-    const grow = true;   // the graph draws itself each time it is drawn: opening the view, a new zoom or chart type
+    const grow = growsOnce(`nw-${nwChartType}-${nwZoom}`);   // the graph draws itself the first time for a chart type and span; a redraw (the eye, new data) does not replay it
     const bars = nwChartType === "bar";
     const points = values.map((v, i) => `${xAt(i)} ${y(v)}`);
     if (!bars) {
@@ -283,12 +283,6 @@ function showNetWorthFace(face) {
         chip.classList.toggle("active", on);
         chip.setAttribute("aria-pressed", String(on));
     }
-    // Start the drawing when the face is about half way round, so it is seen from the start.
-    setTimeout(() => {
-        if (nwFace !== face) return;
-        if (face === "allocation") document.querySelectorAll("#nwAllocation .donut").forEach(ring => replay(ring, "sweep"));
-        else renderNetWorth();
-    }, 250);
 }
 
 export function initNetWorth() {

@@ -43,7 +43,7 @@
 
 /* The line draws itself in the first time it appears. */
 @media (prefers-reduced-motion: no-preference) {
-    .nw-line.grow { stroke-dasharray: 1; stroke-dashoffset: 1; animation: nw-draw var(--dur-draw) ease forwards; }
+    .nw-line.grow { stroke-dasharray: 1; stroke-dashoffset: 1; animation: nw-draw var(--dur-hero) ease forwards; }
     .nw-area.grow, .nw-dot.grow { animation: nw-fade var(--dur-hero) ease both; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -70,7 +70,7 @@
 .nw-flip-inner { display: grid; transform-style: preserve-3d; }
 .nw-face { grid-area: 1 / 1; min-width: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .nw-face.back { transform: rotateY(180deg); }
-@media (prefers-reduced-motion: no-preference) { .nw-flip-inner { transition: transform var(--dur-hero) ease; } }
+@media (prefers-reduced-motion: no-preference) { .nw-flip-inner { transition: transform var(--dur-enter) ease; } }
 .nw-flip.flipped .nw-flip-inner { transform: rotateY(180deg); }
 .nw-allocation { padding-top: 4px; }
 .nw-allocation.hidden { display: none; }
