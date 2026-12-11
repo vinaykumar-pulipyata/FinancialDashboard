@@ -7,10 +7,10 @@
 import { el } from "./util.js";
 import { svgIcon } from "./icons.js";
 
-export const TOAST_MIN_MS = 5000;     // the least a message stays
-export const TOAST_MAX_MS = 12000;    // the most, however long it is
-export const TOAST_PER_CHAR_MS = 45;  // reading time added per character
-export const TOAST_MAX_TIMED = 3;     // timed messages on screen at once (errors are not counted: they stay)
+const TOAST_MIN_MS = 5000;     // the least a message stays
+const TOAST_MAX_MS = 12000;    // the most, however long it is
+const TOAST_PER_CHAR_MS = 45;  // reading time added per character
+const TOAST_MAX_TIMED = 3;     // timed messages on screen at once (errors are not counted: they stay)
 
 const TOAST_ICONS = { info: "info", success: "check-circle", error: "alert-circle" };
 const timedToasts = [];
@@ -33,7 +33,7 @@ export function toastDuration(message) {
     return Math.min(TOAST_MAX_MS, Math.max(TOAST_MIN_MS, TOAST_PER_CHAR_MS * String(message).length));
 }
 
-export function dismissToast(node) {
+function dismissToast(node) {
     if (node.dismissTimer) clearTimeout(node.dismissTimer);
     const at = timedToasts.indexOf(node);
     if (at >= 0) timedToasts.splice(at, 1);

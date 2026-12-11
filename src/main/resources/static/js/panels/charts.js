@@ -17,7 +17,7 @@ export const paletteClass = i => "s" + (i % PALETTE_SIZE);
 
 /* The pattern drawn over a slot's colour (panels/icons.html, pat-1 to pat-11; slot 0 and "no category" are solid), so a slice is told apart by its
    name, its colour and its pattern, never by colour alone. Returns the pattern's id, or null. */
-export function patternOf(colourClass) {
+function patternOf(colourClass) {
     const n = /^s(\d+)$/.test(colourClass) ? Number(colourClass.slice(1)) : 0;
     return n > 0 ? `pat-${n}` : null;
 }

@@ -11,7 +11,7 @@ import { el } from "./util.js";
 const isChosen = button => button.classList.contains("active") || button.getAttribute("aria-pressed") === "true";
 
 /* Brings roles, aria-checked and tabindex in line with which button is chosen. */
-export function syncSegmented(group, kind = "radio") {
+function syncSegmented(group, kind = "radio") {
     const buttons = [...group.querySelectorAll("button")];
     const chosenNow = buttons.map(isChosen);   // read before aria-pressed is taken away below
     const at = chosenNow.indexOf(true);

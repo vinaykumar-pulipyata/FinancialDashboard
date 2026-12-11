@@ -19,7 +19,7 @@ function keepInWindow(panel) {
     if (shift) panel.style.transform = `translateX(${Math.round(shift)}px)`;
 }
 
-export function closePopover() {
+function closePopover() {
     if (!openTrigger) return;
     openTrigger.setAttribute("aria-expanded", "false");
     openTrigger = null;
@@ -34,7 +34,7 @@ function togglePopover(trigger, panel) {
 }
 
 /* Makes `trigger` open and close `panel`. The trigger gets the button role and aria-expanded, and the panel is tied to it with aria-describedby. */
-export function attachPopover(trigger, panel) {
+function attachPopover(trigger, panel) {
     if (!panel.id) panel.id = `popover${Math.random().toString(36).slice(2, 8)}`;
     panel.setAttribute("role", "tooltip");
     trigger.setAttribute("role", "button");

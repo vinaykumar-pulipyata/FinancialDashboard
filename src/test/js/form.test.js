@@ -54,15 +54,6 @@ test("a problem is shown under the field and marks the control invalid; clearing
     assert.equal(p.run(`f.querySelector(".field-error").textContent`), "");
 });
 
-test("focusFirstInvalid moves focus to the first control marked invalid", () => {
-    const p = page();
-    p.run(`var a = el("input", { id: "a" }), b = el("input", { id: "b" }); var fa = formField("A", a), fb = formField("B", b);
-        var root = el("div", {}, fa, fb); b.focus = () => { document.activeElement = b; }; a.focus = () => { document.activeElement = a; };
-        setFieldError(fb, "Too long"); var got = focusFirstInvalid(root)`);
-    assert.equal(p.run("got === b && document.activeElement === b"), true);
-    assert.equal(p.run("focusFirstInvalid(el('div'))"), null);
-});
-
 test("several controls in one field share the label of the first, and text is never markup", () => {
     const p = page();
     p.run(`var a = el("input", { id: "x" }), b = el("select"); var f = formField("<i>Day</i>", [a, b])`);

@@ -1,10 +1,10 @@
 /* Focus management for dialogs: what can take focus, keeping Tab inside a dialog, and putting focus back where it came from. Used by
    dialog.js; it knows nothing about which dialogs exist. */
 
-export const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href], button, input:not([type="hidden"]), select, textarea, summary, [tabindex]:not([tabindex="-1"])';
 
 /* A node counts as shown unless the browser says it takes no room (display: none somewhere above it). A test page has no layout, so it counts. */
-export function isShown(node) {
+function isShown(node) {
     return typeof node.getClientRects !== "function" || node.getClientRects().length > 0;
 }
 

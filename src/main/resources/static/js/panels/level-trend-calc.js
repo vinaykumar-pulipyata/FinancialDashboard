@@ -7,9 +7,6 @@
 
 const LIABILITY_TYPES = new Set(["DEBT", "CREDIT_CARD"]);
 
-/* "yyyy-mm" of a date string. */
-const monthOf = day => day.slice(0, 7);
-
 /* The month-end dates, oldest first, ending with today ("yyyy-mm-dd") as the end of the running month. */
 export function trendMonths(today, months) {
     const [y, m] = today.split("-").map(Number);

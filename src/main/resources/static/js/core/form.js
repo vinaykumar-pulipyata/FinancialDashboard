@@ -53,10 +53,3 @@ export function setFieldError(wrap, message) {
         control.removeAttribute("aria-invalid");
     }
 }
-
-/* Moves focus to the first control marked invalid inside `root`. Returns it, or null. */
-export function focusFirstInvalid(root) {
-    const bad = root.querySelector('[aria-invalid="true"]');
-    if (bad) bad.focus();
-    return bad || null;
-}
