@@ -23,7 +23,6 @@ src/test/java            the Java tests (in-memory H2, never your real data)
 src/test/js              the JavaScript tests (Node's built-in runner, nothing to install)
 scripts/load-demo-data.py
 docs/SPEC.md           the living specification and dated change log
-docs/FEATURES.txt      a plain list of every feature, by heading
 docs/features/*.md     the details of each feature (the README links to them)
 docs/SETUP.md, docs/OPERATIONS.md, docs/DEVELOPMENT.md, docs/MONEY-MANAGER-IMPORT.md   setup, running and backups, this page, the Money Manager import
 ```

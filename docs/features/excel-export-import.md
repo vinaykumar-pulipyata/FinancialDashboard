@@ -2,7 +2,7 @@
 
 Getting everything out into a workbook, and loading such a workbook into a new, empty database.
 
-[← Back to the README](../../README.md) · [All features](../FEATURES.txt)
+[← Back to the README](../../README.md)
 
 - **Excel export.** One button (it asks for your password first, because the file holds everything, your diary included, and a wrong password is refused and counted like a wrong sign-in) downloads a workbook with a sheet for each area (accounts, every transaction, income and
   expense by category, monthly totals, net worth, the Ledger and its entries, the Emergency Fund, Mutual Funds,

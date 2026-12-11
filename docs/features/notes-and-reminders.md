@@ -2,7 +2,7 @@
 
 The private diary, note folders, your own reminders and the bills that are coming up.
 
-[← Back to the README](../../README.md) · [All features](../FEATURES.txt)
+[← Back to the README](../../README.md)
 
 - **Private diary**: Daily Calendar Notes are encrypted in the database (and so in backups) with a key made from your password, and are shown as dots on screen. Click one (a note opens in a reading view; its **Edit** button opens the form), or **🔒 Diary hidden · Show** in the Notes folder row, and type your password to read them for 5 minutes (or until Hide, the screen lock or a reload). While hidden, search and tags do not look inside the diary. Changing the password keeps the diary readable. **If you forget the password and reset it, the diary cannot be read with a new password**: it is not deleted, and setting the old password again opens it. Notes in your own folders are ordinary text. The day of a note stays visible so the Calendar can mark it.
 

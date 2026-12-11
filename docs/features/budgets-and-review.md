@@ -2,7 +2,7 @@
 
 Monthly spending limits, what changed this month, and the Calendar heatmaps.
 
-[← Back to the README](../../README.md) · [All features](../FEATURES.txt)
+[← Back to the README](../../README.md)
 
 - **Budgets.** The 🎯 Budgets view sets a **monthly spending limit** on all your spending and on any expense category, main or sub (Food, Travel, Shopping, or Food › Dining out), with **+ Budget** (the pencil on a card changes or deletes one; setting a limit that exists replaces it). A main category's budget and the budgets of its sub categories are **together in one group that folds** (▸ / ▾; it opens by itself while one of them is close or over, and what you open or fold is kept while the page stays open). Each card shows how much of the limit this month has used, with a green, amber or red bar and what is left. A limit repeats every month, a main category's limit includes its sub categories while a sub category's counts only itself (so both can be set), and Loans Given are not spending. ‹ › show earlier months. From **80% used** a budget is "close" and above 100% it is "over": the Coming up bar then gets a **Budgets** panel (a row opens the view) and the Budgets tab carries a ⚠ mark. The limits are kept by the server; the sums are done in the browser from your transactions. Deleting a category removes its limit.
 

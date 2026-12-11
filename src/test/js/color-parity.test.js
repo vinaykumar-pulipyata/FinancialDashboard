@@ -1,6 +1,6 @@
 // Color parity: the Color theme is a light theme with its own tokens (color-theme.css), and it takes every refinement Dark and Light have (the glass, the tiers, the
 // Calendar band and dock, the rail, headings, the Coming up strip, forms, transactions, the icons instead of emoji). Done by giving every rule that has a
-// :root[data-theme="light"] selector a :root[data-theme="color"] twin in the same list (tools/one-off/color-parity.py). These tests keep it that way.
+// :root[data-theme="light"] selector a :root[data-theme="color"] twin in the same list (made once by a script that is no longer kept; the twins live in the style sheets now). These tests keep it that way.
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

@@ -2,7 +2,7 @@
 
 Emergency Fund, goal funds, the Future Expenses Ledger, Mutual Funds and Shares, Recurring Deposits, Jewellery and net worth history.
 
-[← Back to the README](../../README.md) · [All features](../FEATURES.txt)
+[← Back to the README](../../README.md)
 
 - **Emergency Fund** with a target (a number of months of essential expenses, or an amount), progress, runway in
   months and an estimated date to reach the target.

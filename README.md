@@ -80,7 +80,6 @@ Each line links to a page with the details.
 - **[Security and backups](docs/features/security-and-backups.md)**: one password, screen lock and automatic checked backups.
 - **[Excel export and import](docs/features/excel-export-import.md)** and **[importing from Money Manager](docs/MONEY-MANAGER-IMPORT.md)**.
 
-A plain-text overview of everything is in [`docs/FEATURES.txt`](docs/FEATURES.txt).
 
 ## More
 

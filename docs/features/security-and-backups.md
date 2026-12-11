@@ -2,7 +2,7 @@
 
 The password and screen lock, and the automatic checked backups. How to restore one is in [Operations](../OPERATIONS.md).
 
-[← Back to the README](../../README.md) · [All features](../FEATURES.txt)
+[← Back to the README](../../README.md)
 
 - **Password and screen lock.** One user (`admin`). You set the password in the app the first time you open it; it is
   stored only as a BCrypt hash. The browser asks you to sign in, and a **Screen lock** covers the page as soon as it

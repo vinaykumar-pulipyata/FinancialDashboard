@@ -4,7 +4,7 @@ Account types, levels, foreign currency, loans you owe, credit cards and how a s
 
 - **Level tiles** show each level's total, how many accounts it holds, a six-month sparkline of the total and a pill saying how it moved this month (▲ / ▼ with the amount; for liabilities "more owed" or "less owed"). The line is worked back from today's total using the level's own transactions, so its last point is the tile's total; Mutual Funds and Shares (counted at cost) and foreign accounts (today's rate) are approximate in the past months. Money owed to you has no line (it comes from the loans, not from account transactions).
 
-[← Back to the README](../../README.md) · [All features](../FEATURES.txt)
+[← Back to the README](../../README.md)
 
 - **Choosing an account and a note.** In the Income, Expense and Transfer forms the Account lists are ordered with the most used account first (by how often it has been spent from or paid into), and the Note field suggests notes you typed on earlier transactions of the same kind, most used first.
 

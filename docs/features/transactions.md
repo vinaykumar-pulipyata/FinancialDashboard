@@ -2,7 +2,7 @@
 
 Income, expense and transfer, tags, search, and the balance left after each row.
 
-[← Back to the README](../../README.md) · [All features](../FEATURES.txt)
+[← Back to the README](../../README.md)
 
 - **Transactions**: income, expense and transfer (a transfer can carry a fee), with notes, descriptions and a
   category with sub category. A category manager adds, renames, deactivates and deletes them.

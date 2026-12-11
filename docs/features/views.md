@@ -2,7 +2,7 @@
 
 What each tab shows, and how the shared date range and the red + work.
 
-[← Back to the README](../../README.md) · [All features](../FEATURES.txt)
+[← Back to the README](../../README.md)
 
 Under the header there is a row of seven buttons and one card below it that turns over to show the view you choose (Reminders and Notes are in the menu, under Organiser). It
 opens on the Calendar.
