@@ -31,12 +31,6 @@
 .cal-day h3 { font-size: 14px; margin: 0 0 8px; }
 .cal-due-row { font-size: 13px; color: var(--accent); font-weight: 600; padding: 6px 4px; border-bottom: 1px solid var(--border); }
 
-@media (max-width: 700px) {
-    .cal-cell { min-height: 58px; padding: 3px 4px; }
-    .cal-amt { font-size: 10px; }
-    .cal-due { display: none; }
-}
-
 /* A reminder's title inside a day's cell: draggable to another day. */
 .cal-chip { display: block; margin-top: 2px; padding: 0 6px; border: 1px solid color-mix(in srgb, var(--yellow) 55%, var(--border)); border-radius: 4px; background: color-mix(in srgb, var(--yellow) 12%, var(--tint));
     font-size: 11px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: grab; }
@@ -73,9 +67,6 @@
 .cal-heat-legend .heat-income.l3 { background: var(--heat-i3); } .cal-heat-legend .heat-income.l4 { background: var(--heat-i4); }
 @media (prefers-reduced-motion: no-preference) {
     .cal-cell.heat { transition: background-color var(--dur-fast) var(--ease-out, ease-out); }
-}
-@media (max-width: 700px) {
-    .cal-heat-summary { gap: 2px 14px; font-size: 12px; }
 }
 
 /* P1-4 (Dark and Light only). THE MONTH BAND: a T1 surface (class tier-glass-hero) holding the title, month arrows and mode chips on the left and In, Out and Net on

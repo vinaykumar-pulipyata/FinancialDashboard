@@ -6,18 +6,9 @@
 .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .icon { flex: none; display: inline-block; vertical-align: -0.125em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
-/* Money. Plex's digits are one width, so figures in a column line up; .money also keeps an amount on one line. The rupee sign and the paise
-   can be set smaller and quieter with .money-cur and .money-paise (a span around each), as the large figures will. */
+/* Money. Plex's digits are one width, so figures in a column line up; .money also keeps an amount on one line. */
 .money, .num, .amt, .cal-amt, .lt-total, .nw-amt, .nw-part-amt, .pf-total, .lg-total, .jw-total, .rd-amount, .ins-big-amount, .split-balance { font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
-.money-figure { font-size: var(--t-figure); line-height: var(--lh-figure); font-weight: var(--fw-semibold); }
 .money-hero { font-family: var(--font-serif); font-size: var(--t-display); line-height: var(--lh-display); font-weight: var(--fw-medium); letter-spacing: var(--tracking-display); }
-.money-cur, .money-paise { font-size: 0.7em; font-weight: var(--fw-regular); color: var(--color-muted); }
-
-/* Text */
-.nowrap { white-space: nowrap; }
-.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.text-muted { color: var(--color-muted); }
-.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* A visible keyboard focus on anything that takes it. :where() gives this no weight, so every style that already sets its own focus look wins over it. */
 :where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }

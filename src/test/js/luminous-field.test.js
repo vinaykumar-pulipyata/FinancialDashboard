@@ -42,10 +42,9 @@ test("the field is hidden for increased contrast, forced colours and print; redu
     }
 });
 
-test("the four tiers are defined (and never in the Color theme); T4 never blurs, T1 and T2 blur by the one token, T1 T2 T3 have the lit rim; P1-4 uses T1, T2 and T3 on five components and T4 on none", () => {
-    for (const tier of ["tier-glass-hero", "tier-glass-float", "tier-solid-lit", "tier-solid-dense"]) assert.match(components, new RegExp("\\." + tier + "\\s*\\{"), tier);
+test("the three tiers are defined (T4, the dense tier, was removed as never used); T1 and T2 blur by the one token, T1 T2 T3 have the lit rim; P1-4 uses T1, T2 and T3 on five components", () => {
+    for (const tier of ["tier-glass-hero", "tier-glass-float", "tier-solid-lit"]) assert.match(components, new RegExp("\\." + tier + "\\s*\\{"), tier);
     const rule = name => components.match(new RegExp("\\." + name + "\\s*\\{([^}]*)\\}"))[1];
-    assert.doesNotMatch(rule("tier-solid-dense"), /backdrop-filter|box-shadow:\s*var|glow/);
     assert.doesNotMatch(rule("tier-solid-lit"), /backdrop-filter/);
     const G = ':root:not\\(\\[data-theme="color"\\]\\) ';
     assert.match(components, new RegExp(G + "\\.tier-glass-hero, " + G + "\\.tier-glass-float \\{[^}]*backdrop-filter: blur\\(var\\(--glass-blur\\)\\) saturate\\(var\\(--glass-saturate\\)\\)"));
@@ -63,7 +62,7 @@ test("the four tiers are defined (and never in the Color theme); T4 never blurs,
     assert.equal((used.match(/tier-glass-float/g) || []).length, 1, "T2: the rail only");
     assert.equal((used.match(/tier-glass-hero/g) || []).length, 2, "T1: the dock and the month band");
     assert.equal((used.match(/tier-solid-lit/g) || []).length, 2, "T3: the Calendar stage (its markup and the toggle that keeps it to the Calendar)");
-    assert.doesNotMatch(used, /tier-solid-dense/, "T4 is not applied by a class yet");
+    assert.doesNotMatch(used, /tier-solid-dense/, "the dense tier is gone");
 });
 
 test("glass has its fallbacks: no backdrop-filter, reduced transparency, increased contrast and forced colours all give a solid surface", () => {

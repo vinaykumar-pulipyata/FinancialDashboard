@@ -39,7 +39,6 @@
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes slice-pump { 0% { opacity: 0; stroke-width: 0; } 60% { opacity: 1; stroke-width: 28px; } 100% { stroke-width: 24px; } }
 @keyframes trace { 0% { stroke-dashoffset: 1; opacity: 1; } 70% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes menu-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes slide-next { from { opacity: 0; } to { opacity: 1; } }
 @keyframes slide-prev { from { opacity: 0; } to { opacity: 1; } }
 @keyframes cell-pick { from { box-shadow: 0 0 0 0 var(--accent); } to { box-shadow: 0 0 0 2px var(--accent); } }

@@ -88,4 +88,3 @@
 .nw-allocation .chart-table th:first-child, .nw-allocation .chart-table td:first-child { padding-left: 4px; white-space: normal; }
 .nw-allocation .chart-table th.num, .nw-allocation .chart-table td.num { text-align: right; }
 .nw-allocation .chart-table .swatch { width: 12px; height: 12px; }
-@media (max-width: 640px) { .alloc-body { grid-template-columns: 1fr; } }
