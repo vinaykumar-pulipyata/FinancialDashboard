@@ -19,6 +19,7 @@ import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -61,6 +62,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * Runs the real scripts/import-money-manager.py (`plan`, then `apply` through a pipe, src/test/resources/import_bridge.py) on a small
  * Money Manager workbook built here, against the real application, and checks what it saved. Skipped without python3 or the script.
  */
+@Tag("slow")   // about two minutes: runs in ./gradlew slowTest (and so in ./gradlew build), not in ./gradlew test
 @SpringBootTest
 class ImportMoneyManagerTest {
 

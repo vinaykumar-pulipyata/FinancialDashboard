@@ -80,8 +80,11 @@ Everything is under `/api` and needs the sign-in once a password is set. Refusal
 ## Tests
 
 ```
-./gradlew test                      # all tests, plus the JaCoCo report in build/reports/jacoco/test/html
+./gradlew test                      # the everyday run (all but the two slow tests), plus the JaCoCo report in build/reports/jacoco/test/html
+./gradlew slowTest                  # only the tests tagged @Tag("slow"): DemoDataTest (about 7 minutes) and ImportMoneyManagerTest (about 2)
+./gradlew build                     # everything: test, slowTest, the JavaScript tests and the jar (what the CI and the release run)
 ./gradlew test --tests '*LedgerServiceTest'
+./gradlew slowTest --tests '*DemoDataTest'   # a slow test by name needs slowTest: `test` leaves the tagged ones out
 node --test src/test/js/*.test.js   # only the JavaScript tests (Node 18 or newer, nothing to install)
 ```
 

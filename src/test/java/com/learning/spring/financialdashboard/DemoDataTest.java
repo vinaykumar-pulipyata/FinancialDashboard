@@ -36,6 +36,7 @@ import jakarta.servlet.Filter;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -77,6 +78,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * that much data: net worth history, the Excel export, a checked backup and the busiest API calls. Skipped when
  * python3 or the script is not available.
  */
+@Tag("slow")   // about seven minutes: runs in ./gradlew slowTest (and so in ./gradlew build), not in ./gradlew test
 @SpringBootTest
 class DemoDataTest {
 
@@ -424,7 +426,10 @@ class DemoDataTest {
                         + "net worth %d ms, Excel export %d ms (%d KB), backup %d ms, transactions list %d ms%n",
                 run.requests(), loadMs, all.size(), list.getContentAsByteArray().length / 1024, diary.size(), netWorthMs, exportMs,
                 workbook.length / 1024, backupMs, listMs);
-        assertTrue(netWorthMs < 20_000 && exportMs < 30_000 && backupMs < 30_000 && listMs < 10_000,
-                "something got slow with four years of data");
+        // The limits are about three times what a normal laptop needs: they are here to catch a real slowdown (something that became ten times slower),
+        // not a slow or busy machine, and the test runs under the JaCoCo coverage agent, which makes the Excel export several times slower.
+        assertTrue(netWorthMs < 60_000 && exportMs < 90_000 && backupMs < 90_000 && listMs < 30_000,
+                "something got slow with four years of data: net worth " + netWorthMs + " ms, Excel export " + exportMs + " ms, backup " + backupMs
+                        + " ms, transactions list " + listMs + " ms (limits 60000, 90000, 90000, 30000)");
     }
 }

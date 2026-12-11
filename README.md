@@ -94,6 +94,7 @@ A plain-text overview of everything is in [`docs/FEATURES.txt`](docs/FEATURES.tx
 ## Tests
 
 ```
-./gradlew test                      # all tests, plus the JaCoCo report in build/reports/jacoco/test/html
+./gradlew test                      # the everyday run (a few minutes), plus the JaCoCo report in build/reports/jacoco/test/html
+./gradlew slowTest                  # the two slowest tests (about nine minutes); ./gradlew build runs everything
 node --test src/test/js/*.test.js   # only the JavaScript tests (Node 18 or newer, nothing to install)
 ```

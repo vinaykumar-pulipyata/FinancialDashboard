@@ -46,8 +46,26 @@ jacoco {
 }
 
 tasks.named('test') {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags 'slow'   // DemoDataTest and ImportMoneyManagerTest (about nine minutes between them) run in slowTest, below
+    }
     finalizedBy jacocoTestReport, jsTest   // build/reports/jacoco/test/html/index.html, then the JavaScript tests
+}
+
+// The two slowest tests, tagged @Tag("slow"). `./gradlew test` leaves them out so the everyday run takes a few minutes; `./gradlew slowTest` runs only them;
+// `./gradlew build` (what the CI and the release workflow run) runs everything, as `check` depends on this task.
+tasks.register('slowTest', Test) {
+    group = 'verification'
+    description = 'Runs the tests tagged "slow" (DemoDataTest, ImportMoneyManagerTest): about nine minutes.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        includeTags 'slow'
+    }
+    shouldRunAfter tasks.named('test')
+}
+tasks.named('check') {
+    dependsOn tasks.named('slowTest')
 }
 
 tasks.named('jacocoTestReport') {
