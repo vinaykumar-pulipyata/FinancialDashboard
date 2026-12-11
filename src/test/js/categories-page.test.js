@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { createPage, STATIC } = require("./harness");
+const { hasIcon } = require("./icon-helper");
 
 /* Categories is a page of the view card (opened from the menu), not a popup: a card per category with its sub categories and how many
    transactions use each. */
@@ -63,7 +64,7 @@ test("the Income tab lists the income categories; the fixed ones are locked and 
     const names = p.node("catList").find(n => n.className === "cat-name").map(n => n.textContent);
     assert.deepEqual(names, ["Loans Collected (0)", "Salary (1)"]);
     const fixed = p.node("catList").find(n => String(n.className).startsWith("cat-card"))[0];
-    assert.ok(fixed.allText.includes("🔒 Fixed · people are managed under Receivables"));
+    assert.ok(fixed.allText.includes("Fixed · people are managed under Receivables") && hasIcon(fixed, "lock"));
     assert.equal(fixed.find(n => n.tag === "button").length, 0, "nothing to rename, deactivate or delete");
     p.node("catTabs").find(n => n.tag === "button")[0].fire("click");
     const liability = p.node("catList").find(n => String(n.className).startsWith("cat-card"))[2];

@@ -341,7 +341,7 @@ function renderDonut(box, kind, title) {
         });
         const parentId = drill.slot >= 0 ? slotRanking(kind)[drill.slot] : null;       // no category: nothing to jump to
         const category = drillSub ? (drillSub.id === parentId ? null : drillSub.id) : parentId;   // "Directly in" has no category of its own to pick
-        const jump = category == null ? null : el("button", { className: "cat-back", type: "button" }, markedLabel("🧾 View transactions"));
+        const jump = category == null ? null : el("button", { className: "cat-back", type: "button" }, markedLabel("receipt", "View transactions"));
         if (jump) jump.addEventListener("click", () => {
             const { from, to } = statsRange();
             showTransactionsFor({ category, kind, from, to });

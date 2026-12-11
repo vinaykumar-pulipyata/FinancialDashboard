@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createPage } = require("./harness");
+const { hasIcon } = require("./icon-helper");
 
 /* The Emergency Fund card: the pencil is on the left, beside the title, and Settings stays on the right. */
 function card(extra = "") {
@@ -17,7 +18,7 @@ test("the pencil sits in the title block on the left, and Settings is the last t
     assert.equal(title.className, "ef-title");
     const pencil = title.find(n => n.className.includes("row-edit"))[0];
     assert.ok(pencil, "the pencil is inside the title block");
-    assert.equal(pencil.allText, "✏️");
+    assert.ok(hasIcon(pencil, "pencil"));
     assert.equal(title.children[title.children.length - 1], pencil, "after the title and its (i)");
     assert.equal(settings.textContent, "Settings");
     assert.equal(head.find(n => n.className.includes("row-edit")).length, 1, "only one pencil");

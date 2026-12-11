@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createPage } = require("./harness");
+const { hasIcon } = require("./icon-helper");
 
 function page() {
     const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/net-worth.js", "panels/period-filter.js", "core/tooltip.js", "panels/calendar-calc.js", "panels/my-reminders.js", "panels/calendar.js");
@@ -68,7 +69,7 @@ test("a day shows money in and out, notes and Ledger payments; transfers are lef
     const d = n => days(p)[n - 1];
     assert.match(d(1).allText, /\+₹1,30,000/);
     assert.match(d(2).allText, /−₹30,000/);
-    assert.match(d(2).allText, /📝/);
+    assert.ok(hasIcon(d(2), "pencil"), "a day with a note shows the note mark");
     assert.equal(d(3).allText, "3", "a transfer alone leaves a day empty");
     assert.match(d(15).allText, /Pay Insurance/);
     assert.equal(p.node("calTotals").children.length, 1, "no second line without a From / To range");

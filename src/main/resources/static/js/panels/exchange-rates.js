@@ -3,7 +3,7 @@
 
 import { CURRENCIES } from "../core/constants.js";
 import { refreshData } from "../core/refresh.js";
-import { $, api, el, emojiMark, formatDate, isoDay } from "../core/util.js";
+import { $, api, el, iconMark, formatDate, isoDay } from "../core/util.js";
 
 /* A rate as typed: up to 8 decimals, no trailing zeros ("0.0033", never "0.00330000"). */
 const rateText = rate => String(Number(rate));
@@ -24,7 +24,7 @@ async function loadRates() {
         if (rows.length === 0) continue;
         const group = el("div", { className: "rates-group" }, el("h3", { textContent: CURRENCIES[code].label }));
         for (const r of rows) {
-            const remove = el("button", { className: "rates-delete", type: "button", title: "Delete this rate" }, emojiMark("🗑"));
+            const remove = el("button", { className: "rates-delete", type: "button", title: "Delete this rate" }, iconMark("trash"));
             remove.setAttribute("aria-label", `Delete the ${code} rate of ${formatDate(r.date)}`);
             remove.addEventListener("click", () => deleteRate(r.id));
             group.append(el("div", { className: "rates-row" },

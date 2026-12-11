@@ -3,7 +3,7 @@
 import { ADJUSTMENT_KEYS, KIND_LABELS, MONTH_NAMES } from "../core/constants.js";
 import { accountCurrency, ownAmount, splitShares, toRupees, txnCurrency } from "../core/currency.js";
 import { accounts, allCategories, creditLimits, jewellery, ledger, loans, portfolios, recurringDeposits, transactions } from "../core/state.js";
-import { $, el, emojiMark, formatDate, inCurrency, isoDay, riseOnce, rupees, takeFlash } from "../core/util.js";
+import { $, el, iconMark, formatDate, inCurrency, isoDay, riseOnce, rupees, takeFlash } from "../core/util.js";
 import { isLedgerFunding, ledgerFundingDelete } from "./ledger.js";
 import { investmentDelete, isInvestment } from "./portfolio.js";
 import { isRdDeposit, rdDepositDelete } from "./recurring-deposits.js";
@@ -361,7 +361,7 @@ export function txnRowElement(t) {
     if (t.fee) amount.append(el("div", { className: "sub", textContent: `fee ${inCurrency(t.fee, currency)}` }));
     if (t.toAmount != null) amount.append(el("div", { className: "sub received", textContent: `received ${inCurrency(t.toAmount, accountCurrency(t.toAccountId))}` }));
 
-    const edit = el("button", { className: "icon-btn", title: "Edit or delete" }, emojiMark("✏️"));
+    const edit = el("button", { className: "icon-btn", title: "Edit or delete" }, iconMark("pencil"));
     edit.addEventListener("click", () => (isLiabilityPayment(t) ? openLiabilityPayment(accounts.find(a => a.id === t.toAccountId), t) : openTransaction(t.kind, t))
         .catch(e => toastError(e.message)));
 

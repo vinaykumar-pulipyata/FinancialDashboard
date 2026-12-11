@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createPage } = require("./harness");
+const { hasIcon } = require("./icon-helper");
 
 /* The net worth figures: total, Assets, Receivables, Debt, hidden until the eye is pressed. */
 function page() {
@@ -46,7 +47,7 @@ test("everything starts hidden, and the eye shows and hides all four together", 
     for (const key of ["total", "assets", "receivables", "debt"]) assert.deepEqual(texts(p, key), ["₹ ••••••••"], key);
     p.node("nwEye").fire("click");
     assert.deepEqual(["total", "assets", "receivables", "debt"].map(k => texts(p, k)[0]), ["₹600.00", "₹1,000.00", "₹200.00", "₹400.00"]);
-    assert.equal(p.node("nwEye").allText, "🙈");
+    assert.ok(hasIcon(p.node("nwEye"), "eye-off"), "the eye is crossed out while the amounts show");
     assert.equal(p.node("nwEye").attrs["aria-pressed"], "true");
     p.node("nwEye").fire("click");
     assert.deepEqual(texts(p, "total"), ["₹ ••••••••"]);

@@ -53,10 +53,6 @@
     :root[data-theme="dark"] .ws-tab, :root[data-theme="light"] .ws-tab, :root[data-theme="color"] .ws-tab { transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
     :root[data-theme="dark"] .ws-tab:active, :root[data-theme="light"] .ws-tab:active, :root[data-theme="color"] .ws-tab:active { transform: scale(0.97); }
 }
-/* The drawn tab icons replace the emoji in Dark and Light only; the Color theme keeps the emoji exactly as before. */
-.ws-tab .icon { display: none; }
-:root[data-theme="dark"] .ws-tab .icon, :root[data-theme="light"] .ws-tab .icon, :root[data-theme="color"] .ws-tab .icon { display: inline-block; }
-:root[data-theme="dark"] .ws-tab .tab-emoji, :root[data-theme="light"] .ws-tab .tab-emoji, :root[data-theme="color"] .ws-tab .tab-emoji { display: none; }
 @media (min-width: 900px) and (max-width: 1100px) {   /* 1024: all seven segments on one row, so the month band stays on the first screen */
     :root[data-theme="dark"] .ws-tabs, :root[data-theme="light"] .ws-tabs, :root[data-theme="color"] .ws-tabs { padding: 4px; gap: 1px; }
     :root[data-theme="dark"] .ws-tab, :root[data-theme="light"] .ws-tab, :root[data-theme="color"] .ws-tab { padding: 6px 7px; gap: 5px; font-size: 13px; }

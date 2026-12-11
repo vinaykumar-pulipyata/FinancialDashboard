@@ -40,7 +40,7 @@ test("an (i) beside Category tells where new categories are made, and opens that
 test("the menu really has an Edit / Add categories button, as the (i) says", () => {
     const fs = require("node:fs"), path = require("node:path");
     const html = fs.readFileSync(path.join(require("./harness").STATIC, "Dashboard.html"), "utf8");
-    assert.match(html, /id="menuPanel"[\s\S]*id="editCategoriesButton"[^>]*>(?:<span[^>]*>[^<]*<\/span>)*<span class="side-label">Edit \/ Add categories</);
+    assert.match(html, /id="menuPanel"[\s\S]*id="editCategoriesButton"[^>]*>(?:<svg[^>]*>[\s\S]*?<\/svg>)?<span class="side-label">Edit \/ Add categories</);
 });
 
 test("categories and sub categories are still listed, with a sub category under its category", async () => {

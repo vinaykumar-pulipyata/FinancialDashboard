@@ -61,7 +61,7 @@ test("every action is in the sidebar with its id, an icon, a label and a tooltip
     for (const id of ids) {
         const button = panel.match(new RegExp(`<button[^>]*id="${id}"[^>]*>[\\s\\S]*?</button>`));
         assert.ok(button, id + " is in the sidebar");
-        assert.match(button[0], /class="side-icon"/, id + " has an icon");
+        assert.match(button[0], /class="icon side-icon"/, id + " has an icon");
         assert.match(button[0], /class="side-label"/, id + " has a label");
         assert.match(button[0], /title="[^"]+"/, id + " has a tooltip for the folded bar");
     }

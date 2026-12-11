@@ -8,7 +8,7 @@ import { TYPE_LABELS } from "../core/constants.js";
 import { refreshData } from "../core/refresh.js";
 import { accounts, ledger, portfolios, recurringDeposits } from "../core/state.js";
 import { hideTooltip, showTooltip, showTooltipAt } from "../core/tooltip.js";
-import { $, api, el, emojiMark, formatDate, growsOnce, markedLabel, rupees, rupees2, setBarWidth } from "../core/util.js";
+import { $, api, el, iconMark, formatDate, growsOnce, markedLabel, rupees, rupees2, setBarWidth } from "../core/util.js";
 import { renderAccounts } from "./accounts.js";
 import { field } from "./transaction-form.js";
 import { toastError } from "../core/toast.js";
@@ -48,7 +48,7 @@ export async function setUpLedger() {
 export function ledgerCard() {
     const card = el("div", { className: "ef-card ledger-card" });
     const head = el("div", { className: "ef-head" },
-        el("div", { className: "ef-title" }, markedLabel("📒 Future Expenses Ledger"), ledgerInfoTip()));
+        el("div", { className: "ef-title" }, markedLabel("notebook", "Future Expenses Ledger"), ledgerInfoTip()));
     card.append(head);
 
     if (!ledgerIsSetUp()) {
@@ -179,7 +179,7 @@ export function isLedgerFunding(t) {
 }
 
 export function ledgerFundingDelete(t) {
-    const button = el("button", { className: "icon-btn", type: "button", title: "Delete this funding" }, emojiMark("🗑️"));
+    const button = el("button", { className: "icon-btn", type: "button", title: "Delete this funding" }, iconMark("trash"));
     button.setAttribute("aria-label", "Delete this funding of the Future Expenses Ledger");
     button.addEventListener("click", () => deleteLedgerFunding(t));
     return button;

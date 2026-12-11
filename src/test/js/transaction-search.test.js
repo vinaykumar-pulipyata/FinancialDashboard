@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createPage } = require("./harness");
+const { hasIcon } = require("./icon-helper");
 
 /* The search box and the filters of the Transactions list. */
 function page() {
@@ -252,7 +253,7 @@ test("a card's statement amount counts everything before the statement day, and 
 test("a transaction on the Ledger, a portfolio or Jewellery has no pencil, because the server refuses to edit it; others keep theirs", () => {
     const p = page();
     p.run(`jewellery = { configured: true, accountId: 3, metals: [] }; portfolios.SHARES = { configured: true, accountId: 2, holdings: [] }; renderTransactions()`);
-    const pencil = id => p.raw(`txnRowElement(transactions.find(t => t.id === ${id}))`).find(n => n.tag === "button" && n.allText === "✏️").length;
+    const pencil = id => p.raw(`txnRowElement(transactions.find(t => t.id === ${id}))`).find(n => n.tag === "button" && hasIcon(n, "pencil")).length;
     assert.equal(pencil(4), 0, "paid from the Jewellery account");
     assert.equal(pencil(3), 0, "paid from the Shares account");
     assert.equal(pencil(2), 1, "an ordinary bank expense can still be edited");

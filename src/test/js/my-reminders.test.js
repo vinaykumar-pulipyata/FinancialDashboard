@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createPage } = require("./harness");
+const { hasIcon } = require("./icon-helper");
 
 /* Your own reminders: the Coming up bar, the Calendar and the form. Dates are built from the real clock where the bar uses it. */
 function page() {
@@ -290,7 +291,8 @@ test("the bar shows a yearly reminder only in the week before, never late, with 
     const rows = bar.find(n => n.tag === "button");
     assert.equal(rows.length, 2, "yesterday's is next year's, and the far one is out of the window");
     assert.deepEqual(rows.map(b => b.className), ["reminder-item today", "reminder-item"]);
-    assert.match(rows[0].allText, /^🔁 Today · 30 years/);
+    assert.match(rows[0].allText, /^ Today · 30 years/);
+    assert.ok(hasIcon(rows[0], "repeat"), "a repeating reminder wears the repeat mark");
     assert.match(rows[0].allText, /today$/);
     assert.match(rows[1].allText, /in 3 days$/);
     assert.equal(bar.find(n => n.tag === "input").length, 2, "a tick box for each day");
@@ -366,8 +368,8 @@ test("the bar lists a weekly or monthly reminder from 7 days before, with the re
     const rows = p.node("remindersBar").find(n => n.tag === "button");
     assert.equal(rows.length, 2, "the far monthly one is not listed");
     const names = rows.map(b => b.allText);
-    assert.ok(names.some(t => t.startsWith("🔁 Weekly soon") && /in 2 days$/.test(t)), names.join("|"));
-    assert.ok(names.some(t => t.startsWith("🔁 Monthly today") && /today$/.test(t)), names.join("|"));
+    assert.ok(names.some(t => t.startsWith(" Weekly soon") && /in 2 days$/.test(t)), names.join("|"));
+    assert.ok(names.some(t => t.startsWith(" Monthly today") && /today$/.test(t)), names.join("|"));
     assert.ok(!names.some(t => t.includes("Monthly far")), "15 days away is outside the week");
     assert.ok(names.every(t => !t.includes("late")));
 });

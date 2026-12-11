@@ -6,7 +6,7 @@ import { glanceBar } from "./glance-bar.js";
 import { portfolioGlance } from "./glance-calc.js";
 import { refreshData } from "../core/refresh.js";
 import { accounts, portfolios, transactions } from "../core/state.js";
-import { api, el, emojiMark, isoDay, markedLabel, rupees2 } from "../core/util.js";
+import { api, el, iconMark, isoDay, markedLabel, rupees2 } from "../core/util.js";
 import { renderAccounts } from "./accounts.js";
 import { allocationSlices, drawAllocation } from "./allocation.js";
 import { cents, dlg, ledgerFail, num, numberInput, openLedgerDialog, runLedger } from "./ledger.js";
@@ -18,13 +18,13 @@ import { confirmDialog } from "../core/dialog.js";
 import { infoTag } from "../core/popover.js";
 
 export const PORTFOLIO_KINDS = {
-    MUTUAL_FUNDS: { label: "Mutual Funds", icon: "📈", one: "fund", add: "Add fund", qty: "Units",
+    MUTUAL_FUNDS: { label: "Mutual Funds", icon: "trending-up", one: "fund", add: "Add fund", qty: "Units",
         about: "Your mutual funds in one place. Type in what each fund is worth now and the gain or loss is worked out " +
             "from what you put in. Its total counts towards your net worth.",
         intro: "Keep your mutual funds together. For each fund, note what you put in and what it is worth now, " +
             "and see your gain or loss. Set up asks for your first fund.",
         placeholder: "Nifty 50 index fund" },
-    SHARES: { label: "Shares", icon: "💹", one: "share", add: "Add share", qty: "Qty", dividends: true,
+    SHARES: { label: "Shares", icon: "bar-chart", one: "share", add: "Add share", qty: "Qty", dividends: true,
         about: "Your shares in one place. Type in what each holding is worth now and the gain or loss is worked out " +
             "from what you put in. Its total counts towards your net worth.",
         intro: "Keep your shares together. For each company, note what you put in and what it is worth now, " +
@@ -87,7 +87,7 @@ export function portfolioCard(kind) {
     const p = portfolios[kind], cfg = PORTFOLIO_KINDS[kind];
     const card = el("div", { className: "ef-card portfolio-card" });
     const head = el("div", { className: "ef-head" },
-        el("div", { className: "ef-title" }, markedLabel(`${cfg.icon} ${cfg.label}`), portfolioInfoTip(kind)));
+        el("div", { className: "ef-title" }, markedLabel(cfg.icon, cfg.label), portfolioInfoTip(kind)));
     card.append(head);
     // Total invested sits beside the heading once the card is set up.
     const titleBox = head.children[0];
@@ -187,7 +187,7 @@ function holdingRow(h, kind) {
         : h.name;
     const gain = Number(h.gain), trend = gainClass(h.gain);
     const arrow = gain > 0 ? "▲ " : gain < 0 ? "▼ " : "";
-    const pencil = el("button", { className: "icon-btn", type: "button", title: `Edit this ${cfg.one}` }, emojiMark("✏️"));
+    const pencil = el("button", { className: "icon-btn", type: "button", title: `Edit this ${cfg.one}` }, iconMark("pencil"));
     pencil.setAttribute("aria-label", `Edit ${h.name}`);
     pencil.addEventListener("click", () => openEditHoldingDialog(kind, h.id));
     return el("div", { className: "holding-row pf-holding" },
@@ -259,7 +259,7 @@ export function isInvestment(t) {
 }
 
 export function investmentDelete(t) {
-    const button = el("button", { className: "icon-btn", type: "button", title: "Delete this investment and return the money" }, emojiMark("🗑️"));
+    const button = el("button", { className: "icon-btn", type: "button", title: "Delete this investment and return the money" }, iconMark("trash"));
     button.setAttribute("aria-label", "Delete this investment and return the money to the account it came from");
     button.addEventListener("click", () => {
         const kind = investedKind(t);

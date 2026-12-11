@@ -7,7 +7,7 @@ import { allCategories, budgets } from "../core/state.js";
 import { rupeeTransactions } from "../core/currency.js";
 import { MONTH_NAMES } from "../core/constants.js";
 import { refreshData } from "../core/refresh.js";
-import { $, api, el, emojiMark, growsOnce, isoDay, rupees, setBarWidth } from "../core/util.js";
+import { $, api, el, iconMark, growsOnce, isoDay, rupees, setBarWidth } from "../core/util.js";
 import { budgetAlerts, budgetGroups, budgetName, budgetStatus, budgetText } from "./budget-calc.js";
 import { insMonthOf, insPreviousMonth } from "./insights-calc.js";
 import { confirmDialog } from "../core/dialog.js";
@@ -22,7 +22,7 @@ const nextMonth = key => { const [y, m] = key.split("-").map(Number); return m =
 /* A budget card. `toggle` is the fold button of a group, put before the name; `name` replaces the row's name (a sub category shows just
    its own inside its group). */
 function budgetCard(row, month, { toggle = null, name = row.name, note = "" } = {}) {
-    const edit = el("button", { className: "bg-edit", type: "button", title: "Change or delete this budget" }, emojiMark("✏️"));
+    const edit = el("button", { className: "bg-edit", type: "button", title: "Change or delete this budget" }, iconMark("pencil"));
     edit.setAttribute("aria-label", "Change the budget for " + row.name);
     edit.addEventListener("click", () => openBudgetForm(budgets.find(b => b.id === row.id)));
     const fill = el("div", { className: "usage-fill " + (row.state === "over" ? "high" : row.state === "close" ? "mid" : "low") + (growsOnce("budget-" + row.id + month) ? " grow" : "") });

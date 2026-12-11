@@ -16,13 +16,13 @@ export const ICON_NAMES = Object.freeze([
     // places
     "list", "calendar", "target", "bar-chart", "pie-chart", "lightbulb", "wallet", "trending-up", "notebook", "bell",
     // actions
-    "search", "x", "check-circle", "chevron-down", "more", "eye", "eye-off", "lock", "unlock", "shield-check", "pencil", "trash", "repeat", "tag",
+    "search", "x", "check-circle", "download", "upload", "chevron-down", "more", "eye", "eye-off", "lock", "unlock", "shield-check", "pencil", "trash", "repeat", "tag",
     // look
-    "palette",
+    "palette", "sun", "moon",
     // data and status
     "database", "receipt", "alert", "alert-circle", "info",
     // kinds of transaction: money in, money out
-    "income", "expense",
+    "income", "expense", "transfer",
     // kinds of account and of note
     "credit-card", "gem", "circle-dashed", "folder", "life-buoy",
 ]);

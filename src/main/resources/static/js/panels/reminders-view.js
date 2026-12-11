@@ -5,7 +5,7 @@
 
 import { MONTH_NAMES } from "../core/constants.js";
 import { userReminders } from "../core/state.js";
-import { $, el, emojiMark, formatDate } from "../core/util.js";
+import { $, el, iconMark, formatDate } from "../core/util.js";
 import { isRepeating, removeReminder, reminderCheckbox } from "./my-reminders.js";
 import { showReminderDay } from "./reminders.js";
 import { toastError } from "../core/toast.js";
@@ -19,9 +19,9 @@ const opened = new Map();   // month key -> true/false once the user has opened 
 const daysLate = r => isoDayNo(r.doneOn) - isoDayNo(r.date);
 
 function remindersViewRow(r) {
-    const title = el("button", { className: "reminder-text", type: "button", title: "Show the day it was for in the Calendar" }, ...(r.occurrence ? [emojiMark("🔁"), " "] : []), r.title);
+    const title = el("button", { className: "reminder-text", type: "button", title: "Show the day it was for in the Calendar" }, ...(r.occurrence ? [iconMark("repeat"), " "] : []), r.title);
     title.addEventListener("click", () => showReminderDay(r.date));
-    const remove = el("button", { className: "reminder-delete", type: "button", title: "Delete this reminder" }, emojiMark("🗑️"));
+    const remove = el("button", { className: "reminder-delete", type: "button", title: "Delete this reminder" }, iconMark("trash"));
     remove.setAttribute("aria-label", "Delete " + r.title);
     remove.addEventListener("click", () => removeReminder(r.id).catch(err => toastError(err.message)));
     const late = daysLate(r);

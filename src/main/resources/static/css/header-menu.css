@@ -27,7 +27,7 @@
 .menu-group:hover > .menu-sub, .menu-group:focus-within > .menu-sub, .menu-sub.pinned { display: flex; }
 .menu-group.dismissed > .menu-sub { display: none; }   /* just after choosing an item; until the pointer leaves the group */
 .side-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; text-align: left; white-space: nowrap; }
-.side-icon { flex: none; width: 20px; text-align: center; font-size: 16px; }
+.side-icon { flex: none; width: 20px; height: 20px; }
 .side-item[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--color-on-accent); }
 
 /* collapsed: only the ☰ button is left, in a slim bar; the title, the groups and every action are hidden until it is opened again */
@@ -86,8 +86,7 @@ body { padding-left: var(--sidebar-w); }
     :root[data-theme="dark"] .menu-sub.pinned, :root[data-theme="light"] .menu-sub.pinned, :root[data-theme="color"] .menu-sub.pinned { animation: flyout-in var(--dur-base) var(--ease-out); }
     :root[data-theme="dark"] .menu-group-toggle, :root[data-theme="light"] .menu-group-toggle, :root[data-theme="color"] .menu-group-toggle { transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
 }
-.menu-group-toggle .side-glyph { display: none; }   /* the group icons are for Dark and Light; the Color theme keeps its text-only rail */
-:root[data-theme="dark"] .menu-group-toggle .side-glyph, :root[data-theme="light"] .menu-group-toggle .side-glyph, :root[data-theme="color"] .menu-group-toggle .side-glyph { display: block; }
+.menu-group-toggle .side-glyph { display: block; }
 
 /* P1-4R3: no divider lines between the rail's groups: the spacing and the icon tiles do the grouping. */
 :root[data-theme="dark"] .menu-group, :root[data-theme="light"] .menu-group, :root[data-theme="color"] .menu-group { border-top-color: transparent; padding-top: 2px; margin-top: 2px; }

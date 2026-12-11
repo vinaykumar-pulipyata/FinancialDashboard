@@ -21,7 +21,7 @@ test("P1-4: no new rule reaches the Color theme: every selector is Dark/Light-sc
     for (const [name, text] of Object.entries(p14)) {
         assert.doesNotMatch(text, /data-theme="color"/, name);
         const selectors = [...text.replace(/\/\*.*?\*\//gs, "").matchAll(/(?:^|[}\n])\s*([^{}@]+?)\s*\{/g)].map(m => m[1]);
-        const exempt = /^(from|to|\d+%|\.menu-group-toggle \.side-glyph|\.mark|\.mark \.mark-emoji|\.mark \.mark-icon)$/;   // these only unwrap or HIDE the new drawn icon outside Dark and Light
+        const exempt = /^(from|to|\d+%|\.menu-group-toggle \.side-glyph|\.mark-icon)$/;   // these only unwrap or HIDE the new drawn icon outside Dark and Light
         for (const sel of selectors.filter(s => !exempt.test(s.trim()))) for (const part of sel.split(/,(?![^(]*\))/).filter(p => !exempt.test(p.trim()))) assert.match(part.trim(), /^:root\[data-theme="(dark|light)"\]/, name + ": " + part.trim());
     }
 });
@@ -92,15 +92,15 @@ test("P1-4: motion is limited to short transitions and one short entrance (the r
     }
 });
 
-test("P1-4R4: the emoji markers keep their emoji in the text (Color) and add a drawn icon (Dark and Light); the Calendar heading text stays one text node", () => {
+test("P1-4R4: marks are drawn icons: iconMark and markedLabel take an icon name, the Calendar's note and reminder marks use them, and the Calendar heading carries its own drawn icon", () => {
     const util = read("js/core/util.js");
-    assert.match(util, /export function emojiMark\(emoji\)/); assert.match(util, /export function markedLabel\(text\)/);
-    for (const emoji of ["📝", "🔔", "🔁", "💳", "📦", "🎯"]) assert.ok(util.includes(`"${emoji}": `), emoji);
-    assert.match(read("js/panels/calendar.js"), /className: "cal-note", title:.*\}, emojiMark\("📝"\)\)/);
-    assert.match(read("js/panels/calendar.js"), /className: "cal-remind", title:.*\}, emojiMark\("🔔"\)\)/);
-    assert.match(read("js/panels/reminders.js"), /markedLabel\(main\)/); assert.match(read("js/panels/reminders.js"), /markedLabel\("🎯 " \+ a\.name\)/);
-    assert.match(read("panels/calendar.html"), /<h2 class="section-title">&#128197; Calendar<\/h2>/);
-    assert.match(cal, /\.mark \.mark-icon \{ display: none; \}/);
+    assert.match(util, /export function iconMark\(name\)/); assert.match(util, /export function markedLabel\(name, text\)/);
+    assert.doesNotMatch(util, /emojiMark|MARK_ICONS/, "the emoji half of the mark is gone");
+    assert.match(read("js/panels/calendar.js"), /className: "cal-note", title:.*\}, iconMark\("pencil"\)\)/);
+    assert.match(read("js/panels/calendar.js"), /className: "cal-remind", title:.*\}, iconMark\("bell"\)\)/);
+    assert.match(read("js/panels/reminders.js"), /markedLabel\(icon, main\)/); assert.match(read("js/panels/reminders.js"), /markedLabel\("target", a\.name\)/);
+    assert.match(read("panels/calendar.html"), /<h2 class="section-title"><svg class="icon mark-icon"[^>]*><use href="#i-calendar"\/><\/svg> Calendar<\/h2>/);
+    assert.match(cal, /\.mark-icon \{ display: inline-block; vertical-align: -3px; \}/);
 });
 
 test("P1-4R4: the glass is made of optical layers and of light behind it: specular top, reflection bands, refracted lower edge, bright inner edge and outer contact line; the field's streaks cross the dock's top and bottom edges", () => {

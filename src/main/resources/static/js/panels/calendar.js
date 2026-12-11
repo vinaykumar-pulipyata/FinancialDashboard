@@ -5,7 +5,7 @@ import { ADJUSTMENT_KEYS, MONTH_NAMES } from "../core/constants.js";
 import { rupeeTransactions } from "../core/currency.js";
 import { accounts, allCategories, cardDueDays, cardStatementDays, ledger, noteDays, transactions } from "../core/state.js";
 import { hideTooltip, showTooltip, showTooltipAt } from "../core/tooltip.js";
-import { $, addMonthsClamped, api, el, emojiMark, isoDay, replay, rupees, rupees2 } from "../core/util.js";
+import { $, addMonthsClamped, api, el, iconMark, isoDay, replay, rupees, rupees2 } from "../core/util.js";
 import { HEAT_WORDS, heatSummary, heatText, monthHeat } from "./calendar-calc.js";
 import { makeReminderDropTarget, movableRemindersOn, reminderChip, reminderDaysIn, reminderSection, remindersOn } from "./my-reminders.js";
 import { noteCard, openNote } from "./notes.js";
@@ -152,11 +152,11 @@ export function renderCalendar() {
         const marks = el("span", { className: "cal-marks" });      // the notes and reminders marks, side by side at the top right
         if (noteDays.has(iso)) {
             const count = noteDays.get(iso);
-            marks.append(el("span", { className: "cal-note", title: `${count} ${count === 1 ? "note" : "notes"}` }, emojiMark("📝")));
+            marks.append(el("span", { className: "cal-note", title: `${count} ${count === 1 ? "note" : "notes"}` }, iconMark("pencil")));
         }
         if (openReminders.has(iso)) {
             const count = openReminders.get(iso);
-            marks.append(el("span", { className: "cal-remind", title: `${count} ${count === 1 ? "reminder" : "reminders"} to do` }, emojiMark("🔔")));
+            marks.append(el("span", { className: "cal-remind", title: `${count} ${count === 1 ? "reminder" : "reminders"} to do` }, iconMark("bell")));
         }
         if (marks.children.length) cell.append(marks);
         if (heatDay) {

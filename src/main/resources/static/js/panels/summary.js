@@ -9,7 +9,7 @@
 
 import { LIABILITIES } from "../core/constants.js";
 import { accounts, netWorthSeries, scrubbing, timeTravel } from "../core/state.js";
-import { $, balanceInr, countTo, el, emojiMark, glideTo, rupees2, stopCount } from "../core/util.js";
+import { $, balanceInr, countTo, el, iconMark, glideTo, rupees2, stopCount } from "../core/util.js";
 import { infoTag } from "../core/popover.js";
 import { figuresAt } from "./time-calc.js";
 
@@ -82,7 +82,7 @@ function paintFigures(justRevealed = false) {
     paintParts();
     const eye = $("nwEye");
     if (eye) {
-        eye.replaceChildren(emojiMark(nwRevealed ? "🙈" : "👁️"));
+        eye.replaceChildren(iconMark(nwRevealed ? "eye-off" : "eye"));
         eye.title = nwRevealed ? "Hide the amounts" : "Show the amounts";
         eye.setAttribute("aria-pressed", String(nwRevealed));
     }

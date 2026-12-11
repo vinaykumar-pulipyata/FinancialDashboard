@@ -188,21 +188,9 @@ export function cancelGlide(node) {
     node._glide = null;
 }
 
-/* A small marker that shows its emoji in the Color theme and a drawn icon from the icon sprite in Dark and Light (css/calendar.css picks one). Both are always in the page, so the
-   text of a row or a day reads as before. The icon names here are fixed constants, never data. */
-const MARK_ICONS = Object.freeze({
-    "📝": "pencil", "✏": "pencil", "🗑": "trash", "🧾": "receipt", "📦": "receipt", "🔔": "bell", "🔁": "repeat", "💳": "credit-card", "🎯": "target",
-    "👁": "eye", "🙈": "eye-off", "🔒": "lock", "🔓": "unlock", "⚠": "alert", "✕": "x", "📁": "folder", "🛟": "life-buoy", "💍": "gem",
-    "📒": "notebook", "📈": "trending-up", "💹": "bar-chart",
-});
-const withoutVariation = emoji => emoji.replace(/\uFE0F/g, "");
-
-export function emojiMark(emoji) {
-    const mark = document.createElement("span");
-    mark.className = "mark";
-    const glyph = document.createElement("span");
-    glyph.className = "mark-emoji";
-    glyph.textContent = emoji;
+/* A small drawn mark from the icon sprite (panels/icons.html): alone in a button, or in front of a label. `name` is one of ICON_NAMES in core/icons.js and is always
+   a fixed constant in the code, never data; an unknown name draws as a dashed circle. */
+export function iconMark(name) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "icon mark-icon");
     svg.setAttribute("width", "16");
@@ -211,18 +199,12 @@ export function emojiMark(emoji) {
     svg.setAttribute("focusable", "false");
     svg.setAttribute("aria-hidden", "true");
     const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-    use.setAttribute("href", "#i-" + (MARK_ICONS[withoutVariation(emoji)] || "circle-dashed"));
+    use.setAttribute("href", "#i-" + name);
     svg.append(use);
-    mark.append(glyph, svg);
-    return mark;
+    return svg;
 }
 
-/* the emoji that start a label and get a drawn icon in Dark and Light */
-const MARK_PREFIX = new RegExp("^(" + Object.keys(MARK_ICONS).map(k => k + "\\uFE0F?").join("|") + ")\\s*", "u");
-
-/* "💳 Mobile plan" -> [marker, " ", "Mobile plan"]; text without a known marker comes back as it is. */
-export function markedLabel(text) {
-    const m = MARK_PREFIX.exec(text);
-    return m ? [emojiMark(m[1]), (m[0].length > m[1].length ? " " : "") + text.slice(m[0].length)] : [text];
+/* An icon and a text: markedLabel("lock", "Ring-fenced.") -> [the lock, " Ring-fenced."], to spread into el(...) as children. */
+export function markedLabel(name, text) {
+    return [iconMark(name), " " + text];
 }
-

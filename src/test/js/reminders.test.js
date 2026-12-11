@@ -194,7 +194,7 @@ test("a card's statement day is a monthly reminder: listed in Bills from a week 
     assert.deepEqual(dues(cardPage(11, 25, [])), [], "yesterday's has passed: the next one is a month away, and a statement is never late");
     const p = cardPage(14, 25, []);
     const parts = p.run(`rowParts(upcomingDues(NOW)[0])`);
-    assert.equal(parts.main, "🧾 Visa statement");
+    assert.deepEqual([parts.icon, parts.main], ["receipt", "Visa statement"]);
     assert.match(parts.detail, /^₹13,000 outstanding so far · /);
     assert.ok(p.run(`PANELS[0].has(upcomingDues(NOW)[0])`), "it is in the Bills panel");
     assert.match(p.run(`reminderText(upcomingDues(NOW)[0])`), /^Visa statement is generated Wed,? 14 Oct/);

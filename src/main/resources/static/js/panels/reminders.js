@@ -175,15 +175,15 @@ const PANELS = [
 /* What a row shows: a name with its icon, a line under it (the amount and due day), and when it falls, on the right. */
 function rowParts(item) {
     const day = new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
-    if (item.kind === "statement") return { main: `🧾 ${item.name} statement`, detail: `${rupees(item.amount)} ${item.days === 0 ? "on the statement" : "outstanding so far"} · ${day}` };
-    if (item.kind === "card") return { main: `💳 ${item.name}`, detail: `${rupees(item.amount)} ${item.statement ? `on the ${shortDay(item.statement)} statement` : "owed"} · due ${day}` };
-    if (item.kind === "ledger") return { main: `📦 ${item.name}`, detail: `${item.amount != null ? rupees(item.amount) + " · " : ""}due ${day}` };
-    return { main: item.repeating ? `🔁 ${item.name}` : item.name, detail: day };
+    if (item.kind === "statement") return { icon: "receipt", main: `${item.name} statement`, detail: `${rupees(item.amount)} ${item.days === 0 ? "on the statement" : "outstanding so far"} · ${day}` };
+    if (item.kind === "card") return { icon: "credit-card", main: item.name, detail: `${rupees(item.amount)} ${item.statement ? `on the ${shortDay(item.statement)} statement` : "owed"} · due ${day}` };
+    if (item.kind === "ledger") return { icon: "receipt", main: item.name, detail: `${item.amount != null ? rupees(item.amount) + " · " : ""}due ${day}` };
+    return { icon: item.repeating ? "repeat" : null, main: item.name, detail: day };
 }
 
 function reminderRow(item) {
-    const { main, detail } = rowParts(item);
-    const mainNodes = markedLabel(main);
+    const { icon, main, detail } = rowParts(item);
+    const mainNodes = icon ? markedLabel(icon, main) : [main];
     const row = el("button", { className: "reminder-item" + (item.days < 0 ? " late" : item.days === 0 ? " today" : ""), type: "button",
         title: "Show this day in the Calendar" },
         el("span", { className: "ri-main" }, ...mainNodes),
@@ -267,7 +267,7 @@ export function renderReminders() {
         const box = el("section", { className: "reminder-panel reminder-panel-budgets" },
             el("h3", { className: "reminder-head" }, "Budgets", el("span", { className: "reminder-count", textContent: String(alerts.length) })));
         for (const a of alerts) {
-            const budgetNodes = markedLabel("🎯 " + a.name);
+            const budgetNodes = markedLabel("target", a.name);
             const row = el("button", { className: "reminder-item " + a.state, type: "button", title: "Open Budgets" },
                 el("span", { className: "ri-main" }, ...budgetNodes),
                 el("span", { className: "ri-detail", textContent: `${rupees(a.spent)} of ${rupees(a.limit)}` }),

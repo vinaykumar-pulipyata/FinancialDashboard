@@ -7,7 +7,7 @@
 import { accountSelect, field } from "./transaction-form.js";
 import { splitSettlements, transactions, writeOffs } from "../core/state.js";
 import { ledgerBalance, personLedger, personOffset, personPayments } from "../core/split-calc.js";
-import { $, api, el, emojiMark, formatDate, isoDay, rupees } from "../core/util.js";
+import { $, api, el, iconMark, formatDate, isoDay, rupees } from "../core/util.js";
 import { refreshData } from "../core/refresh.js";
 import { dlg, ledgerFail, openLedgerDialog, runLedger } from "./ledger.js";
 import { toastError } from "../core/toast.js";
@@ -60,10 +60,10 @@ const what = t => t.note || t.description || "Expense";
 
 /* The pencil and bin on a write-off row: correct its day and reason, or take it back (the balance goes up again). */
 function writeOffButtons(writeOff) {
-    const edit = el("button", { className: "icon-btn row-edit", type: "button", title: "Change the day or the reason" }, emojiMark("✏️"));
+    const edit = el("button", { className: "icon-btn row-edit", type: "button", title: "Change the day or the reason" }, iconMark("pencil"));
     edit.setAttribute("aria-label", "Edit this write-off");
     edit.addEventListener("click", () => openEditWriteOff(writeOff));
-    const remove = el("button", { className: "icon-btn row-edit", type: "button", title: "Take this write-off back" }, emojiMark("🗑"));
+    const remove = el("button", { className: "icon-btn row-edit", type: "button", title: "Take this write-off back" }, iconMark("trash"));
     remove.setAttribute("aria-label", "Delete this write-off");
     remove.addEventListener("click", async () => {
         if (!(await confirmDialog({ title: "Take this write-off back?", message: "Take this write-off back? What was let go of is owed again.", confirmLabel: "Take it back", danger: true }))) return;

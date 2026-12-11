@@ -89,7 +89,7 @@ function categoryRow(c, isChild, used, subs) {
 
     if (c.systemKey) {   // the fixed ones cannot be renamed, deactivated or deleted
         row.append(nameWithCount(c.name, used, 0),
-            el("span", { className: "cat-tag" }, markedLabel("🔒 " + (c.systemKey === "LIABILITY_PAYMENT" ? "Fixed · made with the Pay button on a loan or card"
+            el("span", { className: "cat-tag" }, markedLabel("lock", (c.systemKey === "LIABILITY_PAYMENT" ? "Fixed · made with the Pay button on a loan or card"
                 : c.systemKey.startsWith("BALANCE_ADJUSTMENT") ? "Fixed · made with an account's Reset balance button"
                 : "Fixed · people are managed under Receivables"))));
         return row;

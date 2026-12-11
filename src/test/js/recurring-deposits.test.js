@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createPage } = require("./harness");
+const { hasIcon } = require("./icon-helper");
 
 /* The Recurring Deposits card: the term bar, the fold of transactions under each deposit, closed deposits kept, and the dialogs. */
 function page() {
@@ -122,7 +123,7 @@ test("only a deposit into an open recurring deposit can be deleted, and it is th
     assert.equal(p.run(`isRdDeposit(transactions.find(t => t.id === 11))`), true);
     assert.equal(p.run(`isRdDeposit(transactions.find(t => t.id === 14))`), false, "the payout of a closed deposit");
     assert.equal(p.run(`isRdDeposit(transactions.find(t => t.id === 16))`), false, "an ordinary expense");
-    const bins = id => p.raw(`txnRowElement(transactions.find(t => t.id === ${id}))`).find(n => n.tag === "button" && n.allText === "🗑️").length;
+    const bins = id => p.raw(`txnRowElement(transactions.find(t => t.id === ${id}))`).find(n => n.tag === "button" && hasIcon(n, "trash")).length;
     assert.equal(bins(11), 1);
     assert.equal(bins(14), 0);
     assert.equal(p.raw(`txnRowElement(transactions.find(t => t.id === 11))`).find(n => n.tag === "button" && n.textContent === "✏️").length, 0, "the server refuses to edit it");

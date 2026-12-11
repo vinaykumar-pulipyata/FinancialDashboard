@@ -179,12 +179,8 @@
 :root[data-theme="light"] .cal-cell:not(.blank):not(.heat):not(.in-range):not(.today):not(.selected):not(:has(.cal-amt, .cal-chip, .cal-due)), :root[data-theme="color"] .cal-cell:not(.blank):not(.heat):not(.in-range):not(.today):not(.selected):not(:has(.cal-amt, .cal-chip, .cal-due)) { background: color-mix(in srgb, var(--color-surface-cell) 38%, transparent); box-shadow: none; }
 :root[data-theme="dark"] .backup-dismiss, :root[data-theme="light"] .backup-dismiss, :root[data-theme="color"] .backup-dismiss { color: var(--color-text-2); }
 
-/* P1-4R4. MARKS: an emoji stays in the Color theme; Dark and Light draw the matching icon from the sprite (same meaning, one stroke weight). */
-.mark, .mark .mark-emoji { display: contents; }   /* in the Color theme the wrappers add no box, so the emoji sits exactly where it did */
-.mark .mark-icon { display: none; }
-:root[data-theme="dark"] .mark, :root[data-theme="light"] .mark, :root[data-theme="color"] .mark { display: inline; }
-:root[data-theme="dark"] .mark .mark-emoji, :root[data-theme="light"] .mark .mark-emoji, :root[data-theme="color"] .mark .mark-emoji { display: none; }
-:root[data-theme="dark"] .mark .mark-icon, :root[data-theme="light"] .mark .mark-icon, :root[data-theme="color"] .mark .mark-icon { display: inline-block; vertical-align: -3px; }
+/* MARKS: a small drawn icon from the sprite, alone in a button or in front of a label (js/core/util.js iconMark, markedLabel; the sizes below are for where it sits). */
+.mark-icon { display: inline-block; vertical-align: -3px; }
 :root[data-theme="dark"] .cal-marks .mark-icon, :root[data-theme="light"] .cal-marks .mark-icon, :root[data-theme="color"] .cal-marks .mark-icon { width: 14px; height: 14px; vertical-align: -2px; }
 :root[data-theme="dark"] .cal-note .mark-icon, :root[data-theme="light"] .cal-note .mark-icon, :root[data-theme="color"] .cal-note .mark-icon { color: var(--color-muted); }
 :root[data-theme="dark"] .cal-remind .mark-icon, :root[data-theme="light"] .cal-remind .mark-icon, :root[data-theme="color"] .cal-remind .mark-icon { color: var(--color-gold); }
@@ -224,12 +220,6 @@
 /* Light header: the subtitle takes the stronger text colour (it sits on the field's teal). */
 :root[data-theme="light"] .brand p, :root[data-theme="color"] .brand p { color: var(--color-text-2); }
 
-/* The Calendar heading: its emoji (the first letter of the text) is collapsed in Dark and Light and a drawn calendar icon is the heading's own background, so the text itself is the same
-   single text node in every theme and the Color theme is untouched. */
-:root[data-theme="dark"] #calendarView .section-title::first-letter, :root[data-theme="light"] #calendarView .section-title::first-letter, :root[data-theme="color"] #calendarView .section-title::first-letter { font-size: 0; }
-:root[data-theme="dark"] #calendarView .section-title, :root[data-theme="light"] #calendarView .section-title, :root[data-theme="color"] #calendarView .section-title { padding-left: 28px; background-repeat: no-repeat; background-size: 28px 2px, 20px 20px; background-position: left bottom, left 1px top 50%; }
-:root[data-theme="dark"] #calendarView .section-title { background-image: linear-gradient(90deg, var(--color-accent), color-mix(in srgb, var(--color-accent-2) 70%, transparent)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234DD8EE' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M3 10h18'/%3E%3C/svg%3E"); }
-:root[data-theme="light"] #calendarView .section-title, :root[data-theme="color"] #calendarView .section-title { background-image: linear-gradient(90deg, var(--color-gold-fill), var(--color-accent)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A6B80' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 2v3'/%3E%3Cpath d='M16 2v3'/%3E%3Crect width='18' height='18' x='3' y='4' rx='2'/%3E%3Cpath d='M3 10h18'/%3E%3C/svg%3E"); }
 /* The range row's small print sits on the stage's coloured lights: the stronger text colour keeps its headroom above 4.5:1. */
 :root[data-theme="dark"] .ws-card.tier-solid-lit .ws-range label, :root[data-theme="light"] .ws-card.tier-solid-lit .ws-range label, :root[data-theme="color"] .ws-card.tier-solid-lit .ws-range label,
 :root[data-theme="dark"] .ws-card.tier-solid-lit .ws-range .chip:not(.active), :root[data-theme="light"] .ws-card.tier-solid-lit .ws-range .chip:not(.active), :root[data-theme="color"] .ws-card.tier-solid-lit .ws-range .chip:not(.active) { color: var(--color-text-2); }
