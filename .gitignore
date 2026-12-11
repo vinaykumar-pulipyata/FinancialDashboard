@@ -85,3 +85,5 @@ CLAUDE.md
 *.md
 *.md
 CLAUDE.md
+!src/main/resources/static/fonts/LICENSE.txt
+!src/main/resources/static/icons/LICENSE.txt
