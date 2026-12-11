@@ -92,8 +92,6 @@
     --t-micro: 0.75rem;                       /* the smallest text anywhere: chart axes, badges */
     --lh-display: 1.05;
     --lh-figure: 1.1;
-    --lh-title: 1.25;
-    --lh-heading: 1.35;
     --lh-body: 1.5;
     --lh-caption: 1.4;
     --tracking-display: -0.02em;
@@ -123,15 +121,9 @@
     --shadow-0: none;
     --shadow-1: 0 4px 16px rgb(0 0 0 / 0.08);   /* menus, popovers */
     --shadow-2: 0 16px 48px rgb(0 0 0 / 0.18);  /* dialogs, sheets */
-    --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-focus);
 
     /* Stacking order */
-    --z-sticky: 10;
-    --z-nav: 20;
-    --z-popover: 30;
-    --z-sheet: 40;
     --z-toast: 50;
-    --z-lock: 60;
 
     /* Controls: the height of a button or an input made from the shared components (components.css) */
     --control-h: 40px;
@@ -141,10 +133,6 @@
 
     /* Layout (used from the shell phase on) */
     --layout-max: 1440px;                     /* the content never gets wider than this, however big the screen */
-    --gutter: 24px;
-    --topbar-h: 56px;
-    --nav-w-full: 240px;
-    --nav-w-rail: 72px;
 
     /* Motion: the one set (DESIGN.md "Motion" says what each is for). Everything that moves sits inside prefers-reduced-motion:
        no-preference (css/motion.css and the panel files). */
@@ -241,7 +229,7 @@
     --color-white: #FFFFFF;                   /* a highlight in a glass or tint gradient; text on a solid fill is --color-on-accent */
     --tooltip-bg: #1F2937;
     --level-0: #7B8794; --level-1: #0A84FF; --level-2: #00A86B; --level-3: #7C5CFF;
-    --level-4: #E08A00; --level-5: #0FA3B1; --level-6: #E5484D; --level-7: #7B8794;
+    --level-4: #E08A00; --level-5: #0FA3B1; --level-6: #E5484D;
     --jw-gold: #D4A017; --jw-silver: #9AA5B1; --jw-platinum: #6F8FA8; --jw-diamond: #2BBCD9;
     --bar-blue-from: #3B6EA5; --bar-blue-to: #6DA7EC;
     --bar-ok-from: #2E7D32; --bar-ok-to: #66BB6A;
