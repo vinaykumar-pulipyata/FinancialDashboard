@@ -14,18 +14,17 @@ const ICON_NS = "http://www.w3.org/2000/svg";
 /* The symbols in panels/icons.html, by the name after "i-". icons.test.js checks the two lists are the same. */
 export const ICON_NAMES = Object.freeze([
     // places
-    "overview", "list", "calendar", "target", "bar-chart", "pie-chart", "lightbulb", "wallet", "trending-up", "notebook", "bell", "settings",
+    "list", "calendar", "target", "bar-chart", "pie-chart", "lightbulb", "wallet", "trending-up", "notebook", "bell",
     // actions
-    "plus", "search", "filter", "x", "check", "check-circle", "chevron-left", "chevron-right", "chevron-up", "chevron-down", "arrow-left",
-    "menu", "more", "eye", "eye-off", "lock", "unlock", "shield-check", "pencil", "trash", "download", "upload", "repeat", "tag",
+    "search", "x", "check-circle", "chevron-down", "more", "eye", "eye-off", "lock", "unlock", "shield-check", "pencil", "trash", "repeat", "tag",
     // look
-    "sun", "moon", "palette",
+    "palette",
     // data and status
-    "database", "receipt", "rupee", "alert", "alert-circle", "info",
-    // kinds of transaction: money in, money out, money moved
-    "income", "expense", "transfer",
-    // kinds of account
-    "landmark", "credit-card", "banknote", "piggy-bank", "home", "car", "gem", "users", "circle-dashed", "folder", "life-buoy",
+    "database", "receipt", "alert", "alert-circle", "info",
+    // kinds of transaction: money in, money out
+    "income", "expense",
+    // kinds of account and of note
+    "credit-card", "gem", "circle-dashed", "folder", "life-buoy",
 ]);
 
 const KNOWN_ICONS = new Set(ICON_NAMES);
