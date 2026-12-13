@@ -65,6 +65,19 @@
 .cal-heat-legend .heat-expense.l3 { background: var(--heat-e3); } .cal-heat-legend .heat-expense.l4 { background: var(--heat-e4); }
 .cal-heat-legend .heat-income.l0 { background: var(--heat-i0); } .cal-heat-legend .heat-income.l1 { background: var(--heat-i1); } .cal-heat-legend .heat-income.l2 { background: var(--heat-i2); }
 .cal-heat-legend .heat-income.l3 { background: var(--heat-i3); } .cal-heat-legend .heat-income.l4 { background: var(--heat-i4); }
+/* The accounts heatmap: a day is tinted by the account used most on it (--s0..--s11, the chart palette, one slot per account), with one dot per
+   account used; the legend names every account, so colour is never the only sign. */
+.acct-s0 { --acct: var(--s0); } .acct-s1 { --acct: var(--s1); } .acct-s2 { --acct: var(--s2); } .acct-s3 { --acct: var(--s3); }
+.acct-s4 { --acct: var(--s4); } .acct-s5 { --acct: var(--s5); } .acct-s6 { --acct: var(--s6); } .acct-s7 { --acct: var(--s7); }
+.acct-s8 { --acct: var(--s8); } .acct-s9 { --acct: var(--s9); } .acct-s10 { --acct: var(--s10); } .acct-s11 { --acct: var(--s11); }
+.cal-cell.acct-day { color: var(--text); }
+.cal-cell.acct-day:not(.acct-none):not(.future) { background: color-mix(in srgb, var(--acct) 34%, var(--surface)); }
+.cal-cell.acct-day.acct-none { background: var(--heat-e0); color: var(--heat-et0); }
+.cal-dots { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: auto; padding-top: 4px; }
+.acct-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--acct); display: inline-block; border: 1px solid color-mix(in srgb, var(--text) 35%, transparent); }
+.cal-dots-more { font-size: 11px; color: var(--muted); }
+.cal-heat-legend .acct-dot { width: 12px; height: 12px; }
+
 @media (prefers-reduced-motion: no-preference) {
     .cal-cell.heat { transition: background-color var(--dur-fast) var(--ease-out, ease-out); }
 }

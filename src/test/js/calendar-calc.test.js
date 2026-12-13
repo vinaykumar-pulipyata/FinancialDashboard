@@ -126,3 +126,51 @@ test("the tooltip words: totals, count and average for a day with activity, a pl
     assert.deepEqual(p.run(`heatText(${days}[1], "expense", "November 2, 2026")`).lines, ["No expenses"]);
     assert.deepEqual(p.run(`heatText(${days}[25], "expense", "November 26, 2026")`).lines, ["Not yet"]);
 });
+
+/* ---------- the accounts heatmap ---------- */
+
+const accts = `[{ id: 5, name: "Bank" }, { id: 2, name: "Cash" }, { id: 9, name: "Card" }]`;
+const byAccount = (p, tx, today = "2026-11-20") => p.run(`monthAccounts(${tx}, ${accts}, 2026, 10, "${today}")`);
+
+test("a day lists the accounts it used, most transactions first, and a transfer counts for both of its accounts", () => {
+    const p = page();
+    const d = byAccount(p, `[
+        { date: "2026-11-03", kind: "EXPENSE", fromAccountId: 5, toAccountId: null }, { date: "2026-11-03", kind: "EXPENSE", fromAccountId: 2 },
+        { date: "2026-11-03", kind: "EXPENSE", fromAccountId: 2 }, { date: "2026-11-03", kind: "TRANSFER", fromAccountId: 5, toAccountId: 9 },
+        { date: "2026-11-04", kind: "INCOME", toAccountId: 9 }]`)[2];
+    assert.deepEqual(d.used.map(u => [u.id, u.count]), [[2, 2], [5, 2], [9, 1]], "ties go to the lower account id");
+    assert.equal(d.main.name, "Cash");
+});
+
+test("a quiet day has no accounts and no main one; a future day is marked future", () => {
+    const p = page();
+    const days = byAccount(p, "[]");
+    assert.equal(days.length, 30);
+    assert.deepEqual([days[0].used, days[0].main, days[0].future], [[], null, false]);
+    assert.equal(days[24].future, true);
+});
+
+test("an account keeps the same colour slot in every month: its place among the accounts by id", () => {
+    const p = page();
+    assert.deepEqual(p.run(`[2, 5, 9].map(id => accountSlots(${accts}).get(id))`), [0, 1, 2]);
+    const many = Array.from({ length: 14 }, (_, i) => `{ id: ${i + 1}, name: "A${i}" }`).join(",");
+    assert.equal(p.run(`accountSlots([${many}]).get(13)`), 0, "after twelve the slots come round again");
+});
+
+test("the summary counts each account's transactions and days, and the active and quiet days (future days are neither)", () => {
+    const p = page();
+    const days = byAccount(p, `[
+        { date: "2026-11-03", kind: "EXPENSE", fromAccountId: 5 }, { date: "2026-11-04", kind: "EXPENSE", fromAccountId: 5 },
+        { date: "2026-11-04", kind: "EXPENSE", fromAccountId: 2 }, { date: "2026-11-25", kind: "EXPENSE", fromAccountId: 2 }]`);
+    const sum = p.run(`accountsSummary(${JSON.stringify(days)})`);
+    assert.deepEqual(sum.accounts.map(a => [a.name, a.count, a.days]), [["Bank", 2, 2], ["Cash", 1, 1]]);
+    assert.deepEqual([sum.activeDays, sum.quietDays], [2, 18]);
+});
+
+test("the day's words name every account, so colour is never the only sign", () => {
+    const p = page();
+    const day = byAccount(p, `[{ date: "2026-11-03", kind: "EXPENSE", fromAccountId: 5 }, { date: "2026-11-03", kind: "EXPENSE", fromAccountId: 2 }]`)[2];
+    const t = p.run(`accountsText(${JSON.stringify(day)}, "3 November 2026")`);
+    assert.deepEqual(t.lines, ["2 accounts used", "Cash: 1 transaction", "Bank: 1 transaction"]);
+    assert.deepEqual(p.run(`accountsText({ future: false, used: [] }, "x")`).lines, ["No account used"]);
+});

@@ -85,7 +85,7 @@ test("the twelve slice colours are defined in light and dark, and each has a sli
     const fs = require("node:fs"), path = require("node:path");
     const css = fs.readFileSync(path.join(__dirname, "../../main/resources/static/css/charts.css"), "utf8");
     for (let i = 0; i < 12; i++) {
-        assert.equal((css.match(new RegExp(`--s${i}:`, "g")) || []).length, 3, `--s${i} in light, in dark, and in dark on the ring`);
+        assert.equal((css.match(new RegExp(`--s${i}:`, "g")) || []).length, 5, `--s${i} in light, in dark, in dark on the ring, and in light and dark on the Calendar`);
         assert.ok(css.includes(`.donut .slice.s${i} {`) && css.includes(`.chart-table .swatch.s${i} {`), `slice and swatch ${i}`);
         if (i) assert.ok(css.includes(`.cat-bars.s${i} {`), `bar ${i}`);
     }

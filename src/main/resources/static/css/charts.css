@@ -195,3 +195,7 @@
 .multiple-name .swatch.s9 { background: var(--s9); }
 .multiple-name .swatch.s10 { background: var(--s10); }
 .multiple-name .swatch.s11 { background: var(--s11); }
+
+/* The Calendar's accounts heatmap gives each account one of the same twelve slots; its grid and legend are not inside a .chart-card. */
+.cal-grid, .cal-heat-legend { --s0: #0a84ff; --s1: #ff5a1f; --s2: #00c389; --s3: #f49c00; --s4: #ff4fa3; --s5: #8e5bd9; --s6: #17a2b8; --s7: #5f9e00; --s8: #bb6883; --s9: #b71d00; --s10: #404dd8; --s11: #844a83; }
+:root[data-theme="dark"] .cal-grid, :root[data-theme="dark"] .cal-heat-legend { --s0: #2f8cf0; --s1: #e8652d; --s2: #16a87a; --s3: #bf8300; --s4: #e0599a; --s5: #9a6fe0; --s6: #1f9db3; --s7: #73a40a; --s8: #ac5d13; --s9: #cc206f; --s10: #5f5dce; --s11: #a75e8a; }

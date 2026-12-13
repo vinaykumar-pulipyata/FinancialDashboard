@@ -206,7 +206,7 @@ const MONTH = `accounts = [{ id: 1, name: "Bank", type: "BANK", currency: "INR" 
         { id: 7, date: "2026-10-03", kind: "INCOME", toAccountId: 1, amount: 50000, categoryId: null },
         { id: 8, date: "2026-10-20", kind: "INCOME", toAccountId: 1, amount: 700, categoryId: null },
         { id: 9, date: "2026-10-04", kind: "TRANSFER", fromAccountId: 1, toAccountId: 1, amount: 777 }];`;
-const mode = (p, name) => p.node({ calendar: "calModeCalendar", expense: "calModeExpense", income: "calModeIncome" }[name]).fire("click");
+const mode = (p, name) => p.node({ calendar: "calModeCalendar", expense: "calModeExpense", income: "calModeIncome", accounts: "calModeAccounts" }[name]).fire("click");
 const heatClass = c => (c.className.match(/heat-l(\d)/) || [])[1];
 
 test("the mode buttons switch the same grid between Calendar, Expenses and Income, and the month and chosen day stay", () => {
@@ -366,4 +366,27 @@ test("Home and End go to the first and last day of the month", () => {
     p.node("calGrid").fire("keydown", { key: "Home", target: cell, preventDefault() {} });
     p.node("calGrid").fire("keydown", { key: "End", target: cell, preventDefault() {} });
     assert.deepEqual(p.run("focused"), ["2026-10-01", "2026-10-31"]);
+});
+
+test("the Accounts mode tints each day by its most used account, adds a dot per account used and lists the accounts in the legend", () => {
+    const p = page();
+    p.run(`accounts = [{ id: 1, name: "Bank", type: "BANK", currency: "INR" }, { id: 2, name: "Cash", type: "CASH", currency: "INR" }];
+        allCategories = []; transactions = [
+        { id: 1, date: "2026-10-02", kind: "EXPENSE", fromAccountId: 1, amount: 100, categoryId: null },
+        { id: 2, date: "2026-10-05", kind: "EXPENSE", fromAccountId: 2, amount: 400, categoryId: null },
+        { id: 3, date: "2026-10-05", kind: "EXPENSE", fromAccountId: 2, amount: 100, categoryId: null },
+        { id: 4, date: "2026-10-05", kind: "EXPENSE", fromAccountId: 1, amount: 100, categoryId: null }];
+        initCalendar(); calMonth = new Date(2026, 9, 1); renderCalendar()`);
+    mode(p, "accounts");
+    const cells = days(p);
+    assert.equal(cells.length, 31);
+    assert.ok(cells[1].className.includes("acct-s0"), "the Bank is slot 0");
+    assert.ok(cells[4].className.includes("acct-s1"), "Cash was used twice, Bank once: Cash tints the 5th");
+    assert.ok(cells[0].className.includes("acct-none"), "a day with no account is neutral");
+    assert.equal(cells[4].children.filter(c => c.className === "cal-dots")[0].children.length, 2, "one dot per account used");
+    assert.match(cells[4].getAttribute("aria-label"), /2 accounts used\. Cash: 2 transactions\. Bank: 1 transaction/);
+    assert.match(p.node("calHeatLegend").allText, /Bank · 2/);
+    assert.match(p.node("calHeatLegend").allText, /Cash · 2/);
+    mode(p, "calendar");
+    assert.equal(days(p).some(c => c.className.includes("acct-")), false);
 });
