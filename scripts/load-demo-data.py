@@ -709,7 +709,7 @@ def foreign_currency():
     bank = next((a["id"] for a in call("GET", "/api/accounts") if a["name"] == "Savings Bank"), None)
     if not bank:
         raise Skip("there is no Savings Bank account to transfer from.")
-    months = min(MONTHS, 24)
+    months = min(MONTHS, 24)   # the Euro Account opens with 1000: four 210 trips in 24 months (840) must fit whatever day of the month it is run
     rate = {"USD": 82.0, "EUR": 89.0}
 
     def rate_in(code, ago):                       # drifts up a little every month, so the net worth line and the rates sheet have a story
@@ -720,7 +720,7 @@ def foreign_currency():
             call("PUT", "/api/exchange-rates", dict(currency=code, date=on(ago, 1).isoformat(), rate=rate_in(code, ago)))
     call("POST", "/api/setup/accounts", [
         dict(name="US Dollar Account", type="BANK", level=None, parentName=None, openingBalance=1500, targetAmount=None, creditLimit=None, currency="USD"),
-        dict(name="Euro Account", type="BANK", level=None, parentName=None, openingBalance=800, targetAmount=None, creditLimit=None, currency="EUR"),
+        dict(name="Euro Account", type="BANK", level=None, parentName=None, openingBalance=1000, targetAmount=None, creditLimit=None, currency="EUR"),
     ])
     ids = {a["name"]: a["id"] for a in call("GET", "/api/accounts")}
     usd, eur = ids["US Dollar Account"], ids["Euro Account"]
