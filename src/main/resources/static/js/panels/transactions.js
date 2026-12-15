@@ -3,7 +3,7 @@
 import { ADJUSTMENT_KEYS, KIND_LABELS, MONTH_NAMES } from "../core/constants.js";
 import { accountCurrency, ownAmount, splitShares, toRupees, txnCurrency } from "../core/currency.js";
 import { accounts, allCategories, creditLimits, jewellery, ledger, loans, portfolios, recurringDeposits, transactions } from "../core/state.js";
-import { $, el, formatDate, inCurrency, isoDay, riseOnce, rupees, takeFlash } from "../core/util.js";
+import { $, el, iconMark, formatDate, inCurrency, isoDay, riseOnce, rupees, takeFlash } from "../core/util.js";
 import { isLedgerFunding, ledgerFundingDelete } from "./ledger.js";
 import { investmentDelete, isInvestment } from "./portfolio.js";
 import { isRdDeposit, rdDepositDelete } from "./recurring-deposits.js";
@@ -12,6 +12,7 @@ import { inPeriod, setSharedRange } from "./period-filter.js";
 import { openTransaction } from "./transaction-form.js";
 import { txnTagPills } from "./transaction-tags.js";
 import { showWorkspaceView } from "./workspace.js";
+import { toastError } from "../core/toast.js";
 
 let txnFilter = "ALL";
 let txnPage = 1;
@@ -360,9 +361,9 @@ export function txnRowElement(t) {
     if (t.fee) amount.append(el("div", { className: "sub", textContent: `fee ${inCurrency(t.fee, currency)}` }));
     if (t.toAmount != null) amount.append(el("div", { className: "sub received", textContent: `received ${inCurrency(t.toAmount, accountCurrency(t.toAccountId))}` }));
 
-    const edit = el("button", { className: "icon-btn", textContent: "✏️", title: "Edit or delete" });
+    const edit = el("button", { className: "icon-btn", title: "Edit or delete" }, iconMark("pencil"));
     edit.addEventListener("click", () => (isLiabilityPayment(t) ? openLiabilityPayment(accounts.find(a => a.id === t.toAccountId), t) : openTransaction(t.kind, t))
-        .catch(e => alert(e.message)));
+        .catch(e => toastError(e.message)));
 
     const rowKey = "txn-row-" + t.id;
     const flash = takeFlash(rowKey);
@@ -406,7 +407,7 @@ function renderPager(pager, total, pages, start, count) {
     prev.addEventListener("click", () => { txnPage--; renderTransactions(); });
     next.addEventListener("click", () => { txnPage++; renderTransactions(); });
 
-    const size = el("select", { className: "page-size" },
+    const size = el("select", { className: "page-size", ariaLabel: "Rows per page" },
         ...[10, 25, 50, 100].map(n => el("option", { value: n, textContent: `${n} per page`, selected: n === txnPageSize })));
     size.addEventListener("change", () => { txnPageSize = Number(size.value); txnPage = 1; renderTransactions(); });
 

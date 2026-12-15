@@ -14,7 +14,7 @@ function page(count = 50) {
         series.push({ month: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`, label: `${MONTHS[d.getMonth()]} ${d.getFullYear()}`,
             netWorth: 100000 + (count - 1 - i) * 10000 + ((i * 7) % 5) * 1000, assets: 200000, liabilities: 100000 });
     }
-    p.run(`var series = ${JSON.stringify(series)}`);
+    p.run(`var series = ${JSON.stringify(series)}; var revealed = true; function amountsRevealed() { return revealed; }`);   // the eye lives in summary.js
     return p;
 }
 const count = (svg, cls) => svg.children.filter(c => c.attrs && c.attrs.class === cls).length;
@@ -159,4 +159,30 @@ test("the page starts on the graph with the allocation face turned away and the 
     assert.deepEqual([...html.matchAll(/data-face="(\w+)"/g)].map(m => m[1]), ["graph", "allocation"]);
     assert.ok(html.indexOf('id="nwFaceGraph"') < html.indexOf('id="nwChart"') && html.indexOf('id="nwChart"') < html.indexOf('id="nwFaceAllocation"'),
         "the graph is on the front face");
+});
+
+test("the axis labels never repeat: a narrow range gets more decimals", () => {
+    const p = page();
+    assert.deepEqual(p.run(`tickLabels([0, 1e7, 2e7, 3e7])`), ["₹0", "₹1Cr", "₹2Cr", "₹3Cr"], "whole crores need no decimals");
+    const narrow = p.run(`tickLabels([10500000, 11000000, 11500000, 12000000])`);
+    assert.equal(new Set(narrow).size, 4, "four different labels: " + narrow);
+    assert.deepEqual(narrow, ["₹1.05Cr", "₹1.1Cr", "₹1.15Cr", "₹1.2Cr"]);
+});
+
+test("with the amounts hidden the graph keeps its shape and loses its numbers: axis, latest pill, summary, tooltips and label", () => {
+    const p = page(12);
+    const labels = svg => svg.children.filter(c => c.attrs && (c.attrs.class === "nw-tick" || c.attrs.class === "nw-pill-text")).map(c => c.textContent);
+    const marks = svg => svg.children.length;
+    const shown = p.raw("netWorthSvg(series, 900)");
+    assert.ok(labels(shown).some(t => /Cr|L|K/.test(t)), "shown: real figures " + labels(shown));
+    p.run(`revealed = false`);
+    const hidden = p.raw("netWorthSvg(series, 900)");
+    const rupeeLabels = labels(hidden).filter(t => t.startsWith("₹"));
+    assert.ok(rupeeLabels.length >= 3 && rupeeLabels.every(t => t === "₹ ••••••"), "every rupee label is bullets: " + labels(hidden));
+    assert.equal(marks(hidden), marks(shown), "the same marks are drawn");
+    assert.match(hidden.attrs["aria-label"], /Amounts are hidden/);
+    p.run(`nwZoom = "1Y"; netWorthSummary(series.slice(-12))`);
+    const text = p.node("nwSummary").allText;
+    assert.ok(!/\d,\d{2}/.test(text), "no amount in the summary: " + text);
+    assert.match(text, /\(\+\d+\.\d%\)/, "the percentage stays: it is a shape, not an amount");
 });

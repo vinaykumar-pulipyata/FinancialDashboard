@@ -3,7 +3,7 @@
 .ledger-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .ledger-summary { font-size: 13px; color: var(--muted); margin: 0 0 12px; }
 .ledger-summary strong { color: var(--text); }
-.ledger-summary .lg-total { font-size: 24px; font-weight: 800; letter-spacing: -0.2px; margin-left: 2px; vertical-align: -1px; }   /* the Ledger's total stands out from the rest of the line */
+.ledger-summary .lg-total { font-size: 24px; font-weight: var(--fw-semibold); letter-spacing: -0.2px; margin-left: 2px; vertical-align: -1px; }   /* the Ledger's total stands out from the rest of the line */
 
 .lg-row { padding: 12px 4px; border-bottom: 1px solid var(--border); font-size: 14px; }
 .lg-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 2px; }
@@ -27,6 +27,7 @@
 .ledger-list-row input { width: 140px; }
 .ledger-list-row .buttons { display: flex; gap: 6px; }
 
+/* font-weight 900 on purpose, the only weight above 600 left: the arrows (▸ ▾) are not in IBM Plex, so a system font draws them and its heavy weight is what makes them easy to hit. They go when icons replace them. */
 .ledger-toggle { font-size: 26px; font-weight: 900; line-height: 1; padding: 2px 0; opacity: 1; margin-right: 2px; color: var(--muted); }
 .ledger-toggle:hover { color: var(--accent); }
 
@@ -37,11 +38,11 @@
 .pf-holding { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 12px 4px; border-bottom: 1px solid var(--border); font-size: 14px; }
 .pf-left { min-width: 0; }
 .pf-right { text-align: right; white-space: nowrap; }
-.pf-current { font-weight: 700; margin-top: 2px; }
+.pf-current { font-weight: var(--fw-semibold); margin-top: 2px; }
 .pf-invested { font-size: 12px; color: var(--muted); margin-top: 2px; }
-.pf-gain { font-weight: 700; }
+.pf-gain { font-weight: var(--fw-semibold); }
 .pf-percent { font-size: 13px; margin-top: 2px; }
 .pf-total { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 6px; }
-.pf-total strong { color: var(--text); font-weight: 700; }
+.pf-total strong { color: var(--text); font-weight: var(--fw-semibold); }
 .portfolio-card .ef-title { flex-wrap: wrap; }
 .pf-title { display: flex; align-items: center; gap: 6px; }

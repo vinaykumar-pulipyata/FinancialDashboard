@@ -8,8 +8,10 @@
    together. Built by code and found by class. */
 
 import { LIABILITIES } from "../core/constants.js";
-import { accounts } from "../core/state.js";
-import { $, balanceInr, countTo, el, rupees2, stopCount } from "../core/util.js";
+import { accounts, netWorthSeries, scrubbing, timeTravel } from "../core/state.js";
+import { $, balanceInr, countTo, el, iconMark, glideTo, rupees2, stopCount } from "../core/util.js";
+import { infoTag } from "../core/popover.js";
+import { figuresAt } from "./time-calc.js";
 
 const NW_TIPS = {
     assets: "Everything you own and hold: cash, bank accounts, investments, gold, property, vehicles and goal funds. Money you have lent is not in it.",
@@ -52,9 +54,15 @@ export function totalDebt() { return splitAccounts().debt; }
 export function amountsRevealed() { return nwRevealed; }
 
 export function renderSummary() {
-    const { owned, receivables, debt, parts } = splitAccounts();
-    nwParts = parts;
-    Object.assign(nwFigures, { total: owned - debt, assets: owned, receivables, debt });   // receivables is shown, not counted
+    const past = timeTravel == null ? null : figuresAt(netWorthSeries, timeTravel);   // the time scrubber: the month-end figures the graph draws
+    if (past) {
+        nwParts = [];   // what Assets is made of is today's
+        Object.assign(nwFigures, { total: past.total, assets: past.assets, receivables: null, debt: past.debt });   // Receivables is not kept by month
+    } else {
+        const { owned, receivables, debt, parts } = splitAccounts();
+        nwParts = parts;
+        Object.assign(nwFigures, { total: owned - debt, assets: owned, receivables, debt });   // receivables is shown, not counted
+    }
     paintFigures();
 }
 
@@ -64,15 +72,17 @@ function paintFigures(justRevealed = false) {
     for (const key of Object.keys(nwFigures)) {
         const from = justRevealed ? 0 : nwShown[key];
         document.querySelectorAll(".js-nw-" + key).forEach(n => {
-            if (nwRevealed) countTo(n, from, nwFigures[key], rupees2);
-            else stopCount(n, NW_MASK);
+            if (!nwRevealed) stopCount(n, NW_MASK);
+            else if (nwFigures[key] == null) stopCount(n, "–");
+            else if (timeTravel != null || scrubbing) glideTo(n, nwFigures[key], rupees2, from);   // moving the scrubber: the figure glides after the handle, also on the way back to today
+            else countTo(n, from, nwFigures[key], rupees2);
         });
-        nwShown[key] = nwFigures[key];
+        nwShown[key] = nwFigures[key] ?? 0;
     }
     paintParts();
     const eye = $("nwEye");
     if (eye) {
-        eye.textContent = nwRevealed ? "🙈" : "👁️";
+        eye.replaceChildren(iconMark(nwRevealed ? "eye-off" : "eye"));
         eye.title = nwRevealed ? "Hide the amounts" : "Show the amounts";
         eye.setAttribute("aria-pressed", String(nwRevealed));
     }
@@ -97,7 +107,7 @@ function paintParts() {
 
 /* One line of the sum: the sign, the name with its (i), and the amount, in three columns of a grid. */
 function nwLine(op, key, label) {
-    const tip = el("span", { className: "info-tag", tabindex: 0 }, "i", el("span", { className: "info-tooltip", textContent: NW_TIPS[key] }));
+    const tip = infoTag(NW_TIPS[key]);
     return [el("span", { className: "nw-op", textContent: op }),
         el("span", { className: "nw-label" }, tip, ` ${label}`),
         el("span", { className: "nw-amt nw-" + key + " js-nw-" + key, textContent: NW_MASK })];
@@ -107,7 +117,7 @@ function buildNetWorthFigures(mount) {
     const toggle = el("button", { className: "icon-btn ledger-toggle js-nw-toggle", type: "button", textContent: "▸" });
     toggle.setAttribute("aria-label", "What Assets is made of");
     toggle.addEventListener("click", () => { nwPartsOpen = !nwPartsOpen; paintParts(); });
-    const total = el("span", { className: "nw-amt net-worth js-nw-total", textContent: NW_MASK });   // the number under the rule is the total; no words on screen
+    const total = el("span", { className: "nw-amt net-worth money money-hero js-nw-total", textContent: NW_MASK });   // the number under the rule is the total; no words on screen
     total.setAttribute("aria-label", "Net worth");
     const assets = nwLine("", "assets", "Assets");
     assets[1].append(" ", toggle);

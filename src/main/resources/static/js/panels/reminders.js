@@ -8,12 +8,14 @@
 
 import { rupeeTransactions } from "../core/currency.js";
 import { accounts, allCategories, budgets, cardDueDays, cardStatementDays, ledger, transactions, userReminders } from "../core/state.js";
-import { $, el, isoDay, riseOnce, rupees } from "../core/util.js";
+import { svgIcon } from "../core/icons.js";
+import { $, el, isoDay, markedLabel, riseOnce, rupees } from "../core/util.js";
 import { budgetAlerts, budgetText } from "./budget-calc.js";
 import { renderCalendar, setCalMonth, setCalSelected } from "./calendar.js";
 import { cardStatementAmount } from "./transactions.js";
 import { isRepeating, moveReminder, nextOccurrence, occurrenceDone, reminderCheckbox, startReminderDrag, tomorrowIso, yearsText } from "./my-reminders.js";
 import { showWorkspaceView, wsView } from "./workspace.js";
+import { toastError } from "../core/toast.js";
 
 const REMIND_DAYS = 7;        // how far ahead to look
 const DONE_DAYS = 7;          // how long a ticked reminder stays in "Done recently"
@@ -115,11 +117,11 @@ const shortDay = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", 
 
 function reminderText(item) {
     const day = new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
-    if (item.kind === "reminder") return `${item.repeating ? "🔁" : "🔔"} ${item.name} (${day}, ${whenText(item.days)})`;
-    if (item.kind === "statement") return `🧾 ${item.name} statement is generated ${day} (${whenText(item.days)}): ${rupees(item.amount)} ${item.days === 0 ? "on the statement" : "outstanding so far"}`;
+    if (item.kind === "reminder") return `${item.repeating ? "Repeating reminder" : "Reminder"}: ${item.name} (${day}, ${whenText(item.days)})`;
+    if (item.kind === "statement") return `${item.name} statement is generated ${day} (${whenText(item.days)}): ${rupees(item.amount)} ${item.days === 0 ? "on the statement" : "outstanding so far"}`;
     return item.kind === "card"
-        ? `💳 ${item.name}: ${rupees(item.amount)} ${item.statement ? `on the statement of ${shortDay(item.statement)}` : "owed"}, bill due ${day} (${whenText(item.days)})`
-        : `📦 ${item.name}${item.amount != null ? ": " + rupees(item.amount) : ""} due ${day} (${whenText(item.days)})`;
+        ? `${item.name}: ${rupees(item.amount)} ${item.statement ? `on the statement of ${shortDay(item.statement)}` : "owed"}, bill due ${day} (${whenText(item.days)})`
+        : `${item.name}${item.amount != null ? ": " + rupees(item.amount) : ""} due ${day} (${whenText(item.days)})`;
 }
 
 /* Opens the Calendar on a day. */
@@ -173,17 +175,18 @@ const PANELS = [
 /* What a row shows: a name with its icon, a line under it (the amount and due day), and when it falls, on the right. */
 function rowParts(item) {
     const day = new Date(item.date + "T00:00:00").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
-    if (item.kind === "statement") return { main: `🧾 ${item.name} statement`, detail: `${rupees(item.amount)} ${item.days === 0 ? "on the statement" : "outstanding so far"} · ${day}` };
-    if (item.kind === "card") return { main: `💳 ${item.name}`, detail: `${rupees(item.amount)} ${item.statement ? `on the ${shortDay(item.statement)} statement` : "owed"} · due ${day}` };
-    if (item.kind === "ledger") return { main: `📦 ${item.name}`, detail: `${item.amount != null ? rupees(item.amount) + " · " : ""}due ${day}` };
-    return { main: item.repeating ? `🔁 ${item.name}` : item.name, detail: day };
+    if (item.kind === "statement") return { icon: "receipt", main: `${item.name} statement`, detail: `${rupees(item.amount)} ${item.days === 0 ? "on the statement" : "outstanding so far"} · ${day}` };
+    if (item.kind === "card") return { icon: "credit-card", main: item.name, detail: `${rupees(item.amount)} ${item.statement ? `on the ${shortDay(item.statement)} statement` : "owed"} · due ${day}` };
+    if (item.kind === "ledger") return { icon: "receipt", main: item.name, detail: `${item.amount != null ? rupees(item.amount) + " · " : ""}due ${day}` };
+    return { icon: item.repeating ? "repeat" : null, main: item.name, detail: day };
 }
 
 function reminderRow(item) {
-    const { main, detail } = rowParts(item);
+    const { icon, main, detail } = rowParts(item);
+    const mainNodes = icon ? markedLabel(icon, main) : [main];
     const row = el("button", { className: "reminder-item" + (item.days < 0 ? " late" : item.days === 0 ? " today" : ""), type: "button",
         title: "Show this day in the Calendar" },
-        el("span", { className: "ri-main", textContent: main }),
+        el("span", { className: "ri-main" }, ...mainNodes),
         el("span", { className: "ri-detail", textContent: detail }),
         el("span", { className: "ri-when", textContent: whenText(item.days) }));
     row.setAttribute("aria-label", reminderText(item));
@@ -198,10 +201,48 @@ function reminderRow(item) {
     const line = el("div", { className: "reminder-line" }, reminderCheckbox({ id: item.id, title: item.name, done: false }, item.repeating ? item.date : null), row);
     if (item.days < 0) {
         const move = el("button", { className: "reminder-move", type: "button", textContent: "Tomorrow", title: "Move this reminder to tomorrow" });
-        move.addEventListener("click", () => moveReminder(item.id, tomorrowIso()).catch(e => alert(e.message)));
+        move.addEventListener("click", () => moveReminder(item.id, tomorrowIso()).catch(e => toastError(e.message)));
         line.append(move);
     }
     return line;
+}
+
+/* Under 1440 px the panels fold into one strip (css/reminders.css): "Coming up", a count per panel and, in red, what is late or due today.
+   It is closed until opened, and stays as it was when the page redraws. From 1440 px up the strip is not shown and the panels always are. */
+let dockOpen = false;
+
+/* What the strip says: one entry per panel with its count, and the number of items that are late or due today. */
+function dockSummary(items, alerts, done) {
+    const parts = PANELS.map(p => ({ title: p.title, count: items.filter(p.has).length })).filter(p => p.count > 0);
+    if (alerts.length > 0) parts.push({ title: "Budgets", count: alerts.length });
+    if (done.length > 0) parts.push({ title: "Done", count: done.length });
+    return {
+        parts,
+        late: items.filter(i => i.days < 0).length + alerts.filter(a => a.state === "over").length,
+        today: items.filter(i => i.days === 0).length,
+    };
+}
+
+function paintDock(bar, summary, visible) {
+    const strip = $("dockStrip");
+    if (!strip.dataset.wired) {
+        strip.dataset.wired = "1";
+        strip.addEventListener("click", () => { dockOpen = !dockOpen; paintDockState(); });
+    }
+    strip.classList.toggle("hidden", !visible);
+    strip.replaceChildren(el("span", { className: "dock-title", textContent: "Coming up" }),
+        ...summary.parts.map(p => el("span", { className: "dock-chip" }, p.title + " ", el("b", { textContent: String(p.count) }))),
+        ...(summary.late > 0 ? [el("span", { className: "dock-alert late", textContent: `${summary.late} late` })] : []),
+        ...(summary.today > 0 ? [el("span", { className: "dock-alert today", textContent: `${summary.today} today` })] : []),
+        svgIcon("chevron-down", { size: 16, className: "dock-chevron" }));
+    paintDockState();
+}
+
+function paintDockState() {
+    const strip = $("dockStrip");
+    $("remindersBar").dataset.dock = dockOpen ? "open" : "closed";
+    strip.setAttribute("aria-expanded", String(dockOpen));
+    strip.title = dockOpen ? "Hide the Coming up panels" : "Show the Coming up panels";
 }
 
 export function renderReminders() {
@@ -210,7 +251,9 @@ export function renderReminders() {
     const items = upcomingDues();
     const done = recentlyDone();
     const alerts = budgetAlerts(budgets, rupeeTransactions(), allCategories, isoDay(new Date()));
-    bar.classList.toggle("hidden", items.length === 0 && done.length === 0 && alerts.length === 0);
+    const anything = items.length > 0 || done.length > 0 || alerts.length > 0;
+    bar.classList.toggle("hidden", !anything);
+    paintDock(bar, dockSummary(items, alerts, done), anything);
     for (const panel of PANELS) {
         const mine = items.filter(panel.has);
         if (mine.length === 0) continue;
@@ -224,8 +267,9 @@ export function renderReminders() {
         const box = el("section", { className: "reminder-panel reminder-panel-budgets" },
             el("h3", { className: "reminder-head" }, "Budgets", el("span", { className: "reminder-count", textContent: String(alerts.length) })));
         for (const a of alerts) {
+            const budgetNodes = markedLabel("target", a.name);
             const row = el("button", { className: "reminder-item " + a.state, type: "button", title: "Open Budgets" },
-                el("span", { className: "ri-main", textContent: "🎯 " + a.name }),
+                el("span", { className: "ri-main" }, ...budgetNodes),
                 el("span", { className: "ri-detail", textContent: `${rupees(a.spent)} of ${rupees(a.limit)}` }),
                 el("span", { className: "ri-when", textContent: a.state === "over" ? `over by ${rupees(-a.left)}` : `${a.pct}% used` }));
             row.setAttribute("aria-label", budgetText(a));

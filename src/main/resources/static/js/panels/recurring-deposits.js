@@ -6,10 +6,13 @@
 
 import { refreshData } from "../core/refresh.js";
 import { accounts, recurringDeposits, transactions } from "../core/state.js";
-import { api, el, formatDate, growsOnce, isoDay, rupees2, setBarWidth } from "../core/util.js";
+import { api, el, iconMark, formatDate, growsOnce, isoDay, markedLabel, rupees2, setBarWidth } from "../core/util.js";
 import { dlg, ledgerFail, num, numberInput, openLedgerDialog, runLedger } from "./ledger.js";
 import { field } from "./transaction-form.js";
 import { txnRowElement } from "./transactions.js";
+import { toastError } from "../core/toast.js";
+import { confirmDialog } from "../core/dialog.js";
+import { infoTag } from "../core/popover.js";
 
 const RD_ABOUT = "A deposit you pay into every month for a fixed term. Open it with its start day and term, put each instalment in with Deposit, " +
     "and close it when it matures or you break it: what came back above what you paid in is saved as interest. Closed deposits stay in the list " +
@@ -47,15 +50,15 @@ export function isRdDeposit(t) {
 }
 
 export function rdDepositDelete(t) {
-    const button = el("button", { className: "icon-btn", type: "button", textContent: "🗑️", title: "Delete this deposit and return the money" });
+    const button = el("button", { className: "icon-btn", type: "button", title: "Delete this deposit and return the money" }, iconMark("trash"));
     button.setAttribute("aria-label", "Delete this deposit and return the money to the account it came from");
     button.addEventListener("click", async () => {
-        if (!confirm(`Delete this deposit of ${rupees2(t.amount)}? The money goes back to the account it came from.`)) return;
+        if (!(await confirmDialog({ title: "Delete deposit?", message: `Delete this deposit of ${rupees2(t.amount)}? The money goes back to the account it came from.`, confirmLabel: "Delete", danger: true }))) return;
         try {
             await rdApi(`/transfers/${t.id}`, null, "DELETE");
             await refreshData();
         } catch (e) {
-            alert(e.message);
+            toastError(e.message);
         }
     });
     return button;
@@ -100,7 +103,7 @@ function rdDepositBlock(d) {
         deposit.addEventListener("click", () => openRdDepositDialog(d));
         const close = el("button", { className: "btn btn-small btn-secondary", type: "button", textContent: "Close" });
         close.addEventListener("click", () => openRdCloseDialog(d));
-        const edit = el("button", { className: "icon-btn", type: "button", textContent: "✏️", title: "Change " + d.name });
+        const edit = el("button", { className: "icon-btn", type: "button", title: "Change " + d.name  }, iconMark("pencil"));
         edit.setAttribute("aria-label", "Change " + d.name);
         edit.addEventListener("click", () => openRdForm(d));
         actions.append(deposit, close, edit);
@@ -138,8 +141,8 @@ function rdDepositBlock(d) {
 export function recurringDepositsCard() {
     const card = el("div", { className: "ef-card rd-card" });
     const head = el("div", { className: "ef-head" },
-        el("div", { className: "ef-title" }, "🔁 Recurring Deposits",
-            el("span", { className: "info-tag", tabIndex: 0 }, "i", el("span", { className: "info-tooltip", textContent: RD_ABOUT }))));
+        el("div", { className: "ef-title" }, markedLabel("repeat", "Recurring Deposits"),
+            infoTag(RD_ABOUT)));
     card.append(head);
 
     const view = recurringDeposits;
@@ -153,7 +156,7 @@ export function recurringDepositsCard() {
                 }
                 openRdForm(null);
             } catch (e) {
-                alert(e.message);
+                toastError(e.message);
             }
         });
         head.append(start);

@@ -10,7 +10,7 @@
    separation and normal-vision separation all pass. Contrast against white is below 3:1 for some
    slots, which the validator flags as needing visible labels or a table view; both are provided. */
 .chart-card, .nw-allocation {   /* the Net worth ring uses the same slots, so it must define them too: it is not inside a .chart-card */
-    --s0: #0a84ff; --s1: #ff5a1f; --s2: #00c389; --s3: #f49c00; --s4: #ff4fa3; --s5: #8e5bd9; --s6: #17a2b8; --s7: #5f9e00; --s8: #a8643a; --s9: #e03a3a; --s10: #4f5bd5; --s11: #5d6b7e; --so: #a8a7a0;
+    --s0: #0a84ff; --s1: #ff5a1f; --s2: #00c389; --s3: #f49c00; --s4: #ff4fa3; --s5: #8e5bd9; --s6: #17a2b8; --s7: #5f9e00; --s8: #bb6883; --s9: #b71d00; --s10: #404dd8; --s11: #844a83; --so: #a8a7a0;
     min-width: 0;
 }
 
@@ -19,7 +19,7 @@
     padding: 18px 18px 12px; box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
 }
 
-.chart-title { margin: 0 0 2px; font-size: 16px; font-weight: 700; }
+.chart-title { margin: 0 0 2px; font-size: 16px; font-weight: var(--fw-semibold); }
 
 .chart-sub { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
 
@@ -28,7 +28,7 @@
 /* The ring is a thick stroked arc with rounded ends. Hovering a slice (or its table row) swells it and softens the rest. */
 .donut .slice {
     fill: none; stroke-width: 24; stroke-linecap: round; cursor: default;
-    transition: stroke-width .15s ease, opacity .15s ease;
+    transition: stroke-width var(--dur-fast) ease, opacity var(--dur-fast) ease;
 }
 .donut .slice.flat { stroke-linecap: butt; }
 .donut .slice.s0 { stroke: var(--s0); }
@@ -54,16 +54,16 @@
 
 .donut .pct { font-size: 12px; fill: var(--muted); }
 .donut .center-label { font-size: 12px; fill: var(--muted); text-anchor: middle; }
-.donut .center-value { font-size: 22px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+.donut .center-value { font-size: 22px; font-weight: var(--fw-semibold); fill: var(--text); text-anchor: middle; }
 
 .chart-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
 .chart-table th:nth-child(2) { width: 96px; }
 .chart-table th:nth-child(3) { width: 60px; }
 .chart-table td:first-child { overflow-wrap: anywhere; }
-.chart-table th { text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding: 4px 4px; border-bottom: 1px solid var(--border); }
+.chart-table th { text-align: left; font-size: 11px; font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: .5px; color: var(--muted); padding: 4px 4px; border-bottom: 1px solid var(--border); }
 .chart-table th.num, .chart-table td.num { text-align: right; }
-.chart-table td { padding: 7px 4px; border-bottom: 1px solid var(--border); transition: background .12s ease; }
-.chart-table tfoot td { font-weight: 700; border-bottom: none; }
+.chart-table td { padding: 7px 4px; border-bottom: 1px solid var(--border); transition: background var(--dur-fast) ease; }
+.chart-table tfoot td { font-weight: var(--fw-semibold); border-bottom: none; }
 .chart-table .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
 .chart-table tr.row-active td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
 .chart-table .swatch.s0 { background: var(--s0); }
@@ -85,7 +85,7 @@
     background: var(--surface); color: var(--text); border: 1px solid var(--border);
     border-radius: 8px; padding: 8px 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.15); font-size: 12px;
 }
-.chart-tip .tip-value { font-size: 15px; font-weight: 700; }
+.chart-tip .tip-value { font-size: 15px; font-weight: var(--fw-semibold); }
 .chart-tip .tip-name { color: var(--muted); margin-top: 2px; }
 
 /* Click a category row and its month-by-month line graph takes the donut's place, with a Back button top left. */
@@ -118,7 +118,7 @@
 .cat-base { stroke: var(--border); stroke-width: 1; }
 .cat-area { fill: var(--bar); opacity: .12; }
 .cat-line { fill: none; stroke: var(--bar); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.cat-dot { fill: var(--bar); stroke: var(--surface); stroke-width: 2; transition: transform .12s ease; transform-box: fill-box; transform-origin: center; }
+.cat-dot { fill: var(--bar); stroke: var(--surface); stroke-width: 2; transition: transform var(--dur-fast) ease; transform-box: fill-box; transform-origin: center; }
 .cat-cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0; }
 .cat-value { font-size: 11px; fill: var(--text); text-anchor: middle; }
 .cat-month { font-size: 11px; fill: var(--muted); text-anchor: middle; }
@@ -127,8 +127,8 @@
 .cat-col:hover .cat-cross, .cat-col:focus .cat-cross { opacity: .6; }
 .cat-col:hover .cat-dot, .cat-col:focus .cat-dot { transform: scale(1.35); }
 @media (prefers-reduced-motion: no-preference) {
-    .cat-line.grow { stroke-dasharray: 1; animation: cat-draw .7s ease-out; }
-    .cat-area.grow { animation: cat-fade .7s ease-out; }
+    .cat-line.grow { stroke-dasharray: 1; animation: cat-draw var(--dur-hero) ease-out; }
+    .cat-area.grow { animation: cat-fade var(--dur-hero) ease-out; }
     @keyframes cat-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
     @keyframes cat-fade { from { opacity: 0; } to { opacity: .12; } }
 }
@@ -136,13 +136,66 @@
 
 /* The Stats period: Weekly / Monthly / Annually / Period, then the arrows and name or the From and To boxes. */
 .stats-period { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.stats-period .chip.active { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
+.stats-period .chip.active { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--color-on-accent); }
 .stats-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .stats-nav label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .stats-label { min-width: 150px; text-align: center; font-size: 14px; }
 
-/* Dark theme: the same five hues stepped for the dark surface (#171d26). The dataviz validator passes all of its checks for
-   these five in order (lightness band, chroma, colour-blind separation, normal-vision separation, contrast >= 3:1). */
-:root[data-theme="dark"] { --s0: #2f8cf0; --s1: #e8652d; --s2: #16a87a; --s3: #bf8300; --s4: #e0599a; --s5: #9a6fe0; --s6: #1f9db3; --s7: #7aa81a; --s8: #b0764a; --s9: #e0504f; --s10: #6a74e0; --s11: #7a889b; --so: #8a8a85; }
+/* Dark theme: the same hues stepped for the dark surface (#171d26). Slots 0 to 4 are pinned by dark-theme.test.js. The dataviz validator
+   passes every check for all twelve in order, on adjacent slots (lightness band, chroma, colour-blind separation, normal-vision
+   separation, contrast >= 3:1); slots 7 to 11 were re-stepped on 2026-12-08 because the earlier ones failed (a too light lime, two
+   greys, a brown and red pair). Not every PAIR of twelve hues can be told apart, so a category is never identified by colour alone
+   (DESIGN.md "Financial Visualisation": name, table and, when built, patterns). */
+:root[data-theme="dark"] { --s0: #2f8cf0; --s1: #e8652d; --s2: #16a87a; --s3: #bf8300; --s4: #e0599a; --s5: #9a6fe0; --s6: #1f9db3; --s7: #73a40a; --s8: #ac5d13; --s9: #cc206f; --s10: #5f5dce; --s11: #a75e8a; --so: #8a8a85; }
 /* The Net worth ring defines the slots on itself (like .chart-card above), so in dark it needs the dark steps on itself too. */
-:root[data-theme="dark"] .nw-allocation { --s0: #2f8cf0; --s1: #e8652d; --s2: #16a87a; --s3: #bf8300; --s4: #e0599a; --s5: #9a6fe0; --s6: #1f9db3; --s7: #7aa81a; --s8: #b0764a; --s9: #e0504f; --s10: #6a74e0; --s11: #7a889b; --so: #8a8a85; }
+:root[data-theme="dark"] .nw-allocation { --s0: #2f8cf0; --s1: #e8652d; --s2: #16a87a; --s3: #bf8300; --s4: #e0599a; --s5: #9a6fe0; --s6: #1f9db3; --s7: #73a40a; --s8: #ac5d13; --s9: #cc206f; --s10: #5f5dce; --s11: #a75e8a; --so: #8a8a85; }
+
+/* Phase F2: a slice is told by its name, its colour and its pattern. The pattern is the same arc again, drawn over the colour with the slot's pattern
+   (panels/icons.html); it never takes the pointer. A table swatch carries the same pattern. */
+.donut .slice.pat { pointer-events: none; }
+.chart-table .swatch { position: relative; overflow: hidden; }
+.chart-table .swatch .swatch-pat { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* Phase F2: small multiples. One little line per category over the same months, in the category's own colour. */
+.multiples-block { margin-top: 18px; }
+.multiples-title { margin: 0 0 8px; font-size: var(--t-heading); font-weight: var(--fw-semibold); }
+.multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.multiple { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; text-align: left; font: inherit; color: var(--text); cursor: pointer;
+    border: 1px solid var(--color-hairline); border-radius: var(--radius-glass-sm, 12px); background: transparent; }
+.multiple:hover, .multiple:focus-visible { border-color: var(--accent); outline: none; }
+.multiple-name { font-size: var(--t-caption); font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.multiple-chart { width: 100%; height: auto; display: block; --mc: var(--so); }
+.multiple-base { stroke: var(--axis); stroke-width: 1; opacity: .5; }
+.multiple-line { fill: none; stroke: var(--mc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.multiple-dot { fill: var(--mc); }
+.multiple-last { font-size: var(--t-micro); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.multiple-chart.s0 { --mc: var(--s0); }
+.multiple-chart.s1 { --mc: var(--s1); }
+.multiple-chart.s2 { --mc: var(--s2); }
+.multiple-chart.s3 { --mc: var(--s3); }
+.multiple-chart.s4 { --mc: var(--s4); }
+.multiple-chart.s5 { --mc: var(--s5); }
+.multiple-chart.s6 { --mc: var(--s6); }
+.multiple-chart.s7 { --mc: var(--s7); }
+.multiple-chart.s8 { --mc: var(--s8); }
+.multiple-chart.s9 { --mc: var(--s9); }
+.multiple-chart.s10 { --mc: var(--s10); }
+.multiple-chart.s11 { --mc: var(--s11); }
+.multiple-name .swatch { display: inline-block; position: relative; overflow: hidden; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; background: var(--so); }
+.multiple-name .swatch .swatch-pat { position: absolute; inset: 0; width: 100%; height: 100%; }
+.multiple-name .swatch.s0 { background: var(--s0); }
+.multiple-name .swatch.s1 { background: var(--s1); }
+.multiple-name .swatch.s2 { background: var(--s2); }
+.multiple-name .swatch.s3 { background: var(--s3); }
+.multiple-name .swatch.s4 { background: var(--s4); }
+.multiple-name .swatch.s5 { background: var(--s5); }
+.multiple-name .swatch.s6 { background: var(--s6); }
+.multiple-name .swatch.s7 { background: var(--s7); }
+.multiple-name .swatch.s8 { background: var(--s8); }
+.multiple-name .swatch.s9 { background: var(--s9); }
+.multiple-name .swatch.s10 { background: var(--s10); }
+.multiple-name .swatch.s11 { background: var(--s11); }
+
+/* The Calendar's accounts heatmap gives each account one of the same twelve slots; its grid and legend are not inside a .chart-card. */
+.cal-grid, .cal-heat-legend { --s0: #0a84ff; --s1: #ff5a1f; --s2: #00c389; --s3: #f49c00; --s4: #ff4fa3; --s5: #8e5bd9; --s6: #17a2b8; --s7: #5f9e00; --s8: #bb6883; --s9: #b71d00; --s10: #404dd8; --s11: #844a83; }
+:root[data-theme="dark"] .cal-grid, :root[data-theme="dark"] .cal-heat-legend { --s0: #2f8cf0; --s1: #e8652d; --s2: #16a87a; --s3: #bf8300; --s4: #e0599a; --s5: #9a6fe0; --s6: #1f9db3; --s7: #73a40a; --s8: #ac5d13; --s9: #cc206f; --s10: #5f5dce; --s11: #a75e8a; }

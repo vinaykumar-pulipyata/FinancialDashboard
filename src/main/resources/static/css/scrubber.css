@@ -1,0 +1,33 @@
+/* The time scrubber (js/panels/time-scrubber.js): a slider with a step per month, in the Net worth and Accounts views. */
+.scrub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 14px; padding: 8px 14px; border: 1px solid var(--color-hairline, var(--border)); border-radius: var(--radius-glass-sm, 12px); }
+.scrub.hidden { display: none; }
+.scrub-label { font-size: var(--t-caption); font-weight: var(--fw-semibold); color: var(--muted); }
+.scrub-track { position: relative; flex: 1 1 220px; min-width: 160px; display: flex; flex-direction: column; }   /* the slider's length is the track's; the timeline sits under it */
+.scrub-range { flex: 1 1 auto; width: 100%; height: 32px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.scrub-note { flex: 1 0 100%; font-size: var(--t-micro); color: var(--muted); }
+.scrub-note:empty { display: none; }
+.scrub.is-past { border-color: var(--accent); }
+@media (pointer: coarse) { .scrub-range { height: 44px; } }
+/* the graph's marker for the month the scrubber is on: a line and a ring, drawn with the series colour */
+.nw-scrub-marker { opacity: 0; pointer-events: none; }
+.nw-scrub-marker.on { opacity: 1; }
+.nw-scrub-line { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.nw-scrub-dot { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+@media (prefers-reduced-motion: no-preference) {
+    .nw-scrub-marker { transition: opacity var(--dur-base) var(--ease-out), transform 160ms var(--ease-out); }
+    .nw-scrub-dot { transition: transform 160ms var(--ease-out); }
+    .nw-scrub-marker.jump, .nw-scrub-marker.jump .nw-scrub-dot { transition: none; }
+}
+
+/* The timeline: the scale of months under the slider, always shown: a tick per month, the year at each January, and a bubble that says where the handle is (it
+   follows the handle, and names the month under the pointer while one hovers; the slider's own length is unchanged: the scale takes height, not width). */
+.scrub-timeline { position: relative; height: 40px; pointer-events: none; }
+.scrub-ticks { position: absolute; left: 8px; right: 8px; bottom: 0; height: 18px; }
+.scrub-tick { position: absolute; bottom: 4px; width: 1px; height: 6px; margin-left: -0.5px; background: var(--muted); opacity: .55; left: calc(var(--p) * 100%); }
+.scrub-tick.year { height: 12px; opacity: .9; }
+.scrub-year { position: absolute; bottom: 2px; left: calc(var(--p) * 100% + 4px); font-size: var(--t-micro); line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; }
+.scrub-bubble { position: absolute; top: 0; left: calc(8px + (100% - 16px) * var(--p, 1)); transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+    background: var(--accent-fill); color: var(--color-on-accent); font-size: var(--t-micro); font-weight: var(--fw-semibold); }
+@media (prefers-reduced-motion: no-preference) {
+    .scrub-bubble { transition: left 120ms var(--ease-out); }
+}

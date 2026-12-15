@@ -6,7 +6,7 @@ const { createPage } = require("./harness");
 function page() {
     const p = createPage().load("core/constants.js", "core/util.js", "core/tooltip.js", "core/state.js", "core/currency.js", "panels/charts.js",
         "panels/emergency-fund.js", "panels/period-filter.js", "panels/summary.js", "panels/allocation.js", "panels/transaction-tags.js", "core/split-calc.js", "panels/split-form.js", "panels/transaction-form.js",
-        "panels/ledger.js", "panels/portfolio-stats.js", "panels/portfolio.js");
+        "panels/glance-calc.js", "panels/glance-bar.js", "panels/ledger.js", "panels/portfolio-stats.js", "panels/portfolio.js");
     p.run(`function renderAccounts() {} function clientLog() {}
         portfolios.SHARES = { configured: true, accountId: 9, holdings: [] }; transactions = [];`);
     return p;

@@ -6,7 +6,8 @@
 import { clientLog, describeError } from "../core/client-log.js";
 import { refreshData } from "../core/refresh.js";
 import { allCategories, transactions } from "../core/state.js";
-import { $, api, el } from "../core/util.js";
+import { $, api, el, markedLabel } from "../core/util.js";
+import { confirmDialog } from "../core/dialog.js";
 
 const catView = { kind: "EXPENSE", editing: null, addingSubFor: null };
 
@@ -88,9 +89,9 @@ function categoryRow(c, isChild, used, subs) {
 
     if (c.systemKey) {   // the fixed ones cannot be renamed, deactivated or deleted
         row.append(nameWithCount(c.name, used, 0),
-            el("span", { className: "cat-tag", textContent: c.systemKey === "LIABILITY_PAYMENT" ? "🔒 Fixed · made with the Pay button on a loan or card"
-                : c.systemKey.startsWith("BALANCE_ADJUSTMENT") ? "🔒 Fixed · made with an account's Reset balance button"
-                : "🔒 Fixed · people are managed under Receivables" }));
+            el("span", { className: "cat-tag" }, markedLabel("lock", (c.systemKey === "LIABILITY_PAYMENT" ? "Fixed · made with the Pay button on a loan or card"
+                : c.systemKey.startsWith("BALANCE_ADJUSTMENT") ? "Fixed · made with an account's Reset balance button"
+                : "Fixed · people are managed under Receivables"))));
         return row;
     }
 
@@ -126,8 +127,8 @@ function categoryRow(c, isChild, used, subs) {
     button("Rename", () => { catView.editing = c.id; catView.addingSubFor = null; renderCategories(); });
     button(c.active ? "Deactivate" : "Activate",
         () => catAction(() => api(`/api/categories/${c.id}/${c.active ? "deactivate" : "activate"}`, { method: "POST" })));
-    button("Delete", () => {
-        if (confirm(`Delete "${c.name}"? This cannot be undone.`)) {
+    button("Delete", async () => {
+        if (await confirmDialog({ title: "Delete category?", message: `Delete "${c.name}"? This cannot be undone.`, confirmLabel: "Delete", danger: true })) {
             catAction(() => api(`/api/categories/${c.id}`, { method: "DELETE" }));
         }
     }, "danger");

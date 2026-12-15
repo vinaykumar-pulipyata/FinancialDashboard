@@ -6,7 +6,7 @@ const { createPage } = require("./harness");
 function page() {
     const p = createPage().load("core/constants.js", "core/util.js", "core/tooltip.js", "core/state.js", "core/currency.js", "panels/charts.js",
         "panels/emergency-fund.js", "panels/period-filter.js", "panels/summary.js", "panels/allocation.js", "panels/transaction-tags.js", "core/split-calc.js", "panels/split-form.js", "panels/transaction-form.js",
-        "panels/ledger.js", "panels/portfolio-stats.js", "panels/portfolio.js");
+        "panels/glance-calc.js", "panels/glance-bar.js", "panels/ledger.js", "panels/portfolio-stats.js", "panels/portfolio.js");
     p.run(`var rendered = 0; function renderAccounts() { rendered++; }  function clientLog() {}
         portfolios.MUTUAL_FUNDS = { configured: true, accountId: 9, totalInvested: 90000, investedAmount: 80000, currentValue: 100000, gain: 20000, gainPercent: 25,
             holdings: [{ id: 1, name: "Index fund", investedAmount: 30000, currentValue: 45000, gain: 15000, gainPercent: 50 },

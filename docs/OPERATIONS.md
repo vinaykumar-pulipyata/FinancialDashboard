@@ -62,7 +62,7 @@ funds, loans to two people, a Ledger, **one or two tagged diary notes on every d
 at random every month, two late, some coming up and ten more at random dates ahead) and twelve **special reminders
 that repeat** (birthdays, an anniversary and an insurance renewal every year; the rent, an SIP check, the EMI and the card
 bill every month; a spending review and a grocery list every week), and mutual funds and shares with a monthly value
-history and half-yearly dividends, and **jewellery** (thirteen pieces of gold, silver, platinum and diamond, one bought from the bank and part of the loose gold sold). It makes roughly 8,500 API calls over five years (7,000 over four), so allow a minute or two. It asks for your dashboard
+history and half-yearly dividends, and **jewellery** (thirteen pieces of gold, silver, platinum and diamond, one bought from the bank and part of the loose gold sold), **note folders** (Recipes, Study Materials, Travel Ideas and Gift Ideas with a few general notes each), **Recurring Deposits** (one open, one closed with its interest), **foreign currency** (a US Dollar and a Euro account with monthly exchange rates, dated transactions in those currencies and rupee-to-dollar transfers) and **a written-off loan**. It makes roughly 8,500 API calls over five years (7,000 over four), so allow a minute or two. It asks for your dashboard
 password (or reads `FINANCE_PASSWORD`); press Enter if you have not set one yet, and it sends no login at all. Use the
 demo database as shown so your real data is never touched, and start from an empty one (a second run on a database
 that already has data skips what is already there). The Ledger writes its entries on the day they are made, so its own

@@ -2,9 +2,9 @@
 
 import { LEVEL_NAMES, LIABILITIES, TYPE_LABELS } from "../core/constants.js";
 import {
-    accounts, cardDueDays, cardStatementDays, creditLimits, debtEmis, emergencyFund, ledger, loans, portfolios, transactions, vehicles,
+    accounts, cardDueDays, cardStatementDays, creditLimits, debtEmis, emergencyFund, ledger, loans, portfolios, scrubbing, timeTravel, transactions, vehicles,
 } from "../core/state.js";
-import { $, addMonthsClamped, balanceInr, countTo, el, growsOnce, inCurrency, isoDay, ordinal, riseOnce, rupees, rupees2, setBarWidth } from "../core/util.js";
+import { $, addMonthsClamped, balanceInr, cancelGlide, countTo, el, iconMark, glideTo, growsOnce, inCurrency, isoDay, markedLabel, ordinal, riseOnce, rupees, rupees2, setBarWidth } from "../core/util.js";
 import { LEVEL_GUIDE, openAddAccount } from "./add-account.js";
 import { openEditAccount, openWriteOffDebt } from "./edit-account.js";
 import { efTile, emergencyCard, monthYear } from "./emergency-fund.js";
@@ -17,14 +17,19 @@ import { openLiabilityPayment } from "./liability-payment.js";
 import { openPerson } from "./person.js";
 import { hasOpenBalance, personToggle, personTransactionsBlock, settleButton } from "./split-block.js";
 import { isJewelleryAccount, jewelleryCard } from "./jewellery.js";
+import { levelSpark, tileTrend } from "./level-spark.js";
+import { levelTotalAt } from "./level-trend-calc.js";
+import { monthEnd } from "./time-calc.js";
 import { isRecurringDepositAccount, recurringDepositsCard } from "./recurring-deposits.js";
 import { isPortfolioAccount, portfolioCard } from "./portfolio.js";
 import { fenceBanner, goalTargetReached, peekAmount } from "./ring-fence.js";
 import { infoTip } from "./transaction-form.js";
 import { showTransactionsFor } from "./transactions.js";
 import { showWorkspaceView } from "./workspace.js";
+import { toastError } from "../core/toast.js";
 
 const tileTotals = new Map();   // level -> the total its tile last counted to
+const tileRefs = new Map();     // level -> { tile, totalEl, counted, owedToYou, total } of the tiles on show, so the time scrubber can change them without redrawing them
 let openLevel = null;   // the level whose accounts are on show in the level view
 
 /* The Accounts view is a wall of coloured tiles, one per level. A tile shows the level's name, its total and how many
@@ -39,29 +44,74 @@ export function renderAccounts() {
     const display = levelAccounts();
     const levels = accountLevels(display);
     const tiles = el("div", { className: "level-tiles" });
+    tileRefs.clear();
+    const today = isoDay(new Date());
+    const when = timeTravel == null ? null : monthEnd(timeTravel);   // the time scrubber: the tile shows the end of that month
     for (const level of levels) {
         const all = accounts.filter(a => a.active && a.level === level);   // the Emergency Fund, Ledger and portfolios count too
-        const total = all.filter(a => !a.ringFenced).reduce((sum, a) => sum + balanceInr(a), 0);   // foreign accounts count in rupees; Mutual Funds and Shares at what they cost; ring-fenced money is not added here, only in net worth
+        const counted = all.filter(a => !a.ringFenced);
+        const total = counted.reduce((sum, a) => sum + balanceInr(a), 0);   // foreign accounts count in rupees; Mutual Funds and Shares at what they cost; ring-fenced money is not added here, only counted in net worth
+        const owedToYou = counted.some(a => a.type === "RECEIVABLE");   // that level comes from the loans, not from account transactions: not kept by month
+        const past = when && !owedToYou ? levelTotalAt(counted, transactions, today, when) : null;
         const market = levelMarket(all, total);
+        const trend = tileTrend(counted, transactions, today);   // the six-month line and "this month" pill; null for money owed to you
         const [num, name] = (LEVEL_NAMES[level] || "Level " + level).split(" · ");
-        const tile = el("button", { className: `level-tile level-${level}`, type: "button" },
+        // A tile always has the same parts: while the scrubber is in the past the line, the market line and the month pill fade out and a "Today" pill fades in
+        // (css/accounts.css, .in-past), so moving into the past changes no layout.
+        const tile = el("button", { className: `level-tile level-${level}` + (when ? " in-past" : ""), type: "button" },
             el("span", { className: "lt-num", textContent: num }),
             el("span", { className: "lt-name", textContent: name || "" }),
-            el("span", { className: "lt-total", textContent: rupees2(tileTotals.get(level) ?? total), title: market ? "Total invested" : "" }),
+            el("span", { className: "lt-total", textContent: when ? (owedToYou ? "–" : rupees2(past)) : rupees2(scrubbing ? total : (tileTotals.get(level) ?? total)), title: market ? "Total invested" : "" }),
             ...(market ? [el("span", { className: "lt-sub", textContent: marketText(market) })] : []),
-            el("span", { className: "lt-count", textContent: `${all.length} ${all.length === 1 ? "account" : "accounts"}` }));
+            el("span", { className: "lt-foot" },
+                el("span", { className: "lt-count", textContent: `${all.length} ${all.length === 1 ? "account" : "accounts"}` }),
+                el("span", { className: "lt-pills" },
+                    ...(trend ? [el("span", { className: "lt-pill trend " + trend.tone, textContent: trend.text })] : []),
+                    ...(owedToYou ? [] : [el("span", { className: "lt-pill past flat", textContent: `Today ${rupees(total)}` })]))));
+        const spark = trend && levelSpark(trend.points);
+        if (spark) tile.querySelector(".lt-foot").append(spark);   // on the line of the account count, at the right: clear of the name and the total
         if (LEVEL_GUIDE[level]?.holds) {   // an (i) in the corner; hovering it (or focusing the tile) shows what the level holds
             const info = el("span", { className: "lt-info", textContent: "ⓘ" },
                 el("span", { className: "lt-tip", role: "tooltip", textContent: LEVEL_GUIDE[level].holds }));
             tile.append(info);
         }
         tile.addEventListener("click", () => { openLevel = level; renderAccounts(); showWorkspaceView("level"); });
-        countTo(tile.querySelector(".lt-total"), tileTotals.get(level) ?? total, total, rupees2);   // counts only when the total changed
-        tileTotals.set(level, total);
+        const totalEl = tile.querySelector(".lt-total");
+        syncTilePills(tile, !!when);
+        tileRefs.set(level, { tile, totalEl, counted, owedToYou, total });
+        if (!when && !scrubbing) countTo(totalEl, tileTotals.get(level) ?? total, total, rupees2);   // counts only when the total changed
+        tileTotals.set(level, when ? (past ?? total) : total);
         tiles.append(riseOnce(tile, "level-tile-" + level));
     }
     list.append(tiles);
     renderLevelBody(display, byId);
+}
+
+/* Only the pill that shows is read out: the month pill today, the "Today" pill in the past (the other is faded out, not removed, so the layout stays). */
+function syncTilePills(tile, past) {
+    tile.querySelectorAll(".lt-pill.trend").forEach(p => p.setAttribute("aria-hidden", String(past)));
+    tile.querySelectorAll(".lt-pill.past").forEach(p => p.setAttribute("aria-hidden", String(!past)));
+}
+
+/* The time scrubber moves the tiles in place: nothing is rebuilt, each total glides to the month's figure (or back to today's) and the tile's .in-past class
+   fades its today-only parts out and the "Today" pill in. Returns false when no tiles are on show (renderAccounts then draws them). */
+export function paintTilesAt() {
+    if (tileRefs.size === 0) return false;
+    const past = timeTravel != null, when = past ? monthEnd(timeTravel) : null, today = isoDay(new Date());
+    for (const [level, r] of tileRefs) {
+        if (!r.totalEl.isConnected) return false;   // the tiles were replaced under us: draw them again
+        r.tile.classList.toggle("in-past", past);
+        syncTilePills(r.tile, past);
+        if (r.owedToYou) {
+            cancelGlide(r.totalEl);
+            r.totalEl.textContent = past ? "–" : rupees2(r.total);
+            continue;
+        }
+        const target = past ? levelTotalAt(r.counted, transactions, today, when) : r.total;
+        glideTo(r.totalEl, target, rupees2, tileTotals.get(level) ?? r.total);
+        tileTotals.set(level, target);
+    }
+    return true;
 }
 
 /* The portfolio (Mutual Funds or Shares) that an account is, or null. */
@@ -120,7 +170,7 @@ function renderLevelBody(display, byId) {
     const here = accounts.filter(a => a.active && a.level === level);
     const fenced = here.filter(a => a.ringFenced).reduce((sum, a) => sum + balanceInr(a), 0);
     if (fenced !== 0) {   // not in the level's total above, still in net worth
-        group.append(el("div", { className: "level-fenced", textContent: `🔒 ${rupees2(fenced)} is ring-fenced: not added to this level's total, still counted in net worth.` }));
+        group.append(el("div", { className: "level-fenced" }, markedLabel("lock", `${rupees2(fenced)} is ring-fenced: not added to this level's total, still counted in net worth.`)));
     }
     const counted = here.filter(a => !a.ringFenced);
     const market = levelMarket(counted, counted.reduce((sum, a) => sum + balanceInr(a), 0));
@@ -172,13 +222,13 @@ function accountRow(a, byId) {
     if (a.id != null) {
         const edit = document.createElement("button");
         edit.className = "icon-btn row-edit";
-        edit.textContent = "✏️";
+        edit.append(iconMark("pencil"));
         edit.title = "Edit this account";
         edit.setAttribute("aria-label", "Edit " + a.name);
         edit.addEventListener("click", () => openEditAccount(a));
         const view = document.createElement("button");
         view.className = "icon-btn row-edit";
-        view.textContent = "🧾";
+        view.append(iconMark("receipt"));
         view.title = "Show this account's transactions";
         view.setAttribute("aria-label", "Transactions of " + a.name);
         view.addEventListener("click", () => showTransactionsFor({ account: a.id }));
@@ -190,7 +240,7 @@ function accountRow(a, byId) {
         if (LIABILITIES.has(a.type) && a.active && !loanClosed(a)) {   // the only place a payment towards a loan or card is made
             const pay = el("button", { className: "btn btn-primary btn-small", type: "button", textContent: "Pay", title: "Pay " + a.name });
             pay.setAttribute("aria-label", "Pay " + a.name);
-            pay.addEventListener("click", () => openLiabilityPayment(a).catch(e => alert(e.message)));
+            pay.addEventListener("click", () => openLiabilityPayment(a).catch(e => toastError(e.message)));
             row.querySelector(".name").append(" ", pay);
         }
         if (LIABILITIES.has(a.type) && a.active && Number(a.balance) > 0) {   // a debt you owe that the lender lets go of
@@ -252,7 +302,7 @@ function vehicleReminder(a) {
     }
     const update = el("button", { className: "txn-link", type: "button", textContent: "Update value" });
     update.addEventListener("click", () => openEditAccount(a));
-    return el("div", { className: "value-reminder", role: "note" }, el("span", { textContent: "⚠ " + text }), update);
+    return el("div", { className: "value-reminder", role: "note" }, el("span", {}, markedLabel("alert", text)), update);
 }
 
 /* The money that came into a goal fund over the last 3 months, per month. Same rule as the Emergency Fund's average. */
@@ -419,7 +469,7 @@ function personRow(b, kind) {
     const row = el("div", { className: "account-row child" });
     const name = el("span", { className: "name", textContent: b.name });
     if (editable) {
-        const edit = el("button", { className: "icon-btn row-edit", textContent: "✏️", title: "Edit this person" });
+        const edit = el("button", { className: "icon-btn row-edit", title: "Edit this person" }, iconMark("pencil"));
         edit.setAttribute("aria-label", "Edit " + b.name);
         edit.addEventListener("click", () => openPerson(b));
         name.prepend(personToggle(b, renderAccounts));   // the name folds out their transactions

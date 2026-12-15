@@ -46,7 +46,7 @@ export function ordinal(n) {
 /* Builds a DOM element: el("div", { className: "x" }, child, ...) */
 export function el(tag, props, ...children) {
     const node = Object.assign(document.createElement(tag), props);
-    node.append(...children);
+    node.append(...children.flat());   // a child may be a list, such as markedLabel(text)
     return node;
 }
 
@@ -108,7 +108,7 @@ export function replay(node, className) {
 
 /* Lets the rows matching the selector collapse away, then resolves so the caller can redraw without them. Resolves at once
    when nothing matches or the person asked for less motion. */
-export function collapseOut(selector, ms = 220) {
+export function collapseOut(selector, ms = 200) {
     const rows = typeof document === "undefined" ? [] : [...document.querySelectorAll(selector)];
     if (rows.length === 0 || wantsLessMotion()) return Promise.resolve();
     rows.forEach(row => row.classList.add("collapse"));
@@ -128,6 +128,7 @@ const wantsLessMotion = () => typeof matchMedia === "function" && matchMedia("(p
 export function countTo(node, from, to, format, ms = 600) {
     if (node._countFrame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(node._countFrame);
     node._countFrame = 0;
+    cancelGlide(node);
     if (from === to || wantsLessMotion() || typeof requestAnimationFrame !== "function") {
         node.textContent = format(to);
         return;
@@ -146,5 +147,64 @@ export function countTo(node, from, to, format, ms = 600) {
 export function stopCount(node, text) {
     if (node._countFrame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(node._countFrame);
     node._countFrame = 0;
+    cancelGlide(node);   // a hidden amount must never be overwritten by a glide that is still running
     node.textContent = text;
+}
+
+/* A figure that follows a moving target smoothly (the time scrubber): every frame it closes about a quarter of the gap to the target, so it starts quickly and
+   settles softly in about 150 ms, and a new target in the middle of a glide just changes the gap: nothing restarts, so a handle that is dragged back and forth
+   never makes the number stutter. `from` is where the first glide on a node starts. With no animation frames or for a person who asked for less motion the
+   number takes the target at once. */
+export function glideTo(node, target, format, from = target) {
+    const state = node._glide || (node._glide = { value: from, target, frame: 0 });
+    state.target = target;
+    if (node._countFrame && typeof cancelAnimationFrame === "function") { cancelAnimationFrame(node._countFrame); node._countFrame = 0; }
+    if (wantsLessMotion() || typeof requestAnimationFrame !== "function") {
+        cancelGlide(node);
+        node.textContent = format(target);
+        node._glide = { value: target, target, frame: 0 };
+        return;
+    }
+    if (state.frame) return;   // the glide that is running picks the new target up
+    const step = () => {
+        const gap = state.target - state.value;
+        if (Math.abs(gap) < 0.005) {
+            state.value = state.target;
+            state.frame = 0;
+            node.textContent = format(state.value);
+            return;
+        }
+        state.value += gap * 0.28;
+        node.textContent = format(state.value);
+        state.frame = requestAnimationFrame(step);
+    };
+    state.frame = requestAnimationFrame(step);
+}
+
+/* Stops a glide where it is (stopCount and countTo call it before they write their own text). */
+export function cancelGlide(node) {
+    const state = node._glide;
+    if (state && state.frame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(state.frame);
+    node._glide = null;
+}
+
+/* A small drawn mark from the icon sprite (panels/icons.html): alone in a button, or in front of a label. `name` is one of ICON_NAMES in core/icons.js and is always
+   a fixed constant in the code, never data; an unknown name draws as a dashed circle. */
+export function iconMark(name) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "icon mark-icon");
+    svg.setAttribute("width", "16");
+    svg.setAttribute("height", "16");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("aria-hidden", "true");
+    const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+    use.setAttribute("href", "#i-" + name);
+    svg.append(use);
+    return svg;
+}
+
+/* An icon and a text: markedLabel("lock", "Ring-fenced.") -> [the lock, " Ring-fenced."], to spread into el(...) as children. */
+export function markedLabel(name, text) {
+    return [iconMark(name), " " + text];
 }

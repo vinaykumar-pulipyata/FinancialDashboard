@@ -1,0 +1,21 @@
+<!-- ASK: the shared "are you sure" and "type a value" dialog (js/core/dialog.js: confirmDialog and promptDialog). It replaces the browser's own
+     confirm() and prompt(). Escape, the X and Cancel all answer "no"; only the main button says yes. -->
+<div class="modal-overlay hidden" id="confirmOverlay">
+    <div class="modal modal-sm">
+        <div class="modal-header">
+            <h2 id="confirmTitle">Please confirm</h2>
+            <button class="modal-close" id="confirmClose" type="button" aria-label="Cancel" title="Cancel">&#10005;</button>
+        </div>
+        <div class="modal-body">
+            <p class="confirm-message" id="confirmMessage"></p>
+            <div class="txn-field hidden" id="confirmInputField">
+                <label for="confirmInput" id="confirmInputLabel"></label>
+                <input type="text" id="confirmInput" autocomplete="off">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="confirmCancel" type="button">Cancel</button>
+            <button class="btn btn-primary" id="confirmOk" type="button">Confirm</button>
+        </div>
+    </div>
+</div>

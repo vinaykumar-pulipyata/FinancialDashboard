@@ -2,7 +2,7 @@
 
 The side menu, the three themes and the motion.
 
-[← Back to the README](../../README.md) · [All features](../FEATURES.txt)
+[← Back to the README](../../README.md)
 
 - **Side menu.** A collapsible sidebar down the left side. Open, it lists each action with an icon and a label, **nested under six parent items**; point at a parent and its items open in a flyout beside it (tab into it, or click it on a touch screen, to do the same): Organiser (Reminders, Notes), Categories (Edit / Add categories), Themes (Light, Dark, Color), Data (Backups, Exchange rates, Export to Excel), Account (Screen lock, Change password) and About (the version, and on a line of its own the day it was published). The ☰ button at its top folds it to a narrow bar that shows only the ☰ button, and opens it again; the choice is kept in the browser, and on a window narrower than 900 pixels it starts folded. The page makes room for it, and choosing an item does not fold it.
 
@@ -17,3 +17,10 @@ The side menu, the three themes and the motion.
   or the data changes (hidden amounts only ever show the mask). Switching view settles the new view in after the card
   turns, the calendar slides the way you move months, the sidebar's groups fold, a bar whose value changed slides to its
   new width, a saved transaction lights up briefly and a deleted one folds away. If your computer is set to reduce motion, none of it moves.
+
+- **Design foundation (the "Quiet Ledger" redesign, step 1).** The page is set in **IBM Plex Sans** (the large figures will use IBM Plex Serif), served from the app itself, so it needs no network. Figures use tabular digits, so amounts line up in a column. All three themes are now defined by design tokens (colours, type, spacing, corners, shadows) in `css/tokens.css`; the light theme's accent is a deeper blue, income and over-budget colours are re-tuned for contrast, and the Color theme is a flat mint page (the peach corner is gone). Every icon will come from one SVG sprite instead of emoji. This step changes colours and the font only; no screen has been rearranged yet. Details for developers are in [DEVELOPMENT.md](../DEVELOPMENT.md#design-tokens-fonts-and-icons).
+
+- **Screens.** The dashboard is for desktop, laptop and tablet browsers, **768 pixels wide or more**; it has no phone layout. On a wide monitor the content stays about 1440 pixels wide, centred. On a tablet in portrait the side menu is a narrow rail, and a button on it opens the full menu on top of the page (a later step of the redesign; today the menu folds to a small button below 900 pixels).
+
+- **Dialogs, messages and questions (the "Quiet Ledger" redesign, step 2).** Every popup now behaves the same way for the keyboard and for screen readers: focus goes into it, Tab stays inside it, the page behind cannot be reached, **Escape closes it** (except the first-run password and the screen lock) and focus goes back to where you were. Popups can open on top of each other, and the **screen lock always stays on top** of everything. A long form keeps its title and its Save button in view and scrolls in between. The browser's own "are you sure" boxes are replaced by a dialog in the dashboard's own style: Cancel, the X and Escape all mean no, and a delete puts the focus on Cancel. Messages such as "saved" or a failure appear as small notices at the bottom right: an error stays until you close it, others fade after a few seconds. The small "i" notes open with a click or the keyboard as well as on hover, and the Income | Expense | Transfer and Calendar | Expenses | Income choices work with the arrow keys.
+

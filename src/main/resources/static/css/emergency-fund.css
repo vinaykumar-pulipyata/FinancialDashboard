@@ -3,14 +3,14 @@
 .ef-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; background: var(--surface); }
 
 .ef-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
-.ef-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; }
+.ef-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: var(--fw-semibold); }
 .ef-head .info-tooltip { width: 280px; }
 
 .ef-progress-text { font-size: 13px; color: var(--muted); margin: 6px 0 14px; }
 
 .ef-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
-.ef-tile .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
-.ef-tile .value { font-size: 18px; font-weight: 700; margin-top: 2px; }
+.ef-tile .label { font-size: 11px; font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+.ef-tile .value { font-size: 18px; font-weight: var(--fw-semibold); margin-top: 2px; }
 .ef-tile .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
 .ef-status { display: inline-flex; align-items: center; gap: 6px; }

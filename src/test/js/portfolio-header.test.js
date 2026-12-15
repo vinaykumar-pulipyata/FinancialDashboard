@@ -6,7 +6,7 @@ const { createPage } = require("./harness");
 function page(view) {
     const p = createPage().load("core/constants.js", "core/util.js", "core/tooltip.js", "core/state.js", "core/currency.js", "panels/charts.js",
         "panels/emergency-fund.js", "panels/period-filter.js", "panels/summary.js", "panels/allocation.js", "panels/transaction-tags.js", "core/split-calc.js", "panels/split-form.js", "panels/transaction-form.js",
-        "panels/ledger.js", "panels/portfolio-stats.js", "panels/portfolio.js");
+        "panels/glance-calc.js", "panels/glance-bar.js", "panels/ledger.js", "panels/portfolio-stats.js", "panels/portfolio.js");
     p.run(`function renderAccounts() {} function clientLog() {} transactions = [];
         portfolios.MUTUAL_FUNDS = Object.assign({ configured: true, accountId: 9, kind: "MUTUAL_FUNDS", investedAmount: 0, totalInvested: 0, currentValue: 0,
             gain: 0, gainPercent: null, realizedGain: 0, holdings: [{ id: 1, name: "Small Cap Fund", investedAmount: 0, currentValue: 0, gain: 0, gainPercent: null }] }, ${JSON.stringify(view)});`);

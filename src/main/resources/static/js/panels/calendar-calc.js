@@ -90,3 +90,65 @@ export function heatText(day, mode, dateLabel) {
         lines: [`Total ${word}: ${rupees2(side.total)}`, `Transactions: ${side.count}`, `Average transaction: ${rupees2(side.average)}`, `Level: ${HEAT_WORDS[side.level]}`]
     };
 }
+
+/* ---- The accounts heatmap: which accounts a day used. ----
+   Every transaction counts (a transfer counts for both of its accounts), because the question is where money moved, not how much.
+   An account's colour is its place among the accounts by id, modulo the twelve palette slots, so it never changes from month to month. */
+
+export const ACCOUNT_SLOTS = 12;
+
+/* The palette slot (0..11) of each account id. */
+export function accountSlots(accounts) {
+    const ids = accounts.map(a => a.id).sort((a, b) => a - b);
+    return new Map(ids.map((id, i) => [id, i % ACCOUNT_SLOTS]));
+}
+
+/* Every day of a month: { iso, day, future, used, main } where used is [{ id, name, slot, count }] (most transactions first, then lower id)
+   and main is the first of them or null. month0 counts from 0. */
+export function monthAccounts(transactions, accounts, year, month0, todayIso) {
+    const slots = accountSlots(accounts), names = new Map(accounts.map(a => [a.id, a.name]));
+    const length = new Date(year, month0 + 1, 0).getDate();
+    const key = `${year}-${String(month0 + 1).padStart(2, "0")}-`;
+    const days = [];
+    for (let day = 1; day <= length; day++) {
+        const iso = key + String(day).padStart(2, "0");
+        days.push({ iso, day, future: iso > todayIso, counts: new Map() });
+    }
+    const byIso = new Map(days.map(d => [d.iso, d]));
+    for (const t of transactions) {
+        const d = byIso.get(t.date);
+        if (!d) continue;
+        for (const id of new Set([t.fromAccountId, t.toAccountId].filter(v => v != null))) d.counts.set(id, (d.counts.get(id) || 0) + 1);
+    }
+    return days.map(({ counts, ...d }) => {
+        const used = [...counts].map(([id, count]) => ({ id, name: names.get(id) || "Unknown account", slot: slots.has(id) ? slots.get(id) : 0, count }))
+            .sort((a, b) => b.count - a.count || a.id - b.id);
+        return { ...d, used, main: used.length ? used[0] : null };
+    });
+}
+
+/* The figures above the grid: the accounts used in the month with their transaction counts and days (most used first), and the days with activity. */
+export function accountsSummary(days) {
+    const past = days.filter(d => !d.future);
+    const total = new Map();
+    for (const d of past) for (const u of d.used) {
+        const t = total.get(u.id) || { id: u.id, name: u.name, slot: u.slot, count: 0, days: 0 };
+        t.count += u.count;
+        t.days++;
+        total.set(u.id, t);
+    }
+    const accounts = [...total.values()].sort((a, b) => b.count - a.count || a.id - b.id);
+    const active = past.filter(d => d.used.length).length;
+    return { accounts, activeDays: active, quietDays: past.length - active };
+}
+
+/* The words for a day's tooltip and accessible label: { title, lines } (the accounts are named, so colour is never the only sign). */
+export function accountsText(day, dateLabel) {
+    if (day.future) return { title: dateLabel, lines: ["Not yet"] };
+    if (!day.used.length) return { title: dateLabel, lines: ["No account used"] };
+    return {
+        title: dateLabel,
+        lines: [day.used.length === 1 ? "1 account used" : `${day.used.length} accounts used`]
+            .concat(day.used.map(u => `${u.name}: ${u.count} ${u.count === 1 ? "transaction" : "transactions"}`))
+    };
+}

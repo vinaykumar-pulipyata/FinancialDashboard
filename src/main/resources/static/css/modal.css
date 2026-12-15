@@ -119,7 +119,7 @@
 .txn-kinds .chip[data-kind=TRANSFER] { --kind: var(--accent); --kind-fill: var(--accent-fill); }
 .txn-kinds .chip { color: var(--kind); border-color: var(--kind); }
 .txn-kinds .chip:hover { background: color-mix(in srgb, var(--kind) 12%, transparent); }
-.txn-kinds .chip.active, .txn-kinds .chip.active:hover { background: var(--kind-fill); border-color: var(--kind-fill); color: #fff; }
+.txn-kinds .chip.active, .txn-kinds .chip.active:hover { background: var(--kind-fill); border-color: var(--kind-fill); color: var(--color-on-accent); }
 
 .txn-form input:not([type=checkbox]):not([type=radio]), .txn-form select,
 .wizard input:not([type=checkbox]):not([type=radio]), .wizard select {

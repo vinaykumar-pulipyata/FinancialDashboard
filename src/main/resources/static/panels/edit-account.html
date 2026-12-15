@@ -3,37 +3,37 @@
     <div class="modal txn-transfer">
         <div class="modal-header">
             <h2 id="editAccountTitle">Edit account</h2>
-            <button class="modal-close" id="editAccountClose" title="Close">&#10005;</button>
+            <button class="modal-close" id="editAccountClose" type="button" aria-label="Close" title="Close">&#10005;</button>
         </div>
         <div class="modal-body txn-form">
-            <div class="txn-field"><span>Name</span>
+            <div class="txn-field"><label for="editAccountName">Name</label>
                 <input type="text" id="editAccountName" maxlength="100" autocomplete="off">
             </div>
-            <div class="txn-field"><span id="editOpeningLabel">Opening balance (&#8377;)</span>
+            <div class="txn-field"><label id="editOpeningLabel" for="editOpening">Opening balance (&#8377;)</label>
                 <input type="number" id="editOpening" min="0" step="any">
             </div>
-            <div class="txn-field hidden" id="editPlateRow"><span>Number plate</span>
+            <div class="txn-field hidden" id="editPlateRow"><label for="editPlate">Number plate</label>
                 <input type="text" id="editPlate" maxlength="20" autocomplete="off" placeholder="MH12 AB 1234">
             </div>
-            <div class="txn-field hidden" id="editYearRow"><span>Year bought</span>
+            <div class="txn-field hidden" id="editYearRow"><label for="editYear">Year bought</label>
                 <input type="number" id="editYear" min="1900" step="1" placeholder="2019">
             </div>
-            <div class="txn-field hidden" id="editLimitRow"><span>Credit limit (&#8377;)</span>
+            <div class="txn-field hidden" id="editLimitRow"><label for="editLimit">Credit limit (&#8377;)</label>
                 <input type="number" id="editLimit" min="0" step="any">
             </div>
-            <div class="txn-field hidden" id="editStatementRow"><span>Statement (bill) generated on day of the month (optional)</span>
+            <div class="txn-field hidden" id="editStatementRow"><label for="editStatement">Statement (bill) generated on day of the month (optional)</label>
                 <input type="number" id="editStatement" min="1" max="31" step="1" placeholder="5">
             </div>
-            <div class="txn-field hidden" id="editDueRow"><span>Bill due on day of the month (optional)</span>
+            <div class="txn-field hidden" id="editDueRow"><label for="editDue">Bill due on day of the month (optional)</label>
                 <input type="number" id="editDue" min="1" max="31" step="1" placeholder="21">
             </div>
-            <div class="txn-field hidden" id="editPlanRow"><span>How is it paid?</span>
+            <div class="txn-field hidden" id="editPlanRow"><label for="editPlan">How is it paid?</label>
                 <select id="editPlan">
                     <option value="FIXED">Fixed: the same EMI every month</option>
                     <option value="CUSTOM">Custom: any amount, any time</option>
                 </select>
             </div>
-            <div class="txn-field hidden" id="editEmiRow"><span>Monthly EMI (&#8377;) *</span>
+            <div class="txn-field hidden" id="editEmiRow"><label for="editEmi">Monthly EMI (&#8377;) *</label>
                 <input type="number" id="editEmi" min="0" step="any">
             </div>
             <div class="edit-hint" id="editAccountHint"></div>

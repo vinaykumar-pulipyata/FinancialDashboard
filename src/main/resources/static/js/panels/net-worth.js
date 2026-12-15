@@ -2,29 +2,45 @@
    One series, so one colour and no legend. Only the latest value is written on the chart; hovering or tabbing to a
    month shows a vertical guide and its value, and the table view lists everything. */
 
-import { netWorthSeries, transactions } from "../core/state.js";
+import { netWorthSeries, timeTravel, transactions } from "../core/state.js";
 import { hideTooltip, showTooltip, showTooltipAt } from "../core/tooltip.js";
-import { $, el, replay, rupees, rupees2 } from "../core/util.js";
+import { $, el, growsOnce, rupees, rupees2 } from "../core/util.js";
 import { svgEl } from "./charts.js";
+import { amountsRevealed } from "./summary.js";
 import { periodFrom, periodLabel, periodMonthKeys, periodRange, periodTo } from "./period-filter.js";
 import { wsView } from "./workspace.js";
 
 const NW_H = 300, NW_LEFT = 62, NW_RIGHT = 20, NW_TOP = 40, NW_BOTTOM = 44;
 let nwShowTable = false;
+let nwPlot = null;   // where the drawn points are (x, y per month, the plot's top and floor), so the scrubber's marker can move without redrawing the graph
 let nwChartType = "line";   // line, bar or area
 let nwZoom = "1Y";          // how much history: 1Y, 3Y, 5Y or ALL
 const NW_ZOOM_MONTHS = { "1Y": 12, "3Y": 36, "5Y": 60, "ALL": Infinity };
 const NW_ZOOM_NAMES = { "1Y": "Last 12 months", "3Y": "Last 3 years", "5Y": "Last 5 years", "ALL": "All the history" };
 const NW_MAX_POINTS = 36;   // more months than this are drawn as one point per quarter
 
-/* ₹1,234 / ₹12.5K / ₹3.2L / ₹1.5Cr, in the Indian lakh and crore units. */
-export function compactRupees(n) {
+/* While the amounts are hidden (the eye above the figures) the graph keeps its shape and loses its numbers: bullets stand where they were. */
+const GRAPH_MASK = "₹ ••••••";
+const graphMoney = text => amountsRevealed() ? text : GRAPH_MASK;
+
+/* ₹1,234 / ₹12.5K / ₹3.2L / ₹1.5Cr, in the Indian lakh and crore units. digits is how many decimals to keep (one by default). */
+export function compactRupees(n, digits = 1) {
     const v = Math.abs(n), sign = n < 0 ? "−" : "";
-    const fmt = (x, unit) => `${sign}₹${Math.round(x * 10) / 10}${unit}`;
+    const scale = Math.pow(10, digits);
+    const fmt = (x, unit) => `${sign}₹${Math.round(x * scale) / scale}${unit}`;
     if (v >= 1e7) return fmt(v / 1e7, "Cr");
     if (v >= 1e5) return fmt(v / 1e5, "L");
     if (v >= 1e3) return fmt(v / 1e3, "K");
     return `${sign}₹${Math.round(v)}`;
+}
+
+/* The axis labels for a set of ticks: as few decimals as keep every label different (₹1.1Cr, ₹1.15Cr, ₹1.2Cr, never ₹1.2Cr twice). */
+export function tickLabels(ticks) {
+    for (let digits = 1; digits <= 3; digits++) {
+        const labels = ticks.map(t => compactRupees(t, digits));
+        if (new Set(labels).size === labels.length) return labels;
+    }
+    return ticks.map(t => compactRupees(t, 3));
 }
 
 /* Clean axis ticks. With includeZero they always reach zero (as a bar chart needs). Without it, a line whose values are
@@ -70,9 +86,10 @@ function netWorthSummary(monthly) {
     const steps = monthly.slice(1).map((p, i) => ({ label: p.label, step: Number(p.netWorth) - Number(monthly[i].netWorth) }));
     const best = steps.reduce((a, b) => b.step > a.step ? b : a);
     const worst = steps.reduce((a, b) => b.step < a.step ? b : a);
-    const signed = n => (n < 0 ? "−" : "+") + rupees2(Math.abs(n));
-    box.append(el("strong", { textContent: label + ": " }), `${rupees2(start)} → ${rupees2(end)}, `,
-        el("span", { className: change >= 0 ? "up" : "down", textContent: `${change >= 0 ? "up" : "down"} ${rupees2(Math.abs(change))}${pct}` }),
+    const money = n => graphMoney(rupees2(n));
+    const signed = n => graphMoney((n < 0 ? "−" : "+") + rupees2(Math.abs(n)));
+    box.append(el("strong", { textContent: label + ": " }), `${money(start)} → ${money(end)}, `,
+        el("span", { className: change >= 0 ? "up" : "down", textContent: `${change >= 0 ? "up" : "down"} ${money(Math.abs(change))}${pct}` }),
         `. Best month ${best.label} (${signed(best.step)}), weakest ${worst.label} (${signed(worst.step)}).`);
 }
 
@@ -137,8 +154,8 @@ function netWorthSvg(series, NW_W, isQuarterly = false) {
     const first = series[0];
 
     const svg = svgEl("svg", { class: "nw-chart", viewBox: `0 0 ${NW_W} ${NW_H}`, role: "img",
-        "aria-label": `Net worth by month, from ${first.label} to ${series[lastIndex].label}. ` +
-            `Latest ${rupees(series[lastIndex].netWorth)}.` });
+        "aria-label": `Net worth by month, from ${first.label} to ${series[lastIndex].label}.` +
+            (amountsRevealed() ? ` Latest ${rupees(series[lastIndex].netWorth)}.` : " Amounts are hidden.") });
 
     // A soft wash under the line fades from blue to nothing.
     const defs = svgEl("defs");
@@ -148,15 +165,16 @@ function netWorthSvg(series, NW_W, isQuarterly = false) {
     defs.append(wash);
     svg.append(defs);
 
-    for (const tick of ticks) {
+    const labels = tickLabels(ticks);
+    ticks.forEach((tick, i) => {
         svg.append(svgEl("line", { class: "nw-grid", x1: NW_LEFT, x2: NW_W - NW_RIGHT, y1: y(tick), y2: y(tick) }));
-        svg.append(svgEl("text", { class: "nw-tick", x: NW_LEFT - 8, y: y(tick) + 4 }, compactRupees(tick)));
-    }
+        svg.append(svgEl("text", { class: "nw-tick", x: NW_LEFT - 8, y: y(tick) + 4 }, graphMoney(labels[i])));
+    });
     if (min < 0 && max > 0) {                        // the zero line, when net worth crosses it (bars always sit on it)
         svg.append(svgEl("line", { class: "nw-base", x1: NW_LEFT, x2: NW_W - NW_RIGHT, y1: y(0), y2: y(0) }));
     }
 
-    const grow = true;   // the graph draws itself each time it is drawn: opening the view, a new zoom or chart type
+    const grow = growsOnce(`nw-${nwChartType}-${nwZoom}`);   // the graph draws itself the first time for a chart type and span; a redraw (the eye, new data) does not replay it
     const bars = nwChartType === "bar";
     const points = values.map((v, i) => `${xAt(i)} ${y(v)}`);
     if (!bars) {
@@ -185,9 +203,9 @@ function netWorthSvg(series, NW_W, isQuarterly = false) {
 
         // A wide invisible target around each month, so it is easy to point at.
         const hit = svgEl("rect", { class: "nw-hit", x: NW_LEFT + band * i, y: NW_TOP - 8, width: band, height: plotH + 16,
-            tabindex: "0", "aria-label": `${p.label}: net worth ${rupees(v)}` });
-        const tip = { value: rupees(v), name: isQuarterly ? "Quarter ending " + p.label : p.label,
-            notes: [`Assets ${rupees2(p.assets)} · Liabilities ${rupees2(p.liabilities)}`] };
+            tabindex: "0", "aria-label": amountsRevealed() ? `${p.label}: net worth ${rupees(v)}` : `${p.label}: amounts are hidden` });
+        const tip = { value: graphMoney(rupees(v)), name: isQuarterly ? "Quarter ending " + p.label : p.label,
+            notes: amountsRevealed() ? [`Assets ${rupees2(p.assets)} · Liabilities ${rupees2(p.liabilities)}`] : [] };
         hit.addEventListener("pointermove", e => showTooltip(tip, e.clientX, e.clientY));
         hit.addEventListener("pointerleave", hideTooltip);
         hit.addEventListener("focus", () => showTooltipAt(hit, tip));
@@ -211,14 +229,49 @@ function netWorthSvg(series, NW_W, isQuarterly = false) {
         }
     });
 
+    // The time scrubber's marker: a line and a ring at the month it is on. moveScrubMarker() draws it, here and whenever the handle moves.
+    nwPlot = { svg, months: series.map(p => p.month), xs: series.map((_, i) => xAt(i)), ys: values.map(v => y(v)), top: NW_TOP, floor };
+    moveScrubMarker();
+
     // Only the latest value is written on the chart, in a small pill above its point.
-    const text = compactRupees(values[lastIndex]);
+    const text = graphMoney(compactRupees(values[lastIndex]));
     const pillW = text.length * 7.4 + 18, pillH = 22;
     const pillX = Math.min(Math.max(xAt(lastIndex) - pillW / 2, NW_LEFT), NW_W - NW_RIGHT - pillW);
     const pillY = Math.max(y(Math.max(values[lastIndex], 0) || values[lastIndex]) - pillH - 12, 2);
     svg.append(svgEl("rect", { class: "nw-pill" + (values[lastIndex] < 0 ? " neg" : ""), x: pillX, y: pillY, width: pillW, height: pillH, rx: 11 }));
     svg.append(svgEl("text", { class: "nw-pill-text", x: pillX + pillW / 2, y: pillY + 15 }, text));
     return svg;
+}
+
+/* Puts the scrubber's marker (a dashed line and a ring, one group) at the month it is on, or fades it out at today. The group is kept: it fades in where it
+   belongs, glides to the next month as the handle moves (css/scrubber.css) and fades out, so nothing pops or is redrawn. It is the last point drawn at or before
+   the month when the graph shows quarters. Returns false when no graph is drawn (then renderNetWorth is needed). */
+export function moveScrubMarker() {
+    if (!nwPlot || !nwPlot.svg.isConnected) return false;
+    const { svg, months, xs, ys, top, floor } = nwPlot;
+    let marker = svg.querySelector(".nw-scrub-marker");
+    let at = -1;
+    if (timeTravel != null) months.forEach((m, i) => { if (m <= timeTravel) at = i; });
+    if (!marker) {
+        if (at < 0) return true;   // nothing to show and nothing to fade out
+        marker = svgEl("g", { class: "nw-scrub-marker" });
+        marker.append(svgEl("line", { class: "nw-scrub-line", x1: 0, x2: 0, y1: top, y2: floor }), svgEl("circle", { class: "nw-scrub-dot", cx: 0, cy: 0, r: 8 }));
+        svg.append(marker);
+    }
+    if (at < 0) {
+        marker.classList.remove("on");
+        return true;
+    }
+    const entering = !marker.classList.contains("on");
+    if (entering) marker.classList.add("jump");   // it appears where it belongs, it does not slide in from the corner
+    marker.style.transform = `translateX(${xs[at]}px)`;
+    marker.querySelector(".nw-scrub-dot").style.transform = `translateY(${ys[at]}px)`;
+    if (entering) {
+        void marker.getBoundingClientRect();
+        marker.classList.remove("jump");
+        marker.classList.add("on");
+    }
+    return true;
 }
 
 /* The months as a table, a block per year, newest first. The latest year is open; click an older one to open it. */
@@ -234,15 +287,15 @@ function netWorthTable(series) {
     for (const [year, rows] of [...byYear].reverse()) {
         const section = el("details", { open: first || byYear.size === 1 },
             el("summary", {}, el("span", { textContent: year }),
-                el("span", { className: "sub", textContent: `${rows.length} ${rows.length === 1 ? "month" : "months"} · ends at ${rupees(rows[rows.length - 1].netWorth)}` })));
+                el("span", { className: "sub", textContent: `${rows.length} ${rows.length === 1 ? "month" : "months"} · ends at ${graphMoney(rupees(rows[rows.length - 1].netWorth))}` })));
         const table = el("table", { className: "chart-table" });
         table.append(el("thead", {}, el("tr", {}, el("th", { textContent: "Month" }),
             el("th", { className: "num", textContent: "Net worth" }), el("th", { className: "num", textContent: "Assets" }),
             el("th", { className: "num", textContent: "Liabilities" }))));
         const body = el("tbody");
         for (const p of [...rows].reverse()) {
-            body.append(el("tr", {}, el("td", { textContent: p.label }), el("td", { className: "num", textContent: rupees(p.netWorth) }),
-                el("td", { className: "num", textContent: rupees(p.assets) }), el("td", { className: "num", textContent: rupees(p.liabilities) })));
+            body.append(el("tr", {}, el("td", { textContent: p.label }), el("td", { className: "num", textContent: graphMoney(rupees(p.netWorth)) }),
+                el("td", { className: "num", textContent: graphMoney(rupees(p.assets)) }), el("td", { className: "num", textContent: graphMoney(rupees(p.liabilities)) })));
         }
         table.append(body);
         section.append(table);
@@ -266,12 +319,6 @@ function showNetWorthFace(face) {
         chip.classList.toggle("active", on);
         chip.setAttribute("aria-pressed", String(on));
     }
-    // Start the drawing when the face is about half way round, so it is seen from the start.
-    setTimeout(() => {
-        if (nwFace !== face) return;
-        if (face === "allocation") document.querySelectorAll("#nwAllocation .donut").forEach(ring => replay(ring, "sweep"));
-        else renderNetWorth();
-    }, 250);
 }
 
 export function initNetWorth() {
@@ -298,4 +345,6 @@ export function initNetWorth() {
         resizeTimer = setTimeout(() => { if (wsView === "networth") renderNetWorth(); }, 150);
     });
     $("nwTableToggle").addEventListener("click", () => { nwShowTable = !nwShowTable; renderNetWorth(); });
+    // The eye above the figures also covers the graph; this listener must run after initSummary's, which flips the setting.
+    $("nwEye").addEventListener("click", () => renderNetWorth());
 }

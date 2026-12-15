@@ -2,9 +2,10 @@
 
 import { refreshData } from "../core/refresh.js";
 import { accounts, emergencyFund, ledger } from "../core/state.js";
-import { $, api, el, growsOnce, rupees2, setBarWidth } from "../core/util.js";
+import { $, api, el, iconMark, growsOnce, markedLabel, rupees2, setBarWidth } from "../core/util.js";
 import { openEditAccount } from "./edit-account.js";
 import { fenceBanner } from "./ring-fence.js";
+import { infoTag } from "../core/popover.js";
 
 export const monthYear = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { month: "short", year: "numeric" });
 
@@ -20,10 +21,8 @@ export function efTile(label, value, sub) {
 }
 
 function efInfoTip() {
-    return el("span", { className: "info-tag", tabIndex: 0 }, "i",
-        el("span", { className: "info-tooltip",
-            textContent: "A cushion for job loss, medical bills or urgent repairs. Essential expenses are what you must pay " +
-                "even with no income. Runway is how many months the fund would cover them." }));
+    return infoTag("A cushion for job loss, medical bills or urgent repairs. Essential expenses are what you must pay " +
+        "even with no income. Runway is how many months the fund would cover them.");
 }
 
 /* Runway status: always a word beside the colour, never colour alone. */
@@ -37,14 +36,14 @@ export function emergencyCard() {
     const f = emergencyFund;
     const card = el("div", { className: "ef-card" });
     const head = el("div", { className: "ef-head" },
-        el("div", { className: "ef-title" }, "🛟 Emergency Fund", efInfoTip()));
+        el("div", { className: "ef-title" }, markedLabel("life-buoy", "Emergency Fund"), efInfoTip()));
     const open = el("button", { className: "btn " + (f.configured ? "btn-secondary" : "btn-primary"),
         textContent: f.configured ? "Settings" : "Set up" });
     open.addEventListener("click", openEmergencySetup);
     if (f.configured && f.ringFenced) {
         // Ring-fenced: nothing to change or look at until it is released, so no buttons here.
     } else if (f.configured) {
-        const edit = el("button", { className: "icon-btn row-edit", textContent: "✏️" });
+        const edit = el("button", { className: "icon-btn row-edit" }, iconMark("pencil"));
         edit.title = "Edit the account's name and balance";
         edit.setAttribute("aria-label", "Edit the Emergency Fund account");
         edit.addEventListener("click", () => openEditAccount(accounts.find(a => a.id === f.accountId)));

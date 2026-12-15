@@ -1,10 +1,11 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createPage } = require("./harness");
+const { hasIcon } = require("./icon-helper");
 
 /* Your own reminders: the Coming up bar, the Calendar and the form. Dates are built from the real clock where the bar uses it. */
 function page() {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/net-worth.js", "panels/period-filter.js",
+    const p = createPage().load("core/constants.js", "core/icons.js", "core/util.js", "core/state.js", "core/currency.js", "panels/net-worth.js", "panels/period-filter.js",
         "panels/insights-calc.js", "panels/budget-calc.js", "panels/my-reminders.js", "panels/reminders.js", "panels/calendar.js");
     p.run(`var calls = [], refreshed = 0, wsView = "calendar";
         function showWorkspaceView() {}
@@ -33,9 +34,9 @@ test("open reminders are due: today, soon and late for as long as it takes; late
     assert.ok(!p.run("upcomingDues()").some(i => i.name === "Old bill"), "the Ledger rule is unchanged");
 });
 
-test("a reminder reads with a bell, its day and when", () => {
+test("a reminder reads with its kind, its day and when", () => {
     const p = page();
-    assert.match(p.run(`reminderText({ kind: "reminder", name: "Call the CA", date: "2026-10-14", days: 2 })`), /^🔔 Call the CA \(Wed,? 14 Oct, in 2 days\)$/);
+    assert.match(p.run(`reminderText({ kind: "reminder", name: "Call the CA", date: "2026-10-14", days: 2 })`), /^Reminder: Call the CA \(Wed,? 14 Oct, in 2 days\)$/);
     assert.match(p.run(`reminderText({ kind: "reminder", name: "Call the CA", date: "2026-10-09", days: -3 })`), /3 days late\)$/);
 });
 
@@ -80,7 +81,7 @@ test("ticking in the bar marks it done on the server; a failed save puts the tic
     await flush();
     assert.deepEqual(p.run("calls"), [{ path: "/api/reminders/4/done", method: "PUT", body: { done: false } }], "unticking reopens it");
 
-    p.run(`calls = []; function api() { return Promise.reject(new Error("boom")); }; var alerted = null; alert = m => { alerted = m; }`);
+    p.run(`calls = []; function api() { return Promise.reject(new Error("boom")); }; var alerted = null; toastError = m => { alerted = m; }`);
     box.checked = true;
     box.fire("change");
     await flush();
@@ -178,10 +179,10 @@ test("editing fills the form, saves with PUT, and Delete asks first", async () =
     await p.raw("saveReminder()");
     assert.deepEqual(p.run("calls"), [{ path: "/api/reminders/9", method: "PUT", body: { date: "2031-03-10", title: "Call the CA about GST", repeat: "NONE" } }]);
 
-    p.run(`calls = []; openReminderForm(${reminder(9, "2031-03-10", "Call the CA")}); confirm = () => false`);
+    p.run(`calls = []; openReminderForm(${reminder(9, "2031-03-10", "Call the CA")}); confirmDialog = async () => false`);
     await p.raw("deleteReminder()");
     assert.deepEqual(p.run("calls"), [], "declined: nothing deleted");
-    p.run("confirm = () => true");
+    p.run("confirmDialog = async () => true");
     await p.raw("deleteReminder()");
     assert.deepEqual(p.run("calls"), [{ path: "/api/reminders/9", method: "DELETE" }]);
 });
@@ -211,11 +212,11 @@ test("each reminder in a day has a Delete button that asks first, then deletes a
         calSelected = "2031-03-10"; renderCalendar()`);
     const buttons = p.node("calDay").find(n => n.className === "reminder-delete");
     assert.equal(buttons.length, 2, "open and done ones can both be deleted");
-    p.run("confirm = () => false");
+    p.run("confirmDialog = async () => false");
     buttons[0].fire("click");
     await flush();
     assert.deepEqual(p.run("calls.filter(c => c.method === 'DELETE')"), [], "declined: nothing deleted");
-    p.run("confirm = () => true");
+    p.run("confirmDialog = async () => true");
     buttons[0].fire("click");
     await flush();
     assert.deepEqual(p.run("calls.filter(c => c.method === 'DELETE')"), [{ path: "/api/reminders/1", method: "DELETE" }]);
@@ -290,7 +291,8 @@ test("the bar shows a yearly reminder only in the week before, never late, with 
     const rows = bar.find(n => n.tag === "button");
     assert.equal(rows.length, 2, "yesterday's is next year's, and the far one is out of the window");
     assert.deepEqual(rows.map(b => b.className), ["reminder-item today", "reminder-item"]);
-    assert.match(rows[0].allText, /^🔁 Today · 30 years/);
+    assert.match(rows[0].allText, /^ Today · 30 years/);
+    assert.ok(hasIcon(rows[0], "repeat"), "a repeating reminder wears the repeat mark");
     assert.match(rows[0].allText, /today$/);
     assert.match(rows[1].allText, /in 3 days$/);
     assert.equal(bar.find(n => n.tag === "input").length, 2, "a tick box for each day");
@@ -366,8 +368,8 @@ test("the bar lists a weekly or monthly reminder from 7 days before, with the re
     const rows = p.node("remindersBar").find(n => n.tag === "button");
     assert.equal(rows.length, 2, "the far monthly one is not listed");
     const names = rows.map(b => b.allText);
-    assert.ok(names.some(t => t.startsWith("🔁 Weekly soon") && /in 2 days$/.test(t)), names.join("|"));
-    assert.ok(names.some(t => t.startsWith("🔁 Monthly today") && /today$/.test(t)), names.join("|"));
+    assert.ok(names.some(t => t.startsWith(" Weekly soon") && /in 2 days$/.test(t)), names.join("|"));
+    assert.ok(names.some(t => t.startsWith(" Monthly today") && /today$/.test(t)), names.join("|"));
     assert.ok(!names.some(t => t.includes("Monthly far")), "15 days away is outside the week");
     assert.ok(names.every(t => !t.includes("late")));
 });

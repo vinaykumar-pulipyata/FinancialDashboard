@@ -62,3 +62,28 @@ import-review/
 __pycache__/
 *.pyc
 .DS_Store
+
+# Installed AI skills (impeccable, ui-ux-pro-max, frontend-design, ...)
+.claude/skills/
+skills-lock.json
+.github/hooks/impeccable.json
+
+# Visual QA tool (tools/visual): its packages and the screenshots it writes stay on this computer
+tools/visual/node_modules/
+tools/visual/out/
+
+# Disabled project skills (moved out of .claude/skills, see .claude/skills-manifest.md)
+.claude/skills-disabled/
+
+# Recorded demo API answers used by the design prototypes (demo data; stay on this computer)
+tools/visual/fixtures/
+.claude/skills-manifest.md
+.impeccable/config.json
+dashboard-audit.txt
+*.txt
+CLAUDE.md
+*.md
+*.md
+CLAUDE.md
+!src/main/resources/static/fonts/LICENSE.txt
+!src/main/resources/static/icons/LICENSE.txt

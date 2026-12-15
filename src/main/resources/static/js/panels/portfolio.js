@@ -2,24 +2,29 @@
    amount and a current value (typed in by hand); the gain or loss is worked out. All actions are buttons at the top of
    the card: Add, Invest and Withdraw; each row has a pencil to edit it (name, quantity, invested, current value) or remove it. The dialog is the Ledger's, reused. */
 
+import { glanceBar } from "./glance-bar.js";
+import { portfolioGlance } from "./glance-calc.js";
 import { refreshData } from "../core/refresh.js";
 import { accounts, portfolios, transactions } from "../core/state.js";
-import { api, el, isoDay, rupees2 } from "../core/util.js";
+import { api, el, iconMark, isoDay, markedLabel, rupees2 } from "../core/util.js";
 import { renderAccounts } from "./accounts.js";
 import { allocationSlices, drawAllocation } from "./allocation.js";
 import { cents, dlg, ledgerFail, num, numberInput, openLedgerDialog, runLedger } from "./ledger.js";
 import { inPeriod, periodIn } from "./period-filter.js";
 import { portfolioStatsView, psView } from "./portfolio-stats.js";
 import { field } from "./transaction-form.js";
+import { toastError } from "../core/toast.js";
+import { confirmDialog } from "../core/dialog.js";
+import { infoTag } from "../core/popover.js";
 
 export const PORTFOLIO_KINDS = {
-    MUTUAL_FUNDS: { label: "Mutual Funds", icon: "📈", one: "fund", add: "Add fund", qty: "Units",
+    MUTUAL_FUNDS: { label: "Mutual Funds", icon: "trending-up", one: "fund", add: "Add fund", qty: "Units",
         about: "Your mutual funds in one place. Type in what each fund is worth now and the gain or loss is worked out " +
             "from what you put in. Its total counts towards your net worth.",
         intro: "Keep your mutual funds together. For each fund, note what you put in and what it is worth now, " +
             "and see your gain or loss. Set up asks for your first fund.",
         placeholder: "Nifty 50 index fund" },
-    SHARES: { label: "Shares", icon: "💹", one: "share", add: "Add share", qty: "Qty", dividends: true,
+    SHARES: { label: "Shares", icon: "bar-chart", one: "share", add: "Add share", qty: "Qty", dividends: true,
         about: "Your shares in one place. Type in what each holding is worth now and the gain or loss is worked out " +
             "from what you put in. Its total counts towards your net worth.",
         intro: "Keep your shares together. For each company, note what you put in and what it is worth now, " +
@@ -57,8 +62,7 @@ function gainText(gain, percent) {
 export const gainClass = gain => Number(gain) > 0 ? "up" : Number(gain) < 0 ? "down" : "";
 
 function portfolioInfoTip(kind) {
-    return el("span", { className: "info-tag", tabIndex: 0 }, "i",
-        el("span", { className: "info-tooltip", textContent: PORTFOLIO_KINDS[kind].about }));
+    return infoTag(PORTFOLIO_KINDS[kind].about);
 }
 
 /* Counts as set up once it has a holding. Until then the card keeps offering Set up. */
@@ -75,7 +79,7 @@ async function setUpPortfolio(kind) {
         }
         openHoldingDialog(kind);
     } catch (e) {
-        alert(e.message);
+        toastError(e.message);
     }
 }
 
@@ -83,7 +87,7 @@ export function portfolioCard(kind) {
     const p = portfolios[kind], cfg = PORTFOLIO_KINDS[kind];
     const card = el("div", { className: "ef-card portfolio-card" });
     const head = el("div", { className: "ef-head" },
-        el("div", { className: "ef-title" }, `${cfg.icon} ${cfg.label}`, portfolioInfoTip(kind)));
+        el("div", { className: "ef-title" }, markedLabel(cfg.icon, cfg.label), portfolioInfoTip(kind)));
     card.append(head);
     // Total invested sits beside the heading once the card is set up.
     const titleBox = head.children[0];
@@ -145,6 +149,8 @@ export function portfolioCard(kind) {
         " · Current value ", el("strong", { textContent: rupees2(p.currentValue) }),
         " · Gain ", el("strong", { className: "gain " + gainClass(p.gain), textContent: gainText(p.gain, p.gainPercent) }),
         expanded ? "" : ` · ${p.holdings.length} ${p.holdings.length === 1 ? cfg.one : cfg.one + "s"}`));
+    const glance = glanceBar(portfolioGlance(p), "portfolio-" + kind);   // one bar, one sentence: what the money is worth against what went in
+    if (glance) card.append(glance);
     if (expanded) {   // collapsed: the header, buttons and totals are enough
         if (view === "stats") card.append(portfolioStatsView(kind));
         else if (view === "allocation") card.append(portfolioAllocationView(kind));
@@ -181,7 +187,7 @@ function holdingRow(h, kind) {
         : h.name;
     const gain = Number(h.gain), trend = gainClass(h.gain);
     const arrow = gain > 0 ? "▲ " : gain < 0 ? "▼ " : "";
-    const pencil = el("button", { className: "icon-btn", type: "button", textContent: "✏️", title: `Edit this ${cfg.one}` });
+    const pencil = el("button", { className: "icon-btn", type: "button", title: `Edit this ${cfg.one}` }, iconMark("pencil"));
     pencil.setAttribute("aria-label", `Edit ${h.name}`);
     pencil.addEventListener("click", () => openEditHoldingDialog(kind, h.id));
     return el("div", { className: "holding-row pf-holding" },
@@ -253,7 +259,7 @@ export function isInvestment(t) {
 }
 
 export function investmentDelete(t) {
-    const button = el("button", { className: "icon-btn", type: "button", textContent: "🗑️", title: "Delete this investment and return the money" });
+    const button = el("button", { className: "icon-btn", type: "button", title: "Delete this investment and return the money" }, iconMark("trash"));
     button.setAttribute("aria-label", "Delete this investment and return the money to the account it came from");
     button.addEventListener("click", () => {
         const kind = investedKind(t);
@@ -264,12 +270,12 @@ export function investmentDelete(t) {
 }
 
 async function confirmInvestmentDelete(kind, t, fundId) {
-    if (!confirm(`Delete this investment of ${rupees2(t.amount)}? The money goes back to the account it came from, and Total invested and the fund's invested amount come down by the same amount.`)) return;
+    if (!(await confirmDialog({ title: "Delete investment?", message: `Delete this investment of ${rupees2(t.amount)}? The money goes back to the account it came from, and Total invested and the fund's invested amount come down by the same amount.`, confirmLabel: "Delete", danger: true }))) return;
     try {
         await api(`/api/portfolios/${kind}/investments/${t.id}` + (fundId ? `?fundId=${fundId}` : ""), { method: "DELETE" });
         await refreshData();
     } catch (e) {
-        alert(e.message);
+        toastError(e.message);
     }
 }
 

@@ -8,6 +8,7 @@ import { refreshData } from "../core/refresh.js";
 import { accounts, allCategories, debtEmis } from "../core/state.js";
 import { $, api, el, flashOnNext, rupees } from "../core/util.js";
 import { accountSelect, closeTransaction, EARN_INTO_TYPES, field, showTxnKinds, txn } from "./transaction-form.js";
+import { confirmDialog } from "../core/dialog.js";
 
 /* An expense that names a To account is a payment towards a liability. */
 export function isLiabilityPayment(t) {
@@ -51,12 +52,12 @@ export async function openLiabilityPayment(liability, existing = null) {
 }
 
 /* Warns when more is paid than is owed. The user can still go ahead. */
-function confirmOverpayment(liability, amount) {
+async function confirmOverpayment(liability, amount) {
     let owed = Number(liability.balance);
     const e = txn.editing;
     if (e && e.toAccountId === liability.id) owed += Number(e.amount);   // its own earlier amount no longer counts
     if (amount <= owed) return true;
-    return confirm(`${liability.name} only has ${rupees(Math.max(owed, 0))} owed. Save anyway?`);
+    return confirmDialog({ title: "Save anyway?", message: `${liability.name} only has ${rupees(Math.max(owed, 0))} owed. Save anyway?`, confirmLabel: "Save anyway" });
 }
 
 export async function saveLiabilityPayment() {
@@ -68,7 +69,7 @@ export async function saveLiabilityPayment() {
     if (!f.account.value) { error.textContent = "Choose the account you pay from."; return; }
     const category = allCategories.find(c => c.systemKey === LIABILITY_PAYMENT_KEY);
     if (!category) { error.textContent = "The Liability Payments category is missing. Reload the page."; return; }
-    if (!confirmOverpayment(liability, amount)) return;
+    if (!(await confirmOverpayment(liability, amount))) return;
     const body = {
         date: f.date.value, kind: "EXPENSE", amount, fee: null, categoryId: category.id, borrowerId: null,
         fromAccountId: Number(f.account.value), toAccountId: liability.id,

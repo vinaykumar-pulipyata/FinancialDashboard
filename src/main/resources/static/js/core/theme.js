@@ -60,3 +60,16 @@ function initTheme() {
 }
 
 applyTheme(savedTheme() || systemTheme());
+
+/* The sidebar's state (header-menu.js keeps it up to date afterwards) is on the page from the first paint too, so the page's left padding does not animate from the
+   wrong width while the dashboard loads (that moved the whole Calendar at tablet widths: P1-4R5, layout shift). The same rule as header-menu.js. */
+(function applySidebarEarly() {
+    try {
+        let saved = null;
+        try { saved = localStorage.getItem("sidebar"); } catch (e) { saved = null; }
+        const state = saved === "open" || saved === "collapsed" ? saved : (window.innerWidth && window.innerWidth < 900 ? "collapsed" : "open");
+        document.documentElement.dataset.sidebar = state;
+    } catch (e) {
+        // the menu script sets it later
+    }
+})();

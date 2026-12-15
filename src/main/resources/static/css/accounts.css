@@ -6,7 +6,7 @@
 
     font-size: 11px;
 
-    font-weight: 700;
+    font-weight: var(--fw-semibold);
 
     text-transform: uppercase;
 
@@ -18,20 +18,20 @@
 /* Each level has its own colour so the sections are easy to tell apart. The "Level N" label always says which it is,
    so colour is never the only cue. */
 .level-group {
-    --lv: #7b8794;
-    margin-bottom: 18px; padding: 14px 16px 6px;
-    border-radius: 12px; border-left: 5px solid var(--lv);
+    --lv: var(--level-0);
+    margin-bottom: 18px; padding: 13px 15px 5px 20px;   /* with the 1px border the content sits where it did with the old 5px bar on the left */
+    border-radius: 12px; border: 1px solid color-mix(in srgb, var(--lv) 40%, var(--border));
     background: color-mix(in srgb, var(--lv) 7%, transparent);
 }
-.level-1 { --lv: #0a84ff; }
-.level-2 { --lv: #00a86b; }
-.level-3 { --lv: #7c5cff; }
-.level-4 { --lv: #e08a00; }
-.level-5 { --lv: #0fa3b1; }
-.level-6 { --lv: #e5484d; }
-.level-7 { --lv: #7b8794; }
+.level-1 { --lv: var(--level-1); }
+.level-2 { --lv: var(--level-2); }
+.level-3 { --lv: var(--level-3); }
+.level-4 { --lv: var(--level-4); }
+.level-5 { --lv: var(--level-5); }
+.level-6 { --lv: var(--level-6); }
+.level-7 { --lv: var(--level-0); }
 .level-group .flow-level-label { color: color-mix(in srgb, var(--lv) 72%, black); }
-.level-group .level-add { background: var(--lv); border-color: var(--lv); color: #fff; }
+.level-group .level-add { background: var(--lv); border-color: var(--lv); color: var(--color-on-accent); }
 .level-group .level-add:hover { filter: brightness(1.08); }
 
 
@@ -59,7 +59,7 @@
 
 .account-row .type { color: var(--muted); font-size: 12px; margin-left: 8px; }
 
-.account-row .amount { font-weight: 700; color: var(--accent); }
+.account-row .amount { font-weight: var(--fw-semibold); color: var(--accent); }
 
 .account-row .amount.liability { color: var(--red); }
 
@@ -93,25 +93,46 @@
 /* The Accounts view: a wall of coloured tiles, one per level (the colour comes from .level-N above). */
 .level-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
 .level-tile { display: flex; flex-direction: column; gap: 4px; min-height: 190px; padding: 24px 26px; border: none; border-radius: 18px;
-    text-align: left; cursor: pointer; font-family: inherit; color: #fff;
+    text-align: left; cursor: pointer; font-family: inherit; color: var(--color-on-accent);
     background: color-mix(in srgb, var(--lv) 72%, black); box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
-    transition: transform .15s ease, box-shadow .15s ease; }
-.level-tile:hover, .level-tile:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0, 0, 0, .2); outline: none; }
+    transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
+.level-tile:hover, .level-tile:focus-visible { box-shadow: 0 10px 24px rgba(0, 0, 0, .2); }
+.level-tile:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }   /* the lift that used to say "this one" is gone, so the keyboard gets a ring */
 .level-tile { position: relative; }
 .lt-info { position: absolute; top: 14px; right: 16px; font-size: 18px; line-height: 1; opacity: .85; cursor: help; }
 .lt-info:hover { opacity: 1; }
 .lt-tip { display: none; position: absolute; top: 26px; right: 0; width: 230px; padding: 10px 12px; border-radius: 10px; z-index: 5;
-    background: #1f2937; color: #fff; font-size: 13px; font-weight: 400; line-height: 1.4; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
+    background: var(--tooltip-bg); color: var(--color-on-accent); font-size: 13px; font-weight: 400; line-height: 1.4; box-shadow: 0 8px 20px rgba(0, 0, 0, .3); }
 .lt-info:hover .lt-tip, .level-tile:focus-visible .lt-tip { display: block; }
-.lt-num { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; opacity: .9; }
-.lt-name { font-size: 24px; font-weight: 700; }
-.lt-total { margin-top: auto; font-size: 34px; font-weight: 700; }
+.lt-num { font-size: 14px; font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: .6px; opacity: .9; }
+.lt-name { font-size: 24px; font-weight: var(--fw-semibold); }
+.lt-total { margin-top: auto; font-size: var(--t-figure); line-height: var(--lh-figure); font-weight: var(--fw-semibold); }
 .lt-sub { font-size: 12px; opacity: .92; }   /* the market value and the gain or loss, small, under the big total invested */
 .lt-count { font-size: 14px; opacity: .9; }
 .level-back { margin-bottom: 12px; }
 
 /* The Investments level's head: total invested in big type, current value and the gain or loss small. */
 .level-market { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 4px 0 10px; }
-.level-market-big { font-size: 24px; font-weight: 700; }
+.level-market-big { font-size: 24px; font-weight: var(--fw-semibold); }
 .level-fenced { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
 .level-market-small { font-size: 13px; color: var(--muted); }
+
+/* Phase E1: a tile shows how its level moved. The pill is words (▲ / ▼ and "this month"), so colour is never the only cue; the sparkline has
+   no numbers and sits at the right of the total. */
+.lt-foot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.lt-pill { font-size: var(--t-micro); font-weight: var(--fw-semibold); padding: 1px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); white-space: nowrap; }
+.lt-pill.bad { background: rgba(0, 0, 0, 0.28); }
+.lt-foot { position: relative; }
+.lt-spark { position: absolute; right: 0; top: -3px; width: 84px; height: 22px; opacity: 0.9; pointer-events: none; }
+.lt-spark polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+
+/* Phase M: moving the time scrubber changes no layout. A tile always has the same parts; in the past (.in-past) the line, the market line and the month pill fade
+   out and the "Today" pill fades in over the same place (the pills share one grid cell). */
+.lt-pills { display: inline-grid; flex: 0 0 100%; }   /* the pill always has its own line under the count, so the sparkline at the right of the count never crosses it */
+.lt-pills > .lt-pill { grid-area: 1 / 1; justify-self: start; }
+.lt-pill.past { opacity: 0; }
+.level-tile.in-past .lt-pill.past { opacity: 1; }
+.level-tile.in-past .lt-pill.trend, .level-tile.in-past .lt-spark, .level-tile.in-past .lt-sub { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .lt-pill, .lt-spark, .lt-sub { transition: opacity var(--dur-base) var(--ease-out); }
+}

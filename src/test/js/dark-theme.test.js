@@ -5,30 +5,18 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { STATIC } = require("./harness");
+const { css, block, variables, own, light, dark, colour, contrast } = require("./theme-vars");
 
-const css = f => fs.readFileSync(path.join(STATIC, "css", f), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-const base = css("base.css");
-
-function block(source, selector) {
-    const start = source.indexOf(selector + " {");
-    assert.ok(start >= 0, `no ${selector} block`);
-    return source.slice(start, source.indexOf("}", start));
-}
-const variables = text => Object.fromEntries([...text.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)].map(m => [m[1], m[2].trim()]));
-
-const light = variables(block(base, ":root"));
-const dark = variables(block(base, ':root[data-theme="dark"]'));
-
-function luminance(hex) {
-    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255)
-        .map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+/* The colours are design tokens in tokens.css (Light and Dark) and color-theme.css (Color); the older names in base.css point at them.
+   theme-vars.js follows every var() to its value, so the assertions below are about what is on the page. */
 
 test("every colour the light theme defines is also defined for the dark theme, unless it is meant to stay the same", () => {
-    const sameInBoth = new Set(["--accent-fill", "--green-fill", "--red-fill"]);   // fills under white text keep their values
-    const forgotten = Object.keys(light).filter(name => !(name in dark) && !sameInBoth.has(name));
+    // fills under white text: the older names are aliases that follow their token, and the token for the dark accent fill is set in the dark block
+    const sameInBoth = new Set(["--accent-fill", "--green-fill", "--red-fill", "--color-on-accent", "--color-pos-fill", "--color-neg-fill",
+        // P1-1: the same in both themes (set once in the Light block): blur, saturation and the two ambient fields
+        "--glass-blur", "--glass-blur-soft", "--glass-saturate", "--field-dark", "--field-light"]);
+    const notColours = /^--(space|radius|border-width|font|fw|t|lh|tracking|z|layout|gutter|topbar|bottombar|nav-w|dur|ease|shadow-0|focus-ring|control-h|touch-target)(-|$)/;   // sizes, type and motion: the same in both
+    const forgotten = Object.keys(own.light).filter(name => !(name in own.dark) && !sameInBoth.has(name) && !notColours.test(name));
     assert.deepEqual(forgotten, []);
 });
 
@@ -40,11 +28,10 @@ test("the text colours are readable on the dark page and card (4.5:1)", () => {
     }
 });
 
-test("fills that carry white text are dark enough for it in both themes (4.5:1)", () => {
-    for (const theme of [light, { ...light, ...dark }]) {   // the dark theme inherits what it does not redefine
+test("fills that carry white text are dark enough for it in every theme (4.5:1)", () => {
+    for (const [theme, vars] of [["light", light], ["dark", dark], ["color", colour]]) {
         for (const name of ["--accent-fill", "--green-fill", "--red-fill"]) {
-            const value = theme[name].startsWith("var(") ? light[theme[name].slice(4, -1)] : theme[name];
-            assert.ok(contrast("#ffffff", value) >= 4.5, `white on ${name} ${value}: ${contrast("#ffffff", value).toFixed(2)}`);
+            assert.ok(contrast("#ffffff", vars[name]) >= 4.5, `${theme}: white on ${name} ${vars[name]}: ${contrast("#ffffff", vars[name]).toFixed(2)}`);
         }
     }
 });
@@ -58,12 +45,12 @@ test("the light theme's own text colours are still readable on its surface", () 
 test("the chart colours for the dark theme are the five that passed the data-viz validator on #171d26", () => {
     const palette = variables(block(css("charts.css"), ':root[data-theme="dark"]'));
     assert.equal(dark["--surface"], "#171d26", "the validator was run against this surface");
+    assert.equal(dark["--bg"], "#05070a", "the page is the OLED black, darker than the card on purpose");
     assert.deepEqual(["--s0", "--s1", "--s2", "--s3", "--s4"].map(n => palette[n]), ["#2f8cf0", "#e8652d", "#16a87a", "#bf8300", "#e0599a"]);
     for (const name of ["--s0", "--s1", "--s2", "--s3", "--s4"]) assert.ok(contrast(palette[name], dark["--surface"]) >= 3, `${name} against the dark card`);
 });
 
 test("the Color theme keeps its text and accent colours readable (4.5:1) and white text on its fill", () => {
-    const colour = { ...light, ...variables(block(css("color-theme.css"), ':root[data-theme="color"]')) };
     for (const name of ["--text", "--muted", "--accent", "--green", "--red"]) {
         assert.ok(contrast(colour[name], colour["--surface"]) >= 4.5, `${name} ${colour[name]} on the card: ${contrast(colour[name], colour["--surface"]).toFixed(2)}`);
         assert.ok(contrast(colour[name], colour["--bg"]) >= 4.5, `${name} on the page ${colour["--bg"]}: ${contrast(colour[name], colour["--bg"]).toFixed(2)}`);

@@ -73,7 +73,7 @@ function transactionsOf(card, cycle, redraw) {
     const next = el("button", { className: "btn btn-secondary", type: "button", textContent: "Next ›", disabled: page >= pages });
     prev.addEventListener("click", () => { rowsPage.set(key, page - 1); redraw(); });
     next.addEventListener("click", () => { rowsPage.set(key, page + 1); redraw(); });
-    const size = el("select", { className: "page-size" }, ...PAGE_SIZES.map(n => el("option", { value: n, textContent: `${n} per page`, selected: n === rowsPerPage })));
+    const size = el("select", { className: "page-size", ariaLabel: "Rows per page" }, ...PAGE_SIZES.map(n => el("option", { value: n, textContent: `${n} per page`, selected: n === rowsPerPage })));
     size.addEventListener("change", () => { rowsPerPage = Number(size.value); rowsPage.set(key, 1); redraw(); });
     part.append(el("div", { className: "pager" },
         el("span", { textContent: `Showing ${start + 1}–${start + shown.length} of ${list.length}` }),
@@ -110,7 +110,7 @@ export function cardCyclesBlock(card, redraw) {
     if (!liabilityOpen(card.id)) return null;
     const block = el("div", { className: "cc-block" }, el("div", { className: "cc-heading", textContent: "Statement cycles" }));
     const { grouped, cycles } = cardCycles({ card, statementDay: cardStatementDays.get(card.id), dueDay: cardDueDays.get(card.id), transactions, today: isoDay(new Date()) });
-    if (!grouped) block.append(el("div", { className: "cc-note", textContent: "No statement day is set for this card, so the cycles are calendar months. Set one with the ✏️." }));
+    if (!grouped) block.append(el("div", { className: "cc-note", textContent: "No statement day is set for this card, so the cycles are calendar months. Set one with the Edit (pencil) button." }));
     const index = Math.min(Math.max(cyclePage.get(card.id) || 0, 0), cycles.length - 1);   // new transactions can change how many there are
     block.append(cycleBlock(card, cycles, index, redraw));
     return block;

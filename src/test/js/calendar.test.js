@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createPage } = require("./harness");
+const { hasIcon } = require("./icon-helper");
 
 function page() {
     const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/net-worth.js", "panels/period-filter.js", "core/tooltip.js", "panels/calendar-calc.js", "panels/my-reminders.js", "panels/calendar.js");
@@ -68,7 +69,7 @@ test("a day shows money in and out, notes and Ledger payments; transfers are lef
     const d = n => days(p)[n - 1];
     assert.match(d(1).allText, /\+₹1,30,000/);
     assert.match(d(2).allText, /−₹30,000/);
-    assert.match(d(2).allText, /📝/);
+    assert.ok(hasIcon(d(2), "pencil"), "a day with a note shows the note mark");
     assert.equal(d(3).allText, "3", "a transfer alone leaves a day empty");
     assert.match(d(15).allText, /Pay Insurance/);
     assert.equal(p.node("calTotals").children.length, 1, "no second line without a From / To range");
@@ -205,7 +206,7 @@ const MONTH = `accounts = [{ id: 1, name: "Bank", type: "BANK", currency: "INR" 
         { id: 7, date: "2026-10-03", kind: "INCOME", toAccountId: 1, amount: 50000, categoryId: null },
         { id: 8, date: "2026-10-20", kind: "INCOME", toAccountId: 1, amount: 700, categoryId: null },
         { id: 9, date: "2026-10-04", kind: "TRANSFER", fromAccountId: 1, toAccountId: 1, amount: 777 }];`;
-const mode = (p, name) => p.node({ calendar: "calModeCalendar", expense: "calModeExpense", income: "calModeIncome" }[name]).fire("click");
+const mode = (p, name) => p.node({ calendar: "calModeCalendar", expense: "calModeExpense", income: "calModeIncome", accounts: "calModeAccounts" }[name]).fire("click");
 const heatClass = c => (c.className.match(/heat-l(\d)/) || [])[1];
 
 test("the mode buttons switch the same grid between Calendar, Expenses and Income, and the month and chosen day stay", () => {
@@ -323,4 +324,69 @@ test("the arrow keys move between the days", () => {
     p.node("calGrid").fire("keydown", { key: "ArrowDown", target: cell, preventDefault() {} });
     p.node("calGrid").fire("keydown", { key: "ArrowLeft", target: cell, preventDefault() {} });
     assert.deepEqual(p.run("focused"), ["2026-10-11", "2026-10-17", "2026-10-09"]);
+});
+
+// P1-4R5: keyboard and screen-reader behaviour of the days
+test("roving tabindex: exactly one day is in the tab order (today if shown, else the first), and focusing a day moves it", () => {
+    const p = page();
+    p.run(`${MONTH}; initCalendar(); renderCalendar()`);
+    const stops = () => days(p).filter(c => c.attrs.tabindex === "0").map(c => c.dataset.iso);
+    assert.deepEqual(stops(), ["2026-10-01"], "no today in October 2026 in this test page, no day chosen: the first day");
+    assert.ok(days(p).filter(c => c.attrs.tabindex !== "0").every(c => c.attrs.tabindex === "-1"));
+    days(p)[9].fire("focus", {});
+    assert.deepEqual(stops(), ["2026-10-10"]);
+    assert.equal(p.node("calGrid").getAttribute("role"), "group");
+    assert.equal(p.node("calGrid").getAttribute("aria-label"), "Days of October 2026");
+});
+
+test("a chosen day is aria-pressed and today is aria-current; the chosen day takes the tab stop after the redraw", () => {
+    const p = page();
+    p.run(`${MONTH}; initCalendar(); renderCalendar()`);
+    days(p)[4].fire("click", {});
+    const chosen = days(p)[4];
+    assert.equal(chosen.attrs["aria-pressed"], "true");
+    assert.equal(days(p).filter(c => c.attrs["aria-pressed"] === "true").length, 1);
+    assert.equal(chosen.attrs.tabindex, "0");
+});
+
+test("a day's label says the date, the money in and out, the notes, the reminders and the payments", () => {
+    const p = page();
+    p.run(`${MONTH}; noteDays = new Map([["2026-10-05", 2]]); initCalendar(); renderCalendar()`);
+    const label = days(p)[4].attrs["aria-label"];
+    assert.match(label, /^Monday, 5 October 2026\. /);
+    assert.match(label, /Expenses/);
+    assert.match(label, /2 notes/);
+    assert.match(days(p)[0].attrs["aria-label"], /Thursday, 1 October 2026\. No money moved$/);
+});
+
+test("Home and End go to the first and last day of the month", () => {
+    const p = page();
+    p.run(`${MONTH}; initCalendar(); renderCalendar(); var focused = []; for (const c of $("calGrid").children) if (c.dataset && c.dataset.iso) c.focus = () => focused.push(c.dataset.iso)`);
+    const cell = days(p)[9];
+    p.node("calGrid").fire("keydown", { key: "Home", target: cell, preventDefault() {} });
+    p.node("calGrid").fire("keydown", { key: "End", target: cell, preventDefault() {} });
+    assert.deepEqual(p.run("focused"), ["2026-10-01", "2026-10-31"]);
+});
+
+test("the Accounts mode tints each day by its most used account, adds a dot per account used and lists the accounts in the legend", () => {
+    const p = page();
+    p.run(`accounts = [{ id: 1, name: "Bank", type: "BANK", currency: "INR" }, { id: 2, name: "Cash", type: "CASH", currency: "INR" }];
+        allCategories = []; transactions = [
+        { id: 1, date: "2026-10-02", kind: "EXPENSE", fromAccountId: 1, amount: 100, categoryId: null },
+        { id: 2, date: "2026-10-05", kind: "EXPENSE", fromAccountId: 2, amount: 400, categoryId: null },
+        { id: 3, date: "2026-10-05", kind: "EXPENSE", fromAccountId: 2, amount: 100, categoryId: null },
+        { id: 4, date: "2026-10-05", kind: "EXPENSE", fromAccountId: 1, amount: 100, categoryId: null }];
+        initCalendar(); calMonth = new Date(2026, 9, 1); renderCalendar()`);
+    mode(p, "accounts");
+    const cells = days(p);
+    assert.equal(cells.length, 31);
+    assert.ok(cells[1].className.includes("acct-s0"), "the Bank is slot 0");
+    assert.ok(cells[4].className.includes("acct-s1"), "Cash was used twice, Bank once: Cash tints the 5th");
+    assert.ok(cells[0].className.includes("acct-none"), "a day with no account is neutral");
+    assert.equal(cells[4].children.filter(c => c.className === "cal-dots")[0].children.length, 2, "one dot per account used");
+    assert.match(cells[4].getAttribute("aria-label"), /2 accounts used\. Cash: 2 transactions\. Bank: 1 transaction/);
+    assert.match(p.node("calHeatLegend").allText, /Bank · 2/);
+    assert.match(p.node("calHeatLegend").allText, /Cash · 2/);
+    mode(p, "calendar");
+    assert.equal(days(p).some(c => c.className.includes("acct-")), false);
 });

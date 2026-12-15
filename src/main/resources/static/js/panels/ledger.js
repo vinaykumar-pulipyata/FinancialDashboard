@@ -2,13 +2,18 @@
    Its buckets are slices of that money. All actions are buttons at the top of the card: Fund Ledger, Add bucket,
    Edit, Pay, Transfer and Close. The bucket rows themselves have no buttons. */
 
+import { glanceBar } from "./glance-bar.js";
+import { ledgerGlance } from "./glance-calc.js";
 import { TYPE_LABELS } from "../core/constants.js";
 import { refreshData } from "../core/refresh.js";
 import { accounts, ledger, portfolios, recurringDeposits } from "../core/state.js";
 import { hideTooltip, showTooltip, showTooltipAt } from "../core/tooltip.js";
-import { $, api, el, formatDate, growsOnce, rupees, rupees2, setBarWidth } from "../core/util.js";
+import { $, api, el, iconMark, formatDate, growsOnce, markedLabel, rupees, rupees2, setBarWidth } from "../core/util.js";
 import { renderAccounts } from "./accounts.js";
 import { field } from "./transaction-form.js";
+import { toastError } from "../core/toast.js";
+import { confirmDialog } from "../core/dialog.js";
+import { infoTag } from "../core/popover.js";
 
 export const dlg = { onPrimary: null };
 
@@ -18,10 +23,8 @@ let ledgerExpanded = null;
 /* ---------- the card ---------- */
 
 function ledgerInfoTip() {
-    return el("span", { className: "info-tag", tabIndex: 0 }, "i",
-        el("span", { className: "info-tooltip",
-            textContent: "Money set aside for bills you know are coming, like insurance or school fees. Each bucket gets a monthly " +
-                "amount when you fund the Ledger, and you pay a bill from its bucket." }));
+    return infoTag("Money set aside for bills you know are coming, like insurance or school fees. Each bucket gets a monthly " +
+        "amount when you fund the Ledger, and you pay a bill from its bucket.");
 }
 
 /* The Ledger counts as set up once it has a bucket. Until then the card keeps offering Set up. */
@@ -38,14 +41,14 @@ export async function setUpLedger() {
         }
         openBucketDialog("add");
     } catch (e) {
-        alert(e.message);
+        toastError(e.message);
     }
 }
 
 export function ledgerCard() {
     const card = el("div", { className: "ef-card ledger-card" });
     const head = el("div", { className: "ef-head" },
-        el("div", { className: "ef-title" }, "📒 Future Expenses Ledger", ledgerInfoTip()));
+        el("div", { className: "ef-title" }, markedLabel("notebook", "Future Expenses Ledger"), ledgerInfoTip()));
     card.append(head);
 
     if (!ledgerIsSetUp()) {
@@ -91,6 +94,8 @@ export function ledgerCard() {
         "Ledger total ", el("strong", { className: "lg-total", textContent: rupees2(ledger.balance) }),
         ` · Monthly plan ${rupees2(ledger.monthlyPlan)}`,
         expanded ? "" : ` · ${open.length} ${open.length === 1 ? "bucket" : "buckets"}`));
+    const glance = glanceBar(ledgerGlance(ledger), "ledger");   // one bar, one sentence: how much of the bills is set aside
+    if (glance) card.append(glance);
 
     if (!expanded) return card;      // collapsed: the header, the buttons and the summary are enough
 
@@ -174,19 +179,19 @@ export function isLedgerFunding(t) {
 }
 
 export function ledgerFundingDelete(t) {
-    const button = el("button", { className: "icon-btn", type: "button", textContent: "🗑️", title: "Delete this funding" });
+    const button = el("button", { className: "icon-btn", type: "button", title: "Delete this funding" }, iconMark("trash"));
     button.setAttribute("aria-label", "Delete this funding of the Future Expenses Ledger");
     button.addEventListener("click", () => deleteLedgerFunding(t));
     return button;
 }
 
 async function deleteLedgerFunding(t) {
-    if (!confirm(`Delete this funding of ${rupees(t.amount)}? The money it added to each bucket is taken back out.`)) return;
+    if (!(await confirmDialog({ title: "Delete funding?", message: `Delete this funding of ${rupees(t.amount)}? The money it added to each bucket is taken back out.`, confirmLabel: "Delete", danger: true }))) return;
     try {
         await api(`/api/ledger/fundings/${t.id}`, { method: "DELETE" });
         await refreshData();
     } catch (e) {
-        alert(e.message);   // for example: a bucket has already used the money
+        toastError(e.message);   // for example: a bucket has already used the money
     }
 }
 
@@ -358,7 +363,7 @@ function openFundDialog() {
     const sources = ledgerFundingSources();
     openLedgerDialog("Fund Ledger", "Continue", body => {
         f.from = el("select", {}, ...sources.map(a => el("option", { value: a.id, disabled: a.ringFenced,
-            textContent: `${a.name} (${TYPE_LABELS[a.type]})${a.ringFenced ? " 🔒 ring-fenced" : ""}` })));
+            textContent: `${a.name} (${TYPE_LABELS[a.type]})${a.ringFenced ? " (ring-fenced)" : ""}` })));
         f.amount = numberInput();
         body.append(field("From account", f.from), field("Amount (₹)", f.amount),
             el("div", { className: "edit-hint", textContent: `Your monthly plan is ${rupees2(ledger.monthlyPlan)}.` }));

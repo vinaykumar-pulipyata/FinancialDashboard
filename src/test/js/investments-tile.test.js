@@ -5,7 +5,7 @@ const { createPage } = require("./harness");
 /* The Investments level: the big total is what was invested, the small line what it is worth today and the gain or loss in percent. */
 function page() {
     const p = createPage().load("core/constants.js", "core/util.js", "core/tooltip.js", "core/state.js", "core/currency.js", "panels/transaction-tags.js", "core/split-calc.js", "panels/split-form.js", "panels/transaction-form.js",
-        "panels/loan-calc.js", "panels/liability-fold.js", "panels/loan-block.js", "panels/add-account.js", "panels/accounts.js");
+        "panels/loan-calc.js", "panels/liability-fold.js", "panels/loan-block.js", "panels/add-account.js", "panels/level-trend-calc.js", "panels/level-spark.js", "panels/accounts.js");
     p.run(`function isPortfolioAccount(id) { return [7, 10].includes(id); } function isJewelleryAccount() { return false; } function isRecurringDepositAccount() { return false; }
         function clientLog() {} function openEditAccount() {} function openWriteOffDebt() {} function showTransactionsFor() {} function openLiabilityPayment() { return Promise.resolve(); }
         function showWorkspaceView() {} function ledgerCard() { return el("div"); } function emergencyCard() { return el("div"); }
@@ -68,7 +68,7 @@ test("ring-fenced money is not added into a level's total, but the level says so
     assert.equal(tile(p, 2).find(n => n.className === "lt-total")[0].textContent, "₹700.00");
     assert.equal(tile(p, 2).find(n => n.className === "lt-count")[0].textContent, "2 accounts");
     p.run(`function peekAmount() { return el("span"); } function goalTargetReached() { return false; } function fenceBanner() { return el("div"); } openLevel = 2; renderAccounts()`);
-    assert.match(p.node("levelBody").find(n => n.className === "level-fenced")[0].textContent, /₹5,000\.00 is ring-fenced.*net worth/);
+    assert.match(p.node("levelBody").find(n => n.className === "level-fenced")[0].allText, /₹5,000\.00 is ring-fenced.*net worth/);
     assert.equal(p.run("accounts.reduce((s, a) => s + a.balanceInr, 0)"), 5000 + 700 + 5000 + 27950.75 + 100000 + 1000, "the page's own sums still hold every account");
 });
 

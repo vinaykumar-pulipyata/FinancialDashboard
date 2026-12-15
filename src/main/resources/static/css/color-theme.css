@@ -1,16 +1,22 @@
-/* The Color theme: a bright light theme with a teal accent and a mint-to-peach page, instead of the plain white and grey of
-   Light. theme.js sets data-theme="color" on <html>. It changes only the page, card, accent and border colours; the chart
-   colours, the status colours and the fills under white text stay as in base.css / charts.css, so everything that passed the
-   contrast checks still does. Must load after base.css. */
+/* The Color theme: a bright light theme with a teal accent on a mint page, instead of the plain white and grey of Light. theme.js sets
+   data-theme="color" on <html>. It sets only the design tokens that differ from Light (page, card, text, accent, border); everything
+   else (income and over-budget colours, the account groups, space, shape, type) is inherited from tokens.css, and the chart colours,
+   the heatmap steps and the fills under white text stay as in base.css / charts.css, so everything that passed the contrast checks
+   still does. Must load after base.css. */
 
 :root[data-theme="color"] {
-    --bg: #e9f6f3;
-    --surface: #ffffff;
-    --muted: #4a6670;
-    --accent: #0f766e;
-    --accent-fill: #0f766e;
-    --border: rgba(15, 118, 110, 0.22);
+    --color-bg: #EAF4F1;
+    --color-surface-sunken: #DDEDE8;
+    --color-text: #10211F;
+    --color-text-2: #33504C;
+    --color-muted: #476660;
+    --color-border: rgba(15, 118, 110, 0.22);
+    --color-control-border: #5C7A74;
+    --color-accent: #0F766E;
+    --color-accent-fill: #0F766E;
+    --color-accent-soft: #DDF1EE;
+    --color-focus: #0F766E;
     --tint: rgba(15, 118, 110, 0.06);
+    /* the ambient light behind the glass: Light's field with its gold and violet turned to mint and aqua, so the page keeps the Color theme's mint-teal look */
+    --field-color: radial-gradient(58vw 52vh at 2% -6%, rgba(12, 140, 130, 0.17), transparent 70%), radial-gradient(50vw 50vh at 100% 4%, rgba(40, 140, 200, 0.13), transparent 70%), radial-gradient(76vw 52vh at 18% 122%, rgba(40, 176, 150, 0.34), transparent 70%), radial-gradient(46vw 40vh at 96% 96%, rgba(40, 176, 150, 0.16), transparent 70%), radial-gradient(36vw 30vh at 22% 33%, rgba(12, 140, 130, 0.26), transparent 70%), radial-gradient(34vw 28vh at 84% 42%, rgba(40, 176, 150, 0.44), transparent 70%), radial-gradient(30vw 24vh at 56% 52%, rgba(40, 140, 200, 0.14), transparent 70%), radial-gradient(20vw 34vh at 0% 58%, rgba(12, 140, 130, 0.24), transparent 70%), radial-gradient(50vw 24px at 54% 176px, rgba(12, 140, 130, 0.38), transparent 72%), radial-gradient(64vw 22px at 72% 462px, rgba(40, 176, 150, 0.52), transparent 72%), radial-gradient(60vw 3vh at 80% 36%, rgba(40, 140, 200, 0.20), transparent 72%);
 }
-
-:root[data-theme="color"] body { background: linear-gradient(160deg, #e3f5f1 0%, #eaf6f4 45%, #fdf0e1 100%) fixed; }

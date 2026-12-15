@@ -54,16 +54,26 @@ class FakeNode {
     replaceChildren(...c) { this.children = []; this.append(...c); }
     setAttribute(k, v) { this.attrs[k] = String(v); }
     getAttribute(k) { return this.attrs[k]; }
+    hasAttribute(k) { return k in this.attrs; }
+    removeAttribute(k) { delete this.attrs[k]; }
+    /** Takes the element out of its parent, like the DOM's remove(). */
+    remove() { if (this.parent) this.parent.children = this.parent.children.filter(x => x !== this); this.parent = null; }
+    /** True for the element itself and for anything inside it. */
+    contains(node) { for (let x = node; x; x = x.parent) if (x === this) return true; return false; }
     addEventListener(type, fn) { (this.listeners[type] ||= []).push(fn); }
+    removeEventListener(type, fn) { this.listeners[type] = (this.listeners[type] || []).filter(x => x !== fn); }
     /** Fires the listeners of an event, like a click. */
     fire(type, event = {}) { (this.listeners[type] || []).forEach(fn => fn({ target: this, preventDefault() {}, stopPropagation() {}, ...event })); }
     /** Descendants matching a simple selector: ".class" or "[data-x]". */
     querySelectorAll(selector) { return this.find(n => n.matches(selector)); }
     querySelector(selector) { return this.querySelectorAll(selector)[0] ?? null; }
     matches(selector) {
+        if (/^[a-z][a-z0-9]*$/.test(selector)) return this.tag === selector;   // a tag name, such as "button" or "h2"
         if (selector.startsWith(".")) return this._classes.has(selector.slice(1));
         const attr = selector.match(/^\[data-([a-z-]+)\]$/);
-        return attr ? Object.keys(this.dataset).includes(attr[1].replace(/-(\w)/g, (_, c) => c.toUpperCase())) : false;
+        if (attr) return Object.keys(this.dataset).includes(attr[1].replace(/-(\w)/g, (_, c) => c.toUpperCase()));
+        const withValue = selector.match(/^\[([a-z-]+)="([^"]*)"\]$/);   // [aria-invalid="true"]
+        return withValue ? this.attrs[withValue[1]] === withValue[2] : false;
     }
     closest(selector) { return this.matches(selector) ? this : null; }
     focus() {}
@@ -117,9 +127,13 @@ function createPage({ fetch, darkSystem = false, savedTheme = null, storageBlock
         },
         location: { href: "", reload() {} },
         sessionStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) },
-        alert() {}, confirm: () => true,
+        // the page's own messages and questions (core/toast.js, core/dialog.js): a test that loads a panel gets these unless it loads the real ones or replaces them
+        toast() {}, toastError() {}, confirmDialog: async () => true, promptDialog: async () => null,
+        // the small "i" with its note (core/popover.js): the same markup, without the popover behaviour
+        infoTag: text => { const tag = make("span"); tag.className = "info-tag"; const tip = make("span"); tip.className = "info-tooltip"; tip.textContent = text; tag.append("i", tip); return tag; },
     };
     const context = vm.createContext(sandbox);
+    const loadedFiles = new Set();
     const page = {
         context,
         node,
@@ -127,7 +141,11 @@ function createPage({ fetch, darkSystem = false, savedTheme = null, storageBlock
         stored: key => storage.get(key) ?? null,
         select: sel => document.querySelector(sel),
         load(...files) {
-            for (const file of files) vm.runInContext('"use strict";' + toClassicScript(fs.readFileSync(path.join(STATIC, "js", file), "utf8")), context, { filename: file });
+            for (const file of files) {
+                if (loadedFiles.has(file)) continue;   // a file the page already has (a script cannot declare its names twice)
+                loadedFiles.add(file);
+                vm.runInContext('"use strict";' + toClassicScript(fs.readFileSync(path.join(STATIC, "js", file), "utf8")), context, { filename: file });
+            }
             return page;
         },
         /** Runs code in the page and returns the result untouched (use this for promises). */
@@ -138,6 +156,7 @@ function createPage({ fetch, darkSystem = false, savedTheme = null, storageBlock
             return result !== null && typeof result === "object" ? JSON.parse(JSON.stringify(result)) : result;
         },
     };
+    page.load("core/form.js", "core/segmented.js");   // field() builds every form label with the first, and the calendar and the transaction form upgrade their choice rows with the second (el() is looked up when they run, so util.js can come later)
     return page;
 }
 

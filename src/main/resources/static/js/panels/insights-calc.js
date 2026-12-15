@@ -82,6 +82,21 @@ export function spendingObservations(spending, month, today) {
     return { running, previousMonth, increased, decreased, frequentSmall };
 }
 
+/* The one thing to say about a month ("yyyy-mm") before the evidence: what was spent, against the month before (a month still running is compared
+   with the same days of it), and the category that rose most. Returns { running, previousMonth, total, before, pct (null when nothing was spent
+   before), topRise (a row of spendingObservations' increased list, or null) }. */
+export function reviewHeadline(spending, month, today) {
+    const obs = spendingObservations(spending, month, today);
+    const lastDay = obs.running ? today.slice(8) : "99";
+    let total = 0, before = 0;
+    for (const t of spending) {
+        const m = insMonthOf(t.date);
+        if (m === month) total += t.amount;
+        else if (m === obs.previousMonth && t.date.slice(8) <= lastDay) before += t.amount;
+    }
+    return { running: obs.running, previousMonth: obs.previousMonth, total, before, pct: before > 0 ? Math.round((total - before) / before * 100) : null, topRise: obs.increased[0] || null };
+}
+
 /* The counts behind the Transactions panel for a month ("yyyy-mm"): total, per kind, the day with the most (later day wins a tie)
    and the number of days that had any. */
 export function monthTransactionStats(transactions, month) {

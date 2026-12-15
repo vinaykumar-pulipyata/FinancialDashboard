@@ -36,6 +36,7 @@ import jakarta.servlet.Filter;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -77,6 +78,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
  * that much data: net worth history, the Excel export, a checked backup and the busiest API calls. Skipped when
  * python3 or the script is not available.
  */
+@Tag("slow")   // about seven minutes: runs in ./gradlew slowTest (and so in ./gradlew build), not in ./gradlew test
 @SpringBootTest
 class DemoDataTest {
 
@@ -101,6 +103,8 @@ class DemoDataTest {
     PortfolioService portfolios;
     @Autowired
     JewelleryService jewellery;
+    @Autowired
+    com.learning.spring.financialdashboard.service.RecurringDepositService recurringDepositService;
     @Autowired
     ExportService export;
     @Autowired
@@ -150,6 +154,16 @@ class DemoDataTest {
     com.learning.spring.financialdashboard.repository.DebtDetailRepository debtDetails;
     @Autowired
     AppSettingRepository settings;
+    @Autowired
+    com.learning.spring.financialdashboard.repository.NoteFolderRepository noteFolders;
+    @Autowired
+    com.learning.spring.financialdashboard.repository.RecurringDepositRepository recurringDeposits;
+    @Autowired
+    com.learning.spring.financialdashboard.repository.RecurringDepositDetailRepository recurringDepositDetails;
+    @Autowired
+    com.learning.spring.financialdashboard.repository.ExchangeRateRepository exchangeRates;
+    @Autowired
+    com.learning.spring.financialdashboard.repository.LoanWriteOffRepository writeOffs;
 
     MockMvc mvc;
 
@@ -181,8 +195,13 @@ class DemoDataTest {
         creditCards.deleteAll();
         debtDetails.deleteAll();
         splitSettlements.deleteAll();
+        writeOffs.deleteAll();
         borrowers.deleteAll();
         notes.deleteAll();
+        noteFolders.deleteAll();
+        recurringDeposits.deleteAll();
+        recurringDepositDetails.deleteAll();
+        exchangeRates.deleteAll();
         reminders.deleteAll();
         accounts.deleteAll();
         settings.deleteAll();
@@ -256,7 +275,7 @@ class DemoDataTest {
         // ---- the script itself: every step ran, nothing was refused
         assertEquals(0, run.exitCode(), output);
         assertFalse(output.contains("Skipped:"), output);
-        assertEquals(6, run.output().stream().filter(l -> l.contains("Loaded:")).count(), output);
+        assertEquals(10, run.output().stream().filter(l -> l.contains("Loaded:")).count(), output);
 
         // ---- accounts and four years of transactions
         List<Transaction> all = transactions.findAll();
@@ -306,7 +325,7 @@ class DemoDataTest {
         assertTrue(ledger.get().configured());
         assertEquals(5, ledger.get().buckets().size());   // four bills and the Buffer
         LoanService.Summary loanSummary = loans.summary();
-        assertEquals(3, loanSummary.borrowers().size());   // Ravi, Meera and Teja (the friend the shared expenses are split with)
+        assertEquals(4, loanSummary.borrowers().size());   // Ravi, Meera, Teja (the friend the shared expenses are split with) and Kiran (written off)
         assertEquals(0, new BigDecimal("30000").compareTo(loanSummary.borrowers().stream()
                 .filter(b -> b.name().equals("Ravi")).findFirst().orElseThrow().owed()));   // 30,000 + 20,000 lent, 20,000 back
         assertEquals(0, new BigDecimal("10000").compareTo(loanSummary.borrowers().stream()
@@ -318,7 +337,8 @@ class DemoDataTest {
                 .filter(b -> b.name().equals("Teja")).findFirst().orElseThrow().youOwe()));   // owes Teja 900 + 350, paid back 400
 
         // ---- diary: notes across the years, every one tagged
-        List<Note> diary = notes.findAll();
+        List<Note> allNotes = notes.findAll();
+        List<Note> diary = allNotes.stream().filter(n -> n.getFolderId() == null).toList();   // the folder notes are checked below
         Set<String> tagWords = diary.stream().flatMap(n -> n.getTags().stream()).collect(Collectors.toSet());
         java.util.Map<LocalDate, Long> notesPerDay = diary.stream().collect(Collectors.groupingBy(Note::getDate, Collectors.counting()));
         LocalDate firstNote = diary.stream().map(Note::getDate).min(LocalDate::compareTo).orElseThrow();
@@ -356,6 +376,18 @@ class DemoDataTest {
             assertTrue(portfolios.stats(kind).overall().size() >= 12 * YEARS - 2, kind + " history points");
         }
 
+        // ---- note folders, Recurring Deposits, foreign currency and a write-off
+        assertEquals(4, noteFolders.count(), "Recipes, Study Materials, Travel Ideas and Gift Ideas");
+        assertTrue(allNotes.stream().filter(n -> n.getFolderId() != null).count() >= 10, "notes in folders");
+        com.learning.spring.financialdashboard.service.RecurringDepositService.View rd = recurringDepositService.get();
+        assertTrue(rd.configured());
+        assertEquals(1, rd.open().size(), "Home RD is open");
+        assertEquals(1, rd.closed().size(), "Festival RD is closed");
+        assertTrue(exchangeRates.count() >= 24, "monthly rates for the dollar and the euro");
+        assertTrue(accountService.listSummaries().stream().anyMatch(s -> "USD".equals(s.currency().name())), "a dollar account");
+        assertTrue(accountService.listSummaries().stream().anyMatch(s -> "EUR".equals(s.currency().name())), "a euro account");
+        assertEquals(1, writeOffs.count(), "one loan written off");
+
         // ---- jewellery: gold, silver, platinum and diamond pieces, one bought from the bank, part of the loose gold sold
         JewelleryService.View jewelleryView = jewellery.get();
         assertTrue(jewelleryView.configured());
@@ -375,7 +407,7 @@ class DemoDataTest {
         long exportMs = (System.nanoTime() - t) / 1_000_000;
         try (XSSFWorkbook wb = new XSSFWorkbook(new ByteArrayInputStream(workbook))) {
             assertEquals(all.size(), wb.getSheet("Transactions").getLastRowNum());
-            assertEquals(diary.size(), wb.getSheet("Notes").getLastRowNum());
+            assertEquals(allNotes.size(), wb.getSheet("Notes").getLastRowNum());
             assertEquals(1, wb.getSheet("Net worth").getDrawingPatriarch().getCharts().size());
             assertEquals(2, wb.getSheet("Income & Expenses").getDrawingPatriarch().getCharts().size());
         }
@@ -394,7 +426,10 @@ class DemoDataTest {
                         + "net worth %d ms, Excel export %d ms (%d KB), backup %d ms, transactions list %d ms%n",
                 run.requests(), loadMs, all.size(), list.getContentAsByteArray().length / 1024, diary.size(), netWorthMs, exportMs,
                 workbook.length / 1024, backupMs, listMs);
-        assertTrue(netWorthMs < 20_000 && exportMs < 30_000 && backupMs < 30_000 && listMs < 10_000,
-                "something got slow with four years of data");
+        // The limits are about three times what a normal laptop needs: they are here to catch a real slowdown (something that became ten times slower),
+        // not a slow or busy machine, and the test runs under the JaCoCo coverage agent, which makes the Excel export several times slower.
+        assertTrue(netWorthMs < 60_000 && exportMs < 90_000 && backupMs < 90_000 && listMs < 30_000,
+                "something got slow with four years of data: net worth " + netWorthMs + " ms, Excel export " + exportMs + " ms, backup " + backupMs
+                        + " ms, transactions list " + listMs + " ms (limits 60000, 90000, 90000, 30000)");
     }
 }

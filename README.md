@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashb
 ~/.local/bin/financial-dashboard
 ```
 
-It opens http://localhost:8080/ in your browser; the first time it asks you to set a password. If you want to type just `financial-dashboard`, add the folder to your PATH once (the installer prints the exact line for your shell, for zsh `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc`) and open a new terminal.
+It opens http://localhost:8080/ in your browser (made for desktop, laptop and tablet screens, 768 pixels wide or more, not for phones); the first time it asks you to set a password. If you want to type just `financial-dashboard`, add the folder to your PATH once (the installer prints the exact line for your shell, for zsh `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc`) and open a new terminal.
 
 **Uninstall** (your data in `~/.financial-dashboard/data`, `backups` and `logs` stays):
 
@@ -80,7 +80,6 @@ Each line links to a page with the details.
 - **[Security and backups](docs/features/security-and-backups.md)**: one password, screen lock and automatic checked backups.
 - **[Excel export and import](docs/features/excel-export-import.md)** and **[importing from Money Manager](docs/MONEY-MANAGER-IMPORT.md)**.
 
-A plain-text overview of everything is in [`docs/FEATURES.txt`](docs/FEATURES.txt).
 
 ## More
 
@@ -94,6 +93,7 @@ A plain-text overview of everything is in [`docs/FEATURES.txt`](docs/FEATURES.tx
 ## Tests
 
 ```
-./gradlew test                      # all tests, plus the JaCoCo report in build/reports/jacoco/test/html
+./gradlew test                      # the everyday run (a few minutes), plus the JaCoCo report in build/reports/jacoco/test/html
+./gradlew slowTest                  # the two slowest tests (about nine minutes); ./gradlew build runs everything
 node --test src/test/js/*.test.js   # only the JavaScript tests (Node 18 or newer, nothing to install)
 ```

@@ -46,7 +46,7 @@ downloaded by Gradle the first time, so **the only thing you install yourself is
 
 **A web browser (required)**
 
-Any current Chrome, Safari, Firefox or Edge. Nothing to do.
+Any current Chrome, Safari, Firefox or Edge, on a desktop, laptop or tablet screen at least 768 pixels wide. The dashboard is not made for phones. Nothing to do.
 
 **Node.js (optional: only to run the JavaScript tests)**
 

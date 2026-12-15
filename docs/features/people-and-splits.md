@@ -2,7 +2,7 @@
 
 The people who owe you (or you owe), expenses shared with them, settling the balance and letting a debt go.
 
-[← Back to the README](../../README.md) · [All features](../FEATURES.txt)
+[← Back to the README](../../README.md)
 
 - **Loans**: people you have lent to. Lending and collecting are fixed categories (Loans Given, Loans Collected),
   each tied to a person, and Receivables is worked out from them.

@@ -5,9 +5,12 @@
 
 import { refreshData } from "../core/refresh.js";
 import { accounts, jewellery } from "../core/state.js";
-import { api, el, rupees2 } from "../core/util.js";
+import { api, el, iconMark, markedLabel, rupees2 } from "../core/util.js";
 import { dlg, ledgerFail, num, numberInput, openLedgerDialog, runLedger } from "./ledger.js";
 import { field } from "./transaction-form.js";
+import { toastError } from "../core/toast.js";
+import { confirmDialog } from "../core/dialog.js";
+import { infoTag } from "../core/popover.js";
 
 const FORM_LABELS = { ORNAMENT: "Ornament", COIN: "Coin", BAR: "Bar", LOOSE: "Loose", OTHER: "Other" };
 const ABOUT = "Your gold, silver and other jewellery in one place. Each piece has a name, a type, a weight and the price you paid. " +
@@ -40,10 +43,10 @@ function itemRow(item) {
     const perGram = Number(item.weight) > 0 ? ` · ${rupees2(Number(item.boughtPrice) / Number(item.weight))}/g` : "";
     const sell = el("button", { className: "btn btn-small btn-secondary", type: "button", textContent: "Sell", title: "Sell " + item.name });
     sell.addEventListener("click", () => openSellDialog(item));
-    const edit = el("button", { className: "icon-btn", type: "button", textContent: "✏️", title: "Edit " + item.name });
+    const edit = el("button", { className: "icon-btn", type: "button", title: "Edit " + item.name  }, iconMark("pencil"));
     edit.setAttribute("aria-label", "Edit " + item.name);
     edit.addEventListener("click", () => openItemDialog(item));
-    const remove = el("button", { className: "icon-btn", type: "button", textContent: "🗑️", title: "Remove " + item.name + (item.paidByAccount ? " (puts the money back)" : " (no money moves)") });
+    const remove = el("button", { className: "icon-btn", type: "button", title: "Remove " + item.name + (item.paidByAccount ? " (puts the money back)" : " (no money moves)")  }, iconMark("trash"));
     remove.setAttribute("aria-label", "Remove " + item.name);
     remove.addEventListener("click", () => removeItem(item));
     return el("div", { className: "jw-item" },
@@ -58,8 +61,8 @@ function itemRow(item) {
 export function jewelleryCard() {
     const card = el("div", { className: "ef-card jewellery-card" });
     const head = el("div", { className: "ef-head" },
-        el("div", { className: "ef-title" }, "💍 Jewellery",
-            el("span", { className: "info-tag", tabIndex: 0 }, "i", el("span", { className: "info-tooltip", textContent: ABOUT }))));
+        el("div", { className: "ef-title" }, markedLabel("gem", "Jewellery"),
+            infoTag(ABOUT)));
     card.append(head);
 
     if (!jewellery.configured || jewellery.metals.length === 0) {
@@ -72,7 +75,7 @@ export function jewelleryCard() {
                 }
                 openItemDialog(null);
             } catch (e) {
-                alert(e.message);
+                toastError(e.message);
             }
         });
         head.append(setUp);
@@ -189,11 +192,11 @@ async function removeItem(item) {
     const message = item.paidByAccount
         ? `Remove ${item.name} and put ${rupees2(item.boughtPrice)} back in the account it was paid from? Use Sell if you sold it or lost it, so the loss is recorded.`
         : `Remove ${item.name} from the list? No money moves. Use Sell if you sold it.`;
-    if (!confirm(message)) return;
+    if (!(await confirmDialog({ title: "Remove this item?", message, confirmLabel: "Remove", danger: true }))) return;
     try {
         await jewelleryApi(`/items/${item.id}`, null, "DELETE");
         await refreshData();
     } catch (e) {
-        alert(e.message);
+        toastError(e.message);
     }
 }
