@@ -132,7 +132,7 @@ smoke_checks() {
     check "  and it is a real woff2 file" "wOF2" "$(head -c 4 last.body)"
     checkok "the serif font file is served" "$(code "$URL/fonts/ibm-plex-serif-latin-500.woff2")"
     checkok "the icon sprite is served" "$(code "$URL/panels/icons.html")"
-    check "  and it holds its icons" "1" "$(grep -c '<symbol id="i-overview"' last.body)"
+    check "  and it holds its icons" "1" "$(grep -c '<symbol id="i-calendar"' last.body)"
     checkok "set the password (BCrypt)" "$(code "${H[@]}" -X POST "$URL/api/auth/password" -d "{\"password\":\"$PASS_WORD\"}")"
     check "a request without the login is refused" 401 "$(code "$URL/api/accounts")"
     checkok "verify the password" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/auth/verify" -d "{\"password\":\"$PASS_WORD\"}")"
