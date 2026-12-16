@@ -13,7 +13,7 @@ import { renderSummary } from "./summary.js";
 import { scrubSteps } from "./time-calc.js";
 
 const SCRUB_BOXES = ["nwScrub", "accountsScrub"];
-const scrubbers = [];   // { box, range, note, ticks, bubble, signature }
+const scrubbers = [];   // { box, range, note, bubble, ... }
 let pendingStep = null, frame = 0;
 
 function scrubIndex(steps) {
@@ -46,14 +46,13 @@ function scrubSoon(i, from) {
 
 function buildScrubber(box) {
     const range = el("input", { type: "range", className: "scrub-range", min: "0", max: "0", step: "1", value: "0", id: box.id + "Range" });
-    const ticks = el("div", { className: "scrub-ticks" });
     const bubble = el("span", { className: "scrub-bubble" });
-    const timeline = el("div", { className: "scrub-timeline", ariaHidden: "true" }, ticks, bubble);   // decoration for the pointer; the slider speaks for itself
+    const timeline = el("div", { className: "scrub-timeline", ariaHidden: "true" }, bubble);   // decoration for the pointer; the slider speaks for itself
     timeline.setAttribute("aria-hidden", "true");
-    const track = el("div", { className: "scrub-track" }, range, timeline);   // the timeline is the scale under the slider: it takes height, never width
+    const track = el("div", { className: "scrub-track" }, timeline, range);   // the value bubble sits above the slider: it takes height, never width
     const note = el("span", { className: "scrub-note" });
     box.append(el("label", { className: "scrub-label", htmlFor: range.id, textContent: "Time" }), track, note);
-    const s = { box, range, note, ticks, bubble, signature: "" };
+    const s = { box, range, note, bubble, lastP: null, lastAt: 0, tiltTimer: 0 };
     range.addEventListener("input", () => { showBubble(s, Number(range.value)); scrubSoon(Number(range.value), range); });
     // While the handle is held the bubble names the month being dragged, wherever the pointer wanders.
     track.addEventListener("pointerdown", () => {
@@ -73,30 +72,37 @@ function buildScrubber(box) {
     scrubbers.push(s);
 }
 
-/* The bubble over the timeline names step i and sits above it. */
+/* The bubble over the slider names step i and sits above it. It leans the way it is being pulled: the faster the handle moves, the more
+   it tilts (up to MAX_TILT degrees, like a pendulum hanging from the handle), and when the handle stops it swings back upright. */
+const MAX_TILT = 18, TILT_PER_PX_MS = 9;   // degrees per (pixel per millisecond)
+
 function showBubble(s, i) {
     const steps = scrubSteps(netWorthSeries);
     if (steps.length < 2) return;
     const last = steps.length - 1, k = Math.min(Math.max(i, 0), last);
     s.bubble.textContent = k === last ? "Today" : steps[k].label;
-    s.bubble.setAttribute("style", `--p:${k / last}`);
+    const p = k / last;
+    s.p = p;
+    tiltBubble(s, p);
+    paintBubble(s);
 }
 
-/* One tick per month and the year at each January (and at the first month). Drawn again only when the months change. */
-function paintTimeline(s, steps) {
-    const signature = steps.map(x => x.key).join(",");
-    if (s.signature === signature) return;
-    s.signature = signature;
-    const last = Math.max(steps.length - 1, 1);
-    s.ticks.replaceChildren(...steps.flatMap((step, i) => {
-        const january = step.key.endsWith("-01") || i === 0;
-        const tick = el("span", { className: "scrub-tick" + (january ? " year" : "") });
-        tick.setAttribute("style", `--p:${i / last}`);
-        if (!january) return [tick];
-        const year = el("span", { className: "scrub-year", textContent: step.key.slice(0, 4) });
-        year.setAttribute("style", `--p:${i / last}`);
-        return [tick, year];
-    }));
+function paintBubble(s) {
+    s.bubble.setAttribute("style", `--p:${s.p};--tilt:${(s.tilt || 0).toFixed(1)}deg`);
+}
+
+function tiltBubble(s, p) {
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if (s.lastP != null && now > s.lastAt && p !== s.lastP && typeof s.range.getBoundingClientRect === "function") {
+        const width = Math.max(1, s.range.getBoundingClientRect().width - 16);
+        const velocity = ((p - s.lastP) * width) / Math.max(8, now - s.lastAt);   // pixels per millisecond, signed
+        const tilt = Math.max(-MAX_TILT, Math.min(MAX_TILT, velocity * TILT_PER_PX_MS));
+        s.tilt = tilt;
+        clearTimeout(s.tiltTimer);
+        s.tiltTimer = setTimeout(() => { s.tilt = 0; paintBubble(s); }, 90);
+    }
+    s.lastP = p;
+    s.lastAt = now;
 }
 
 /* Say where each control is. Called after every data load and every move; it never rebuilds a slider, and it never writes to the one being dragged. */
@@ -111,7 +117,6 @@ export function renderScrubbers(dragged = null) {
         if (s.range !== dragged && s.range.value !== String(i)) s.range.value = String(i);
         const label = steps.length ? (past ? `End of ${steps[i].label}` : "Today") : "";
         s.range.setAttribute("aria-valuetext", label);
-        paintTimeline(s, steps);
         if (s.range !== dragged) showBubble(s, i);
         const note = past
             ? (s.box.id === "nwScrub" ? "Assets, Debt and the graph show the month picked on the slider. Health at a glance and Receivables show today."
