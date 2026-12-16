@@ -185,11 +185,11 @@ export function makeReminderDropTarget(cell, iso) {
     });
 }
 
-function openReminderForm(reminder, day) {
+export function openReminderForm(reminder, day, repeat = "NONE") {
     editingReminder = reminder || null;
     $("reminderHeading").textContent = reminder ? "Edit reminder" : "New reminder";
     $("reminderDate").value = reminder ? reminder.date : (day || isoDay(new Date()));
-    $("reminderRepeat").value = reminder ? repeatOf(reminder) : "NONE";
+    $("reminderRepeat").value = reminder ? repeatOf(reminder) : repeat;
     $("reminderText").value = reminder ? reminder.title : "";
     $("reminderDelete").classList.toggle("hidden", !reminder);
     $("reminderError").textContent = "";
