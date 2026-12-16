@@ -1,0 +1,30 @@
+/* The loading skeleton: grey shapes in the layout of the page (header, a bar of tabs, a month grid) shown from the first paint until the
+   data has arrived and the dashboard is shown (showDashboard removes it). It is plain markup in Dashboard.html, so it is on screen
+   before any script has run. The pulse sits inside prefers-reduced-motion: no-preference, so with reduced motion the shapes are still. */
+.page-skeleton { max-width: 1280px; margin: 0 auto; padding: var(--space-16, 16px); display: grid; gap: 16px; }
+.sk { background: var(--color-surface-sunken); border-radius: 8px; position: relative; overflow: hidden; }
+.sk-title { height: 28px; width: min(360px, 60%); }
+.sk-sub { height: 14px; width: min(220px, 40%); margin-top: 10px; }
+.sk-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.sk-tab { height: 34px; width: 96px; border-radius: 999px; }
+.sk-band { height: 56px; border-radius: 12px; }
+.sk-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+.sk-cell { height: 76px; border-radius: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+    /* One cheap, compositor-only pulse on the whole skeleton (not a moving gradient on every shape: ~70 of those repaint while the page is busy loading). */
+    .page-skeleton { animation: sk-pulse 1.6s ease-in-out infinite; }
+    @keyframes sk-pulse { 50% { opacity: .55; } }
+}
+
+/* the side menu: a fixed rail the width of the real one, with the menu button and a column of items */
+.sk-rail { position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); padding: 12px 10px; display: flex; flex-direction: column; gap: 10px;
+    background: var(--color-surface); border-right: 1px solid var(--color-border); z-index: 1; }
+.sk-rail-btn { height: 36px; width: 36px; border-radius: 10px; }
+.sk-rail-item { height: 32px; border-radius: 8px; }
+.sk-rail-btn + .sk-rail-item { margin-top: 12px; }
+/* Coming up: three boxes (Bills, Reminders, Recurring) under the title */
+.sk-dock { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sk-dock-box { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+.sk-line { height: 12px; }
+.sk-line-head { height: 16px; width: 40%; }
+.sk-line-short { width: 65%; }

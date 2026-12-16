@@ -90,12 +90,13 @@ test("the wording: late, today, tomorrow, in N days", () => {
     assert.match(p.run(`reminderText(upcomingDues(NOW)[0])`), /^Wifi due /, "no amount, no colon");
 });
 
-test("the bar is hidden when nothing is due, and lists each item otherwise, late and today in bold", () => {
+test("the bar shows only the two empty states when nothing is due, and lists each item otherwise, late and today in bold", () => {
     const p = createPage().load("core/constants.js", "core/icons.js", "core/util.js", "core/state.js", "core/currency.js", "panels/insights-calc.js", "panels/budget-calc.js", "panels/reminders.js");
     p.run(`var wsView = "calendar", calMonth = null, calSelected = null; function setCalMonth(v) { calMonth = v; } function setCalSelected(v) { calSelected = v; } function showWorkspaceView() {} function renderCalendar() {}`);
     // the real clock is used by renderReminders(), so build the data relative to today
     p.run(`accounts = []; ledger = { configured: false }; renderReminders()`);
-    assert.ok(p.node("remindersBar").classList.contains("hidden"));
+    assert.ok(!p.node("remindersBar").classList.contains("hidden"), "Reminders and Recurring always show");
+    assert.equal(p.node("remindersBar").find(n => n.className === "reminder-empty").length, 2, "an empty state in each");
     p.run(`var t = new Date(); var iso = n => isoDay(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n));
            ledger = { configured: true, buckets: [
              { name: "Late", buffer: false, nextPaymentDate: iso(-2), paymentAmount: 10 },
@@ -105,10 +106,10 @@ test("the bar is hidden when nothing is due, and lists each item otherwise, late
            renderReminders()`);
     const bar = p.node("remindersBar");
     assert.ok(!bar.classList.contains("hidden"));
-    const rows = bar.find(n => n.tag === "button");
+    const rows = bar.find(n => n.tag === "button" && n.className.startsWith("reminder-item"));
     assert.equal(rows.length, 3, "the one 20 days away is not listed");
     assert.deepEqual(rows.map(r => r.className), ["reminder-item late", "reminder-item today", "reminder-item"]);
-    assert.match(bar.allText, /^Bills3/, "one panel, Bills, with a count of 3");
+    assert.match(bar.allText, /^Bills3/, "Bills first, with a count of 3");
 });
 
 test("clicking an item opens that day in the Calendar", () => {
@@ -211,7 +212,7 @@ test("a budget of this month that is close to or over its limit is listed in a B
     const p = createPage().load("core/constants.js", "core/icons.js", "core/util.js", "core/state.js", "core/currency.js", "panels/insights-calc.js", "panels/budget-calc.js", "panels/reminders.js");
     p.run(`var wsView = "calendar", views = []; function setCalMonth() {} function setCalSelected() {} function showWorkspaceView(v) { views.push(v); } function renderCalendar() {}
            accounts = []; ledger = { configured: false }; renderReminders()`);
-    assert.ok(p.node("remindersBar").classList.contains("hidden"), "no budgets, nothing coming up: no bar");
+    assert.equal(p.node("remindersBar").find(n => n.className.includes("reminder-panel-budgets")).length, 0, "no budgets: no Budgets panel");
     // a day of the month running that is not in the future, so the sums count it whatever today is
     p.run(`allCategories = [{ id: 1, name: "Food", parentId: null }];
            transactions = [{ id: 1, date: isoDay(new Date()), kind: "EXPENSE", amount: "900", categoryId: 1 }];
@@ -219,20 +220,20 @@ test("a budget of this month that is close to or over its limit is listed in a B
            renderReminders()`);
     const bar = p.node("remindersBar");
     assert.ok(!bar.classList.contains("hidden"), "the budget alone shows the bar");
-    assert.match(bar.allText, /^Budgets1/);
-    const row = bar.find(n => n.tag === "button")[0];
+    assert.ok(bar.find(n => n.className.includes("reminder-panel-budgets")).length === 1, "the Budgets panel is there");
+    const row = bar.find(n => n.tag === "button" && n.className.startsWith("reminder-item"))[0];
     assert.equal(row.className, "reminder-item close");
     assert.match(row.attrs["aria-label"], /Food: 90% used/);
     row.fire("click");
     assert.deepEqual(p.run("views"), ["budgets"]);
     p.run(`budgets = [{ id: 1, categoryId: 1, amount: "5000" }]; renderReminders()`);
-    assert.ok(p.node("remindersBar").classList.contains("hidden"), "plenty left: no alert");
+    assert.equal(p.node("remindersBar").find(n => n.className.includes("reminder-panel-budgets")).length, 0, "plenty left: no alert");
 });
 
 test("under 1440 px the panels fold into a strip: a count per panel, what is late and due today, closed until it is opened", () => {
     const p = page();
     p.run(`accounts = []; ledger = { configured: false }; renderReminders()`);
-    assert.ok(p.node("dockStrip").classList.contains("hidden"), "nothing coming up: no strip");
+    assert.equal(p.node("dockStrip").find(n => n.className === "dock-chip").length, 0, "nothing coming up: the strip has no counts");
     p.run(`var t = new Date(); var iso = n => isoDay(new Date(t.getFullYear(), t.getMonth(), t.getDate() + n));
            ledger = { configured: true, buckets: [
              { name: "Late", buffer: false, nextPaymentDate: iso(-2), paymentAmount: 10 },

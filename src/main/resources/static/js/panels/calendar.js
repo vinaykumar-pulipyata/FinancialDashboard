@@ -1,6 +1,7 @@
 /* Calendar: a view of its own (the first one shown). One month at a time. Each day shows the money in and out (transfers are left out, as in the charts),
    and a day with a Ledger bucket payment due carries a small marker. Click a day to see its transactions. */
 
+import { createTabIndicator } from "../core/tab-indicator.js";
 import { ADJUSTMENT_KEYS, MONTH_NAMES } from "../core/constants.js";
 import { rupeeTransactions } from "../core/currency.js";
 import { accounts, allCategories, cardDueDays, cardStatementDays, ledger, noteDays, transactions } from "../core/state.js";
@@ -19,6 +20,7 @@ import { enhanceSegmented } from "../core/segmented.js";
 
 let calMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let calSelected = null;   // yyyy-mm-dd of the chosen day
+let modeIndicator = null;   // the sliding pill under the display chips (core/tab-indicator.js)
 let calMode = "calendar";   // "calendar", "expense" or "income": the heatmap colours the same grid by the day's spending or income
 const CAL_MODE_BUTTONS = { calendar: "calModeCalendar", expense: "calModeExpense", income: "calModeIncome", accounts: "calModeAccounts" };
 const CAL_DOTS = 4;   // the accounts shown as dots in a day of the accounts heatmap; the rest are counted
@@ -345,13 +347,15 @@ function moveCalendarFocus(e) {
 
 export function initCalendar() {
     $("calGrid").addEventListener("keydown", moveCalendarFocus);
-    enhanceSegmented($("calModes"), { label: "Calendar display" });   // Calendar | Expenses | Income | Accounts: one of four, with the arrow keys
+    enhanceSegmented($("calModes"), { label: "Calendar display" });
+    modeIndicator = createTabIndicator($("calModes"), ".chip", "chip-indicator");   // the accent pill glides between the four   // Calendar | Expenses | Income | Accounts: one of four, with the arrow keys
     for (const [mode, id] of Object.entries(CAL_MODE_BUTTONS)) {
         $(id).addEventListener("click", () => {
             calMode = mode;   // the month and the chosen day stay as they are
             for (const [other, otherId] of Object.entries(CAL_MODE_BUTTONS)) {
                 $(otherId).classList.toggle("active", other === mode);   // core/segmented.js keeps aria-checked in step with it
             }
+            modeIndicator?.move(true);
             hideTooltip();
             renderCalendar();
         });

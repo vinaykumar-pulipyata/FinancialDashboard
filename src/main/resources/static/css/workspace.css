@@ -58,3 +58,29 @@
     :root[data-theme="dark"] .ws-tab, :root[data-theme="light"] .ws-tab, :root[data-theme="color"] .ws-tab { padding: 6px 7px; gap: 5px; font-size: 13px; }
     :root[data-theme="dark"] .ws-tab .icon, :root[data-theme="light"] .ws-tab .icon, :root[data-theme="color"] .ws-tab .icon { width: 15px; height: 15px; }
 }
+
+/* The tab indicator: one pill that glides to the tab on show (workspace.js, moveTabIndicator). The look of the chosen tab moves
+   from the tab to the pill; the tab itself keeps only its text and icon colour. Before the first placing it does not slide. */
+:root[data-theme="dark"] .ws-tabs.has-indicator, :root[data-theme="light"] .ws-tabs.has-indicator, :root[data-theme="color"] .ws-tabs.has-indicator { position: relative; }
+:root[data-theme="dark"] .ws-tabs.has-indicator .ws-tab, :root[data-theme="light"] .ws-tabs.has-indicator .ws-tab, :root[data-theme="color"] .ws-tabs.has-indicator .ws-tab { position: relative; z-index: 1; }
+:root[data-theme="dark"] .ws-tabs.has-indicator .ws-tab.active, :root[data-theme="light"] .ws-tabs.has-indicator .ws-tab.active, :root[data-theme="color"] .ws-tabs.has-indicator .ws-tab.active { background: transparent; box-shadow: none; }
+.ws-tab-indicator { position: absolute; top: 0; left: 0; width: 0; height: 0; border-radius: 13px; pointer-events: none; z-index: 0; }
+.ws-tab-indicator.off { opacity: 0; }
+:root[data-theme="dark"] .ws-tab-indicator {
+    background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 28%, transparent), color-mix(in srgb, var(--color-accent-2) 26%, transparent)), var(--color-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 55%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-text) 28%, transparent), 0 10px 18px -10px rgba(0, 0, 0, 0.7); }
+:root[data-theme="light"] .ws-tab-indicator, :root[data-theme="color"] .ws-tab-indicator { background: var(--color-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-gold-fill) 75%, transparent), 0 10px 18px -10px color-mix(in srgb, var(--color-gold) 60%, transparent), 0 1px 2px color-mix(in srgb, var(--color-gold) 25%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+    .ws-tab-indicator.ready { transition: opacity var(--dur-fast) var(--ease-out); }   /* the move itself is the glide animation in workspace.js */
+}
+
+/* The same pill under the Calendar's display chips (Calendar, Expenses, Income, Accounts): solid accent, like a chosen chip. */
+.chips.has-indicator { position: relative; }
+.chips.has-indicator .chip { position: relative; z-index: 1; }
+.chips.has-indicator .chip.active, .chips.has-indicator .chip.active:hover { background: transparent; border-color: transparent; }
+.chip-indicator { position: absolute; top: 0; left: 0; width: 0; height: 0; border-radius: 999px; pointer-events: none; z-index: 0; background: var(--accent-fill); }
+.chip-indicator.off { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .chip-indicator.ready { transition: opacity var(--dur-fast) var(--ease-out); }
+}

@@ -37,20 +37,46 @@ function applyTheme(theme) {
     paintThemeButtons();
 }
 
-function chooseTheme(theme) {
+/* The new theme is revealed as a circle growing from the exact spot of the click (the View Transitions API: the browser keeps a
+   picture of the old page and the new theme grows over it). Without the API, with reduced motion, or when the theme does not
+   change, the switch is immediate as before. A click from the keyboard has no spot, so the centre of the button is used. */
+function revealFrom(event, button) {
+    let x = event && event.clientX, y = event && event.clientY;
+    if (!x && !y && button && button.getBoundingClientRect) {
+        const box = button.getBoundingClientRect();
+        x = box.left + box.width / 2;
+        y = box.top + box.height / 2;
+    }
+    return { x: x || 0, y: y || 0 };
+}
+
+function chooseTheme(theme, event, button) {
     try {
         localStorage.setItem(THEME_KEY, theme);
     } catch (e) {
         // not saved: it lasts until the page is reloaded
     }
-    applyTheme(theme);
+    const canAnimate = typeof document.startViewTransition === "function" && theme !== currentTheme()
+        && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (!canAnimate) {
+        applyTheme(theme);
+        return;
+    }
+    const { x, y } = revealFrom(event, button);
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    const transition = document.startViewTransition(() => applyTheme(theme));
+    transition.ready.then(() => {
+        document.documentElement.animate(
+            { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+            { duration: 715, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" });
+    }).catch(() => { /* the theme is already applied; only the animation was skipped */ });
 }
 
 /* Wires the menu buttons, and follows the computer's setting while no choice has been made. */
 function initTheme() {
     paintThemeButtons();
     for (const theme of THEMES) {
-        document.getElementById("theme-" + theme).addEventListener("click", () => chooseTheme(theme));
+        document.getElementById("theme-" + theme).addEventListener("click", event => chooseTheme(theme, event, event.currentTarget));
     }
     if (window.matchMedia) {
         window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {

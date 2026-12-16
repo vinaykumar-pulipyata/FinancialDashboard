@@ -4,7 +4,7 @@ const { createPage } = require("./harness");
 
 /* The Income / Expense form lists categories but does not create them: an (i) says to use Menu > Edit categories. */
 function openedForm() {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/transaction-tags.js", "core/split-calc.js", "panels/split-form.js", "panels/transaction-form.js");
+    const p = createPage().load("core/constants.js", "core/util.js", "core/tab-indicator.js", "core/state.js", "core/currency.js", "panels/transaction-tags.js", "core/split-calc.js", "panels/split-form.js", "panels/transaction-form.js");
     p.run(`function isPortfolioAccount() { return false; } function isJewelleryAccount() { return false; } function isRecurringDepositAccount() { return false; }
         var logged = []; function clientLog(level, event, detail) { logged.push(event + " " + detail); }  function describeError() { return ""; }
         accounts = [{ id: 1, name: "HDFC", type: "BANK", active: true }]; loans = { borrowers: [] };
@@ -134,7 +134,7 @@ test("the Pay window has no kind buttons", async () => {
 });
 
 test("the red + opens a new Expense on the chosen calendar day, or today's form otherwise", async () => {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/calendar.js");
+    const p = createPage().load("core/constants.js", "core/util.js", "core/tab-indicator.js", "core/state.js", "core/currency.js", "panels/calendar.js");
     p.run(`var opened = [], wsView = "calendar"; function openTransaction(kind, existing, date) { opened.push([kind, existing, date]); return Promise.resolve(); }
         calSelected = "2026-10-09"; initCalendar()`);
     p.node("calAdd").fire("click");

@@ -1,6 +1,7 @@
 /* Your own reminders: a title, a day and a done tick. They are listed under a day in the Calendar, marked on its cell, and
    shown in the "Coming up" bar (reminders.js) until they are ticked. A late one stays until it is ticked, moved or deleted. */
 
+import { celebrate } from "../core/celebrate.js";
 import { refreshData } from "../core/refresh.js";
 import { userReminders } from "../core/state.js";
 import { $, api, el, iconMark, formatDate, isoDay } from "../core/util.js";
@@ -115,7 +116,7 @@ export function reminderCheckbox(r, occurrence = null) {
         title: r.done ? "Mark as not done" : "Mark as done" });
     box.setAttribute("aria-label", (r.done ? "Not done: " : "Done: ") + r.title);
     box.addEventListener("click", e => e.stopPropagation());
-    box.addEventListener("change", () => (occurrence ? setOccurrenceDone(r.id, occurrence, box.checked) : setReminderDone(r.id, box.checked)).catch(err => { toastError(err.message); box.checked = !box.checked; }));
+    box.addEventListener("change", () => { if (box.checked) celebrate(box); return (occurrence ? setOccurrenceDone(r.id, occurrence, box.checked) : setReminderDone(r.id, box.checked)).catch(err => { toastError(err.message); box.checked = !box.checked; }); });
     return box;
 }
 
@@ -184,11 +185,11 @@ export function makeReminderDropTarget(cell, iso) {
     });
 }
 
-function openReminderForm(reminder, day) {
+export function openReminderForm(reminder, day, repeat = "NONE") {
     editingReminder = reminder || null;
     $("reminderHeading").textContent = reminder ? "Edit reminder" : "New reminder";
     $("reminderDate").value = reminder ? reminder.date : (day || isoDay(new Date()));
-    $("reminderRepeat").value = reminder ? repeatOf(reminder) : "NONE";
+    $("reminderRepeat").value = reminder ? repeatOf(reminder) : repeat;
     $("reminderText").value = reminder ? reminder.title : "";
     $("reminderDelete").classList.toggle("hidden", !reminder);
     $("reminderError").textContent = "";

@@ -58,6 +58,7 @@
     <link rel="stylesheet" href="css/wizard.css">
     <link rel="stylesheet" href="css/setup-wizard.css">
     <link rel="stylesheet" href="css/add-account.css">
+    <link rel="stylesheet" href="css/skeleton.css">
     <link rel="stylesheet" href="css/motion.css">
     <link rel="stylesheet" href="css/utilities.css">
     <meta name="color-scheme" content="light dark">
@@ -73,6 +74,74 @@
 <div data-include="panels/icons.html"></div>
 
 <!-- Page shell. Each panel lives in panels/*.html and is loaded by js/app.js. -->
+<!-- Loading skeleton: shapes in the layout of the page, on screen from the first paint; showDashboard() (setup-wizard.js) removes it once the data is in. -->
+<div class="page-skeleton" id="pageSkeleton" aria-hidden="true">
+    <div class="sk-rail">
+        <div class="sk sk-rail-btn"></div>
+        <div class="sk sk-rail-item"></div>
+        <div class="sk sk-rail-item"></div>
+        <div class="sk sk-rail-item"></div>
+        <div class="sk sk-rail-item"></div>
+        <div class="sk sk-rail-item"></div>
+        <div class="sk sk-rail-item"></div>
+        <div class="sk sk-rail-item"></div>
+        <div class="sk sk-rail-item"></div>
+    </div>
+    <div><div class="sk sk-title"></div><div class="sk sk-sub"></div></div>
+    <div class="sk-dock">
+        <div class="sk-dock-box"><div class="sk sk-line sk-line-head"></div><div class="sk sk-line"></div><div class="sk sk-line sk-line-short"></div></div>
+        <div class="sk-dock-box"><div class="sk sk-line sk-line-head"></div><div class="sk sk-line"></div><div class="sk sk-line sk-line-short"></div></div>
+        <div class="sk-dock-box"><div class="sk sk-line sk-line-head"></div><div class="sk sk-line"></div><div class="sk sk-line sk-line-short"></div></div>
+    </div>
+    <div class="sk-tabs">
+        <div class="sk sk-tab"></div>
+        <div class="sk sk-tab"></div>
+        <div class="sk sk-tab"></div>
+        <div class="sk sk-tab"></div>
+        <div class="sk sk-tab"></div>
+        <div class="sk sk-tab"></div>
+        <div class="sk sk-tab"></div>
+    </div>
+    <div class="sk sk-band"></div>
+    <div class="sk-grid">
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+        <div class="sk sk-cell"></div>
+    </div>
+</div>
+
 <div class="container hidden" id="dashboardContainer">
 
     <!-- Side menu: a collapsible sidebar. The button at the top folds it to a rail of icons or opens it with the labels; the choice is kept -->

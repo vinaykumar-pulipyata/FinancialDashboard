@@ -1,5 +1,7 @@
 /* Funds & Accounts: coloured tiles per level; a chosen level shows its accounts, ranked by amount. */
 
+import { attachTilt } from "../core/tilt.js";
+import { expandFrom } from "../core/expand.js";
 import { LEVEL_NAMES, LIABILITIES, TYPE_LABELS } from "../core/constants.js";
 import {
     accounts, cardDueDays, cardStatementDays, creditLimits, debtEmis, emergencyFund, ledger, loans, portfolios, scrubbing, timeTravel, transactions, vehicles,
@@ -75,13 +77,19 @@ export function renderAccounts() {
                 el("span", { className: "lt-tip", role: "tooltip", textContent: LEVEL_GUIDE[level].holds }));
             tile.append(info);
         }
-        tile.addEventListener("click", () => { openLevel = level; renderAccounts(); showWorkspaceView("level"); });
+        tile.addEventListener("click", () => {
+            expandFrom(tile, $("wsFlip"), String(level));   // the tile grows to fill the card (measured now, before the tiles are redrawn)...
+            openLevel = level; renderAccounts(); showWorkspaceView("level", { turn: false });   // ...and the level is simply there under it: no flip
+        });
         const totalEl = tile.querySelector(".lt-total");
         syncTilePills(tile, !!when);
         tileRefs.set(level, { tile, totalEl, counted, owedToYou, total });
         if (!when && !scrubbing) countTo(totalEl, tileTotals.get(level) ?? total, total, rupees2);   // counts only when the total changed
         tileTotals.set(level, when ? (past ?? total) : total);
-        tiles.append(riseOnce(tile, "level-tile-" + level));
+        tile.setAttribute("data-level", String(level));
+        const wrap = el("div", { className: "level-tile-wrap" }, riseOnce(tile, "level-tile-" + level));
+        attachTilt(wrap, tile);   // leans up to 10 degrees towards the mouse
+        tiles.append(wrap);
     }
     list.append(tiles);
     renderLevelBody(display, byId);

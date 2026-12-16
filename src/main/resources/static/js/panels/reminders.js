@@ -13,7 +13,7 @@ import { $, el, isoDay, markedLabel, riseOnce, rupees } from "../core/util.js";
 import { budgetAlerts, budgetText } from "./budget-calc.js";
 import { renderCalendar, setCalMonth, setCalSelected } from "./calendar.js";
 import { cardStatementAmount } from "./transactions.js";
-import { isRepeating, moveReminder, nextOccurrence, occurrenceDone, reminderCheckbox, startReminderDrag, tomorrowIso, yearsText } from "./my-reminders.js";
+import { isRepeating, moveReminder, openReminderForm, nextOccurrence, occurrenceDone, reminderCheckbox, startReminderDrag, tomorrowIso, yearsText } from "./my-reminders.js";
 import { showWorkspaceView, wsView } from "./workspace.js";
 import { toastError } from "../core/toast.js";
 
@@ -168,8 +168,8 @@ function doneRow(r) {
 /* The panels for what is coming up, in the order they are shown, and which items go in each. */
 const PANELS = [
     { key: "bills", title: "Bills", has: item => item.kind === "card" || item.kind === "ledger" || item.kind === "statement" },
-    { key: "reminders", title: "Reminders", has: item => item.kind === "reminder" && !item.repeating },
-    { key: "recurring", title: "Recurring", has: item => item.kind === "reminder" && item.repeating }
+    { key: "reminders", title: "Reminders", always: true, empty: { icon: "bell", text: "You're all caught up. Nothing is waiting on you.", action: "Add a reminder", repeat: "NONE" }, has: item => item.kind === "reminder" && !item.repeating },
+    { key: "recurring", title: "Recurring", always: true, empty: { icon: "repeat", text: "Set it once and it comes back on its own: a birthday, the rent, a weekly chore.", action: "Add a repeating reminder", repeat: "MONTHLY" }, has: item => item.kind === "reminder" && item.repeating }
 ];
 
 /* What a row shows: a name with its icon, a line under it (the amount and due day), and when it falls, on the right. */
@@ -245,21 +245,29 @@ function paintDockState() {
     strip.title = dockOpen ? "Hide the Coming up panels" : "Show the Coming up panels";
 }
 
+/* What a panel with nothing in it shows: an icon, one sentence and a button that opens the new-reminder window. */
+function emptyPanel({ icon, text, action, repeat }) {
+    const add = el("button", { className: "btn btn-secondary", type: "button", textContent: action });
+    add.addEventListener("click", () => openReminderForm(null, isoDay(new Date()), repeat));
+    return el("div", { className: "reminder-empty" }, svgIcon(icon, { size: 22, className: "reminder-empty-icon" }), el("p", { textContent: text }), add);
+}
+
 export function renderReminders() {
     const bar = $("remindersBar");
     bar.innerHTML = "";
     const items = upcomingDues();
     const done = recentlyDone();
     const alerts = budgetAlerts(budgets, rupeeTransactions(), allCategories, isoDay(new Date()));
-    const anything = items.length > 0 || done.length > 0 || alerts.length > 0;
-    bar.classList.toggle("hidden", !anything);
-    paintDock(bar, dockSummary(items, alerts, done), anything);
+    // Reminders and Recurring are always on show: with nothing in them they say so and offer to add one (the other panels are left out when empty)
+    bar.classList.remove("hidden");
+    paintDock(bar, dockSummary(items, alerts, done), true);
     for (const panel of PANELS) {
         const mine = items.filter(panel.has);
-        if (mine.length === 0) continue;
-        const box = el("section", { className: "reminder-panel reminder-panel-" + panel.key },
+        if (mine.length === 0 && !panel.always) continue;
+        const box = el("section", { className: "reminder-panel reminder-panel-" + panel.key + (mine.length === 0 ? " is-empty" : "") },
             el("h3", { className: "reminder-head" }, panel.title, el("span", { className: "reminder-count", textContent: String(mine.length) })));
         mine.forEach(item => box.append(reminderRow(item)));
+        if (mine.length === 0) box.append(emptyPanel(panel.empty));
         bar.append(riseOnce(box, "reminder-panel-" + panel.key));
     }
     if (alerts.length > 0) {

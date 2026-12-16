@@ -5,7 +5,7 @@ const { hasIcon } = require("./icon-helper");
 
 /* Your own reminders: the Coming up bar, the Calendar and the form. Dates are built from the real clock where the bar uses it. */
 function page() {
-    const p = createPage().load("core/constants.js", "core/icons.js", "core/util.js", "core/state.js", "core/currency.js", "panels/net-worth.js", "panels/period-filter.js",
+    const p = createPage().load("core/constants.js", "core/icons.js", "core/util.js", "core/tab-indicator.js", "core/celebrate.js", "core/state.js", "core/currency.js", "panels/net-worth.js", "panels/period-filter.js",
         "panels/insights-calc.js", "panels/budget-calc.js", "panels/my-reminders.js", "panels/reminders.js", "panels/calendar.js");
     p.run(`var calls = [], refreshed = 0, wsView = "calendar";
         function showWorkspaceView() {}
@@ -288,7 +288,7 @@ test("the bar shows a yearly reminder only in the week before, never late, with 
         userReminders = [${yearly(1, "x", "Soon")}, ${yearly(2, "x", "Today")}, ${yearly(3, "x", "Far")}, ${yearly(4, "x", "Yesterday")}];
         userReminders[0].date = at(3); userReminders[1].date = at(0); userReminders[2].date = at(20); userReminders[3].date = at(-1); renderReminders()`);
     const bar = p.node("remindersBar");
-    const rows = bar.find(n => n.tag === "button");
+    const rows = bar.find(n => n.tag === "button" && n.className.startsWith("reminder-item"));
     assert.equal(rows.length, 2, "yesterday's is next year's, and the far one is out of the window");
     assert.deepEqual(rows.map(b => b.className), ["reminder-item today", "reminder-item"]);
     assert.match(rows[0].allText, /^ Today · 30 years/);
@@ -365,7 +365,7 @@ test("the bar lists a weekly or monthly reminder from 7 days before, with the re
         userReminders = [${repeating(1, "x", "Weekly soon", "WEEKLY")}, ${repeating(2, "x", "Monthly far", "MONTHLY")}, ${repeating(3, "x", "Monthly today", "MONTHLY")}];
         userReminders[0].date = isoDay(new Date(t.getFullYear(), t.getMonth(), t.getDate() - 7 * 4 + 2));   // next one in 2 days
         userReminders[1].date = at(15); userReminders[2].date = at(0); renderReminders()`);
-    const rows = p.node("remindersBar").find(n => n.tag === "button");
+    const rows = p.node("remindersBar").find(n => n.tag === "button" && n.className.startsWith("reminder-item"));
     assert.equal(rows.length, 2, "the far monthly one is not listed");
     const names = rows.map(b => b.allText);
     assert.ok(names.some(t => t.startsWith(" Weekly soon") && /in 2 days$/.test(t)), names.join("|"));
@@ -397,8 +397,10 @@ test("the section has up to three panels, Bills, Reminders and Recurring, and le
     assert.ok(panels[2].allText.includes("Rent"));
     assert.equal(panels[2].find(n => n.tag === "input").length, 1, "a repeating one can be ticked for its day");
     p.run(`ledger = { configured: false }; userReminders = [userReminders[1]]; renderReminders()`);
-    assert.deepEqual(bar.find(n => n.tag === "section").map(x => x.className), ["reminder-panel reminder-panel-reminders"],
-        "Bills and Recurring are left out when they have nothing");
+    assert.deepEqual(bar.find(n => n.tag === "section").map(x => x.className),
+        ["reminder-panel reminder-panel-reminders", "reminder-panel reminder-panel-recurring is-empty"],
+        "Bills is left out when it has nothing; Recurring stays, with its empty state");
+    assert.match(bar.find(n => n.className === "reminder-empty")[0].allText, /Set it once and it comes back on its own/);
 });
 
 test("Done recently lists reminders ticked in the last week, newest first, with a ticked box that brings one back", async () => {
@@ -438,7 +440,8 @@ test("the section shows even when only ticked reminders are left, and lists at m
     assert.equal(bar.find(n => n.className === "ri-main").length, 5);
     assert.match(bar.allText, /\+ 2 more: find them under Reminders/);
     p.run(`userReminders = []; renderReminders()`);
-    assert.ok(bar.classList.contains("hidden"));
+    assert.ok(!bar.classList.contains("hidden"), "Reminders and Recurring always show, with an empty state each");
+    assert.equal(bar.find(n => n.className === "reminder-empty").length, 2);
 });
 
 test("ticking a day of a repeating reminder ticks that day only; the next day takes over in Recurring and the ticked one is in Done recently", async () => {

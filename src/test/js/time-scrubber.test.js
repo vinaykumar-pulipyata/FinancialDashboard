@@ -101,7 +101,7 @@ test("with no animation frames, or when less motion is asked for, a figure takes
     assert.equal(p.run(`node.textContent`), "n70");
 });
 
-test("the timeline is the scale under the slider, always there: the track holds the slider and the timeline, ticks per month with the year at each January, and a bubble", () => {
+test("the timeline is the scale under the slider, always there: the track holds the slider and the timeline, no ruler, and a bubble", () => {
     const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "panels/time-calc.js", "panels/time-scrubber.js");
     const months = ["2025-11", "2025-12", "2026-01", "2026-02"].map((m, i) => ({ month: m, label: m, netWorth: 1, assets: 1, liabilities: 0 }));
     p.run(`function renderSummary() {} function renderNetWorth() {} function renderAccounts() {} function moveScrubMarker() { return true; } function paintTilesAt() { return true; }
@@ -109,8 +109,8 @@ test("the timeline is the scale under the slider, always there: the track holds 
     const box = p.node("nwScrub");
     const track = box.find(n => n.className === "scrub-track")[0];
     assert.ok(track.find(n => n.tag === "input").length === 1 && track.find(n => n.className === "scrub-timeline").length === 1, "both are inside the track");
-    assert.equal(box.find(n => n.className.split(" ")[0] === "scrub-tick").length, 4, "one tick per month");
-    assert.deepEqual(box.find(n => n.className === "scrub-year").map(n => n.textContent), ["2025", "2026"], "a year label at the first month and at each January");
+    assert.equal(box.find(n => n.className.split(" ")[0] === "scrub-tick").length, 0, "no ruler of ticks any more");
+    assert.equal(box.find(n => n.className === "scrub-year").length, 0, "no year labels either");
     assert.equal(box.find(n => n.className === "scrub-bubble")[0].textContent, "Today");
     assert.equal(track.find(n => n.className === "scrub-timeline")[0].attrs["aria-hidden"], "true", "decoration only");
 });

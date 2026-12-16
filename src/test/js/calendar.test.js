@@ -4,7 +4,7 @@ const { createPage } = require("./harness");
 const { hasIcon } = require("./icon-helper");
 
 function page() {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/net-worth.js", "panels/period-filter.js", "core/tooltip.js", "panels/calendar-calc.js", "panels/my-reminders.js", "panels/calendar.js");
+    const p = createPage().load("core/constants.js", "core/util.js", "core/tab-indicator.js", "core/celebrate.js", "core/state.js", "core/currency.js", "panels/net-worth.js", "panels/period-filter.js", "core/tooltip.js", "panels/calendar-calc.js", "panels/my-reminders.js", "panels/calendar.js");
     p.run(`function txnRowElement(t) { return el("div", { className: "txn-row", textContent: t.note || "" }); }
            function openNote() {}  function noteCard(n) { return el("div", { className: "note-card", textContent: n.body }); }
            function api() { return Promise.resolve({ notes: [] }); }`);

@@ -23,6 +23,11 @@
 .reminder-more { margin-top: 6px; font-size: 12px; color: var(--muted); }
 .reminder-item.late .ri-main, .reminder-item.late .ri-when { font-weight: var(--fw-semibold); color: var(--red); }
 
+/* A panel with nothing in it (Reminders, Recurring): a quiet icon, one sentence and a button. */
+.reminder-empty { display: grid; justify-items: start; gap: 8px; padding: 6px 2px 2px; color: var(--muted); font-size: 13px; }
+.reminder-empty p { margin: 0; line-height: 1.45; }
+.reminder-empty-icon { color: var(--muted); opacity: .8; }
+
 /* Your own reminders: in the bar, under a day in the Calendar, and as a mark on the cell (top right, beside the notes mark). */
 .reminder-line { display: flex; align-items: center; gap: 8px; }
 .reminder-check { margin: 0; cursor: pointer; }

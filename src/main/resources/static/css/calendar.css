@@ -250,3 +250,23 @@
 :root[data-theme="dark"] .cal-marks .mark-icon, :root[data-theme="light"] .cal-marks .mark-icon, :root[data-theme="color"] .cal-marks .mark-icon { width: 16px; height: 16px; }
 :root[data-theme="dark"] .cal-cell:not(.blank):not(.heat):not(.in-range):not(.today):not(.selected):not(:has(.cal-amt, .cal-chip, .cal-due)) {
     border-color: var(--color-hairline); background: color-mix(in srgb, var(--color-text) 4.5%, transparent); }
+
+/* THE CHOSEN DAY must be unmistakable in every theme and every heatmap mode: the whole cell is filled with the text colour mixed in, so
+   it turns darker in Light and Color (dark text) and lighter in Dark (light text), with a clear ring and a bold underlined number.
+   In the heatmap modes the same shade goes over the heat colour. It comes last so it wins over the softer rules above. */
+:root[data-theme="dark"] .cal-cell.selected:not(.blank), :root[data-theme="light"] .cal-cell.selected:not(.blank), :root[data-theme="color"] .cal-cell.selected:not(.blank) {
+    border-color: var(--color-accent);
+    box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+:root[data-theme="dark"] .cal-cell.selected:not(.blank):not(.heat), :root[data-theme="light"] .cal-cell.selected:not(.blank):not(.heat), :root[data-theme="color"] .cal-cell.selected:not(.blank):not(.heat) { background: color-mix(in srgb, var(--color-text) 16%, var(--color-surface-cell)); }
+:root[data-theme="dark"] .cal-cell.selected:not(.blank).heat, :root[data-theme="light"] .cal-cell.selected:not(.blank).heat, :root[data-theme="color"] .cal-cell.selected:not(.blank).heat { background-image: linear-gradient(color-mix(in srgb, var(--color-text) 16%, transparent), color-mix(in srgb, var(--color-text) 16%, transparent)); }
+:root[data-theme="dark"] .cal-cell.selected:not(.blank) .cal-num, :root[data-theme="light"] .cal-cell.selected:not(.blank) .cal-num, :root[data-theme="color"] .cal-cell.selected:not(.blank) .cal-num { font-weight: var(--fw-semibold); text-decoration: underline; text-underline-offset: 3px; }
+/* Light and Color: the chosen day turns into a dark tile with light text (same idea as Dark, the other way round). */
+:root[data-theme="light"] .cal-cell.selected:not(.blank), :root[data-theme="color"] .cal-cell.selected:not(.blank) { background: color-mix(in srgb, var(--color-text) 90%, var(--color-surface-cell)) !important; background-image: none !important; box-shadow: inset 0 0 0 3px var(--color-accent), 0 0 0 2px var(--color-text); border-color: var(--color-text); color: var(--color-surface-cell); }
+:root[data-theme="light"] .cal-cell.selected:not(.blank) *, :root[data-theme="color"] .cal-cell.selected:not(.blank) * { color: var(--color-surface-cell) !important; }
+:root[data-theme="light"] .cal-cell.selected:not(.blank) .cal-num, :root[data-theme="color"] .cal-cell.selected:not(.blank) .cal-num { background: transparent; box-shadow: none; }
+/* Dark: the chosen day turns into a near-white tile with dark text (a light tint on a near-black card was too faint at any strength).
+   !important because the account and heat colours are set with shorthand rules of their own that would otherwise paint over it. */
+:root[data-theme="dark"] .cal-cell.selected:not(.blank) { background: color-mix(in srgb, var(--color-text) 94%, var(--color-surface-cell)) !important; background-image: none !important; box-shadow: inset 0 0 0 3px var(--color-accent), 0 0 0 2px var(--color-text); border-color: var(--color-text); color: var(--color-bg); }
+:root[data-theme="dark"] .cal-cell.selected:not(.blank) * { color: var(--color-bg) !important; }
+:root[data-theme="dark"] .cal-cell.selected:not(.blank) .cal-num { background: transparent; box-shadow: none; }
