@@ -56,3 +56,10 @@
 /* The completion burst (js/core/celebrate.js): small pieces in a fixed layer above the page, never in the way of a click. */
 .celebrate-layer { position: fixed; inset: 0; pointer-events: none; z-index: 150; overflow: hidden; }
 .celebrate-piece { position: absolute; width: 6px; height: 6px; border-radius: 1.5px; opacity: 0; }
+
+/* The mouse spotlight (js/core/spotlight.js): a soft glow under the pointer, above the page and below dialogs and the lock screen. */
+@media (prefers-reduced-motion: no-preference) {
+    .cursor-spotlight { position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: 0; transition: opacity 400ms var(--ease-out);
+        background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%); }
+    .cursor-spotlight.on { opacity: 1; }
+}
