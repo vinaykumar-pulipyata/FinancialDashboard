@@ -4,6 +4,13 @@
    timing where they can. */
 
 @media (prefers-reduced-motion: no-preference) {
+    /* Theme switch (theme.js): the new theme grows as a circle from the click, so the browser's own cross-fade is off and the
+       old picture stays underneath. */
+    ::view-transition-old(root),
+    ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+    ::view-transition-old(root) { z-index: 1; }
+    ::view-transition-new(root) { z-index: 2; }
+
     /* A dialog (and the screen lock) fades in and the box settles up from slightly smaller. An overlay is shown by
        taking off .hidden, which starts the animation again each time. */
     .modal-overlay:not(.hidden) { animation: overlay-in var(--dur-base) ease-out; }
