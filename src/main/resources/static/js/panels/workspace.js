@@ -2,7 +2,7 @@
    every change turns the card over. It has two faces: the view on show is on one, the next view is moved onto the other
    before the turn, and the old one goes back to the holder once the turn has finished. Calendar is on show first. */
 
-import { $, el } from "../core/util.js";
+import { $, el, wantsLessMotion } from "../core/util.js";
 import { renderNetWorth } from "./net-worth.js";
 import { showCategories } from "./categories.js";
 import { showImport } from "./import.js";
@@ -43,7 +43,7 @@ export function showWorkspaceView(view) {
         tab.classList.toggle("active", on);
         tab.setAttribute("aria-pressed", String(on));
     }
-    moveTabIndicator();
+    moveTabIndicator(true);
     $("wsRange").classList.toggle("hidden", WS_NO_RANGE.has(view));   // Stats has its own period, the others are not scoped by dates
     document.querySelector("#wsRange .cal-add-wrap").classList.toggle("hidden", WS_NO_ADD.has(view));
     // Notes and Reminders have no tab: they are in the sidebar's Organiser group, where the one on show is pressed
@@ -54,16 +54,34 @@ export function showWorkspaceView(view) {
 /* The sliding pill under the tab that is on show (css/workspace.css, .ws-tab-indicator). It is measured from the active tab, so it
    follows wrapping, the sidebar opening or folding and a font that arrives late (a ResizeObserver on the row). With no tab on show
    (Notes, Reminders, Categories...) it fades out where it was, so the next tab it lands on slides in from there. */
-function moveTabIndicator() {
+function moveTabIndicator(glide = false) {
     const row = document.querySelector(".ws-tabs"), pill = row && row.querySelector(".ws-tab-indicator");
     if (!pill) return;
     const tab = row.querySelector(".ws-tab.active");
     pill.classList.toggle("off", !tab);
     if (!tab || tab.offsetWidth === undefined) return;
-    pill.style.width = tab.offsetWidth + "px";
+    const was = { x: pill.__x, y: pill.__y, w: pill.__w };
+    const now = { x: tab.offsetLeft, y: tab.offsetTop, w: tab.offsetWidth };
+    pill.style.width = now.w + "px";
     pill.style.height = tab.offsetHeight + "px";
-    pill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
-    if (tab.offsetWidth > 0 && !pill.classList.contains("ready")) requestAnimationFrame?.(() => pill.classList.add("ready"));   // the first placing does not slide in from the corner
+    pill.style.transform = `translate(${now.x}px, ${now.y}px)`;
+    pill.__x = now.x; pill.__y = now.y; pill.__w = now.w;
+    if (now.w > 0 && !pill.classList.contains("ready")) requestAnimationFrame?.(() => pill.classList.add("ready"));   // the first placing does not glide in from the corner
+    if (glide) glideTo(pill, was, now);
+}
+
+/* The glide: the pill stretches towards the tab it is going to, reaching across both, then draws itself in over the new one (a
+   stretch and settle, like a drop of water). On another row of a wrapped bar it just moves. Not for a person who asked for less motion. */
+function glideTo(pill, was, now) {
+    if (was.x === undefined || (was.x === now.x && was.y === now.y) || typeof pill.animate !== "function" || wantsLessMotion()) return;
+    const at = (x, w) => ({ transform: `translate(${x}px, ${now.y}px)`, width: w + "px" });
+    const frames = [{ transform: `translate(${was.x}px, ${was.y}px)`, width: was.w + "px" }];
+    if (was.y === now.y) {
+        const left = Math.min(was.x, now.x), right = Math.max(was.x + was.w, now.x + now.w);
+        frames.push({ ...at(left, right - left), offset: 0.45 });
+    }
+    frames.push(at(now.x, now.w));
+    pill.animate(frames, { duration: 800, easing: "cubic-bezier(0.32, 0.72, 0, 1)" });
 }
 
 function initTabIndicator() {
@@ -72,7 +90,7 @@ function initTabIndicator() {
     row.classList.add("has-indicator");
     row.prepend(el("span", { className: "ws-tab-indicator" }));
     moveTabIndicator();
-    if (typeof ResizeObserver === "function") new ResizeObserver(moveTabIndicator).observe(row);
+    if (typeof ResizeObserver === "function") new ResizeObserver(() => moveTabIndicator()).observe(row);
 }
 
 export function initWorkspace() {
