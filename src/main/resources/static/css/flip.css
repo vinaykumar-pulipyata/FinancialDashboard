@@ -15,3 +15,6 @@
 @media (prefers-reduced-motion: reduce) {
     .flip-inner { transition: none; }
 }
+
+/* A switch with no turn (a card expands instead: js/core/expand.js). */
+.flip-card.no-turn .flip-inner { transition: none; }

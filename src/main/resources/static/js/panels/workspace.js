@@ -3,6 +3,7 @@
    before the turn, and the old one goes back to the holder once the turn has finished. Calendar is on show first. */
 
 import { $ } from "../core/util.js";
+import { collapseInto } from "../core/expand.js";
 import { createTabIndicator } from "../core/tab-indicator.js";
 import { renderNetWorth } from "./net-worth.js";
 import { showCategories } from "./categories.js";
@@ -25,14 +26,16 @@ function wsSettle() {
     hiddenFace.classList.add("collapsed");
 }
 
-export function showWorkspaceView(view) {
+export function showWorkspaceView(view, { turn = true } = {}) {
     if (view === wsView) return;
     wsSettle();   // finish any turn still under way
     const flip = $("wsFlip");
     const nextFace = flip.classList.contains("flipped") ? $("wsFaceA") : $("wsFaceB");
     nextFace.append($(WS_VIEW_IDS[view]));
     nextFace.classList.remove("collapsed");
+    if (!turn) flip.classList.add("no-turn");   // switch faces with no turn: the page that opens grows from a card instead
     flip.classList.toggle("flipped");
+    if (!turn) void flip.offsetWidth;   // let the style settle with the turn switched off, so the switch is instant
     wsView = view;
     $("wsCard")?.classList.toggle("tier-solid-lit", view === "calendar");   // the Calendar is the lit stage; the other views keep the plain card
     if (view === "categories") showCategories();   // a clean list each time the page is opened
@@ -49,14 +52,23 @@ export function showWorkspaceView(view) {
     document.querySelector("#wsRange .cal-add-wrap").classList.toggle("hidden", WS_NO_ADD.has(view));
     // Notes and Reminders have no tab: they are in the sidebar's Organiser group, where the one on show is pressed
     for (const item of document.querySelectorAll(".menu-view")) item.setAttribute("aria-pressed", String(item.dataset.view === view));
-    wsTimer = setTimeout(wsSettle, FLIP_MS);
+    if (turn) {
+        wsTimer = setTimeout(wsSettle, FLIP_MS);
+    } else {
+        wsSettle();
+        requestAnimationFrame?.(() => flip.classList.remove("no-turn"));
+        if (!flip.classList.contains("no-turn") || !requestAnimationFrame) flip.classList.remove("no-turn");
+    }
 }
 
 let tabIndicator = null;   // the sliding pill under the view tabs (core/tab-indicator.js)
 
 export function initWorkspace() {
     tabIndicator = createTabIndicator(document.querySelector(".ws-tabs"), ".ws-tab", "ws-tab-indicator");
-    $("levelBack").addEventListener("click", () => showWorkspaceView("accounts"));
+    $("levelBack").addEventListener("click", () => {
+        showWorkspaceView("accounts", { turn: false });
+        collapseInto(level => document.querySelector(`#accountsView .level-tile[data-level="${level}"]`), $("wsFlip"));   // the reverse of the expand
+    });
     for (const tab of [...document.querySelectorAll(".ws-tab"), ...document.querySelectorAll(".menu-view")]) {
         tab.addEventListener("click", () => showWorkspaceView(tab.dataset.view));
     }
