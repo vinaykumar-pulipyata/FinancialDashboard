@@ -2,7 +2,7 @@
    every change turns the card over. It has two faces: the view on show is on one, the next view is moved onto the other
    before the turn, and the old one goes back to the holder once the turn has finished. Calendar is on show first. */
 
-import { $ } from "../core/util.js";
+import { $, el } from "../core/util.js";
 import { renderNetWorth } from "./net-worth.js";
 import { showCategories } from "./categories.js";
 import { showImport } from "./import.js";
@@ -12,7 +12,7 @@ import { toastError } from "../core/toast.js";
 const WS_VIEW_IDS = { import: "importView", calendar: "calendarView", transactions: "txnView", stats: "statsView", insights: "insightsView", budgets: "budgetsView", accounts: "accountsView", level: "levelView", networth: "networthView", notes: "notesView", reminders: "remindersView", categories: "categoriesView" };
 const WS_NO_RANGE = new Set(["accounts", "level", "notes", "reminders", "stats", "insights", "budgets", "categories", "import"]);   // views that hide the Today / From / To row
 const WS_NO_ADD = new Set(["networth", "stats", "reminders", "insights", "budgets", "categories", "import"]);                          // views that hide the red + (new transaction)
-const FLIP_MS = 360;   // a little longer than the turn in flip.css (--dur-enter, 320 ms)
+const FLIP_MS = 680;   // a little longer than the turn in flip.css (--flip-dur, 640 ms)
 export let wsView = "calendar";
 let wsTimer = null;
 
@@ -43,6 +43,7 @@ export function showWorkspaceView(view) {
         tab.classList.toggle("active", on);
         tab.setAttribute("aria-pressed", String(on));
     }
+    moveTabIndicator();
     $("wsRange").classList.toggle("hidden", WS_NO_RANGE.has(view));   // Stats has its own period, the others are not scoped by dates
     document.querySelector("#wsRange .cal-add-wrap").classList.toggle("hidden", WS_NO_ADD.has(view));
     // Notes and Reminders have no tab: they are in the sidebar's Organiser group, where the one on show is pressed
@@ -50,7 +51,32 @@ export function showWorkspaceView(view) {
     wsTimer = setTimeout(wsSettle, FLIP_MS);
 }
 
+/* The sliding pill under the tab that is on show (css/workspace.css, .ws-tab-indicator). It is measured from the active tab, so it
+   follows wrapping, the sidebar opening or folding and a font that arrives late (a ResizeObserver on the row). With no tab on show
+   (Notes, Reminders, Categories...) it fades out where it was, so the next tab it lands on slides in from there. */
+function moveTabIndicator() {
+    const row = document.querySelector(".ws-tabs"), pill = row && row.querySelector(".ws-tab-indicator");
+    if (!pill) return;
+    const tab = row.querySelector(".ws-tab.active");
+    pill.classList.toggle("off", !tab);
+    if (!tab || tab.offsetWidth === undefined) return;
+    pill.style.width = tab.offsetWidth + "px";
+    pill.style.height = tab.offsetHeight + "px";
+    pill.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
+    if (tab.offsetWidth > 0 && !pill.classList.contains("ready")) requestAnimationFrame?.(() => pill.classList.add("ready"));   // the first placing does not slide in from the corner
+}
+
+function initTabIndicator() {
+    const row = document.querySelector(".ws-tabs");
+    if (!row || row.querySelector(".ws-tab-indicator")) return;
+    row.classList.add("has-indicator");
+    row.prepend(el("span", { className: "ws-tab-indicator" }));
+    moveTabIndicator();
+    if (typeof ResizeObserver === "function") new ResizeObserver(moveTabIndicator).observe(row);
+}
+
 export function initWorkspace() {
+    initTabIndicator();
     $("levelBack").addEventListener("click", () => showWorkspaceView("accounts"));
     for (const tab of [...document.querySelectorAll(".ws-tab"), ...document.querySelectorAll(".menu-view")]) {
         tab.addEventListener("click", () => showWorkspaceView(tab.dataset.view));

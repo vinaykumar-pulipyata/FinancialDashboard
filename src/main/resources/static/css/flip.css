@@ -1,9 +1,9 @@
 /* Flip card: the view card turns over to show another view on its back. */
 
-.flip-card { perspective: 1800px; }
+.flip-card { perspective: 1800px; --flip-dur: 640ms; }   /* slower than the other view changes, on purpose */
 
 /* Both faces share one grid cell, so the card is as tall as the taller face while turning. */
-.flip-inner { display: grid; transform-style: preserve-3d; transition: transform var(--dur-enter) ease; }
+.flip-inner { display: grid; transform-style: preserve-3d; transition: transform var(--flip-dur) ease; }
 .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
 
 .flip-face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
