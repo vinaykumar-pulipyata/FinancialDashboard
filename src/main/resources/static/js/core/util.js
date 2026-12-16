@@ -121,7 +121,7 @@ function tween(from, to, progress) {
     return from + (to - from) * (1 - (1 - p) ** 3);
 }
 
-const wantsLessMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const wantsLessMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Shows `format(value)` in the node, counting from `from` to `to` over `ms`. With no animation frames (a test page) or for a
    person who asked for less motion it shows the end value at once. A new count on the same node replaces the old one. */
