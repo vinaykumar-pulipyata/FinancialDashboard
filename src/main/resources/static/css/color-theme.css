@@ -1,22 +1,24 @@
-/* The Color theme: a bright light theme with a teal accent on a mint page, instead of the plain white and grey of Light. theme.js sets
+/* The Color theme: a warm Charmander palette (flame orange accent, peach page, cream-belly cards), instead of the plain white and grey of Light. theme.js sets
    data-theme="color" on <html>. It sets only the design tokens that differ from Light (page, card, text, accent, border); everything
    else (income and over-budget colours, the account groups, space, shape, type) is inherited from tokens.css, and the chart colours,
    the heatmap steps and the fills under white text stay as in base.css / charts.css, so everything that passed the contrast checks
    still does. Must load after base.css. */
 
 :root[data-theme="color"] {
-    --color-bg: #EAF4F1;
-    --color-surface-sunken: #DDEDE8;
-    --color-text: #10211F;
-    --color-text-2: #33504C;
-    --color-muted: #476660;
-    --color-border: rgba(15, 118, 110, 0.22);
-    --color-control-border: #5C7A74;
-    --color-accent: #0F766E;
-    --color-accent-fill: #0F766E;
-    --color-accent-soft: #DDF1EE;
-    --color-focus: #0F766E;
-    --tint: rgba(15, 118, 110, 0.06);
-    /* the ambient light behind the glass: Light's field with its gold and violet turned to mint and aqua, so the page keeps the Color theme's mint-teal look */
-    --field-color: radial-gradient(58vw 52vh at 2% -6%, rgba(12, 140, 130, 0.17), transparent 70%), radial-gradient(50vw 50vh at 100% 4%, rgba(40, 140, 200, 0.13), transparent 70%), radial-gradient(76vw 52vh at 18% 122%, rgba(40, 176, 150, 0.34), transparent 70%), radial-gradient(46vw 40vh at 96% 96%, rgba(40, 176, 150, 0.16), transparent 70%), radial-gradient(36vw 30vh at 22% 33%, rgba(12, 140, 130, 0.26), transparent 70%), radial-gradient(34vw 28vh at 84% 42%, rgba(40, 176, 150, 0.44), transparent 70%), radial-gradient(30vw 24vh at 56% 52%, rgba(40, 140, 200, 0.14), transparent 70%), radial-gradient(20vw 34vh at 0% 58%, rgba(12, 140, 130, 0.24), transparent 70%), radial-gradient(50vw 24px at 54% 176px, rgba(12, 140, 130, 0.38), transparent 72%), radial-gradient(64vw 22px at 72% 462px, rgba(40, 176, 150, 0.52), transparent 72%), radial-gradient(60vw 3vh at 80% 36%, rgba(40, 140, 200, 0.20), transparent 72%);
+    --color-bg: #FCE6D2;
+    --color-surface: #FFF4E8;
+    --color-surface-raised: #FFF9F2;
+    --color-surface-sunken: #F5D2B4;
+    --color-text: #2B1409;
+    --color-text-2: #5A2E14;
+    --color-muted: #6B3A1E;
+    --color-border: rgba(177, 58, 8, 0.30);
+    --color-control-border: #8A5A3C;
+    --color-accent: #B13A08;
+    --color-accent-fill: #B13A08;
+    --color-accent-soft: #FCE3D0;
+    --color-focus: #B13A08;
+    --tint: rgba(177, 58, 8, 0.09);
+    /* the ambient light behind the glass: Light's field with its gold and violet turned to flame orange, yellow and red */
+    --field-color: radial-gradient(58vw 52vh at 2% -6%, rgba(240, 110, 30, 0.17), transparent 70%), radial-gradient(50vw 50vh at 100% 4%, rgba(220, 60, 30, 0.13), transparent 70%), radial-gradient(76vw 52vh at 18% 122%, rgba(250, 190, 70, 0.34), transparent 70%), radial-gradient(46vw 40vh at 96% 96%, rgba(250, 190, 70, 0.16), transparent 70%), radial-gradient(36vw 30vh at 22% 33%, rgba(240, 110, 30, 0.26), transparent 70%), radial-gradient(34vw 28vh at 84% 42%, rgba(250, 190, 70, 0.44), transparent 70%), radial-gradient(30vw 24vh at 56% 52%, rgba(220, 60, 30, 0.14), transparent 70%), radial-gradient(20vw 34vh at 0% 58%, rgba(240, 110, 30, 0.24), transparent 70%), radial-gradient(50vw 24px at 54% 176px, rgba(240, 110, 30, 0.38), transparent 72%), radial-gradient(64vw 22px at 72% 462px, rgba(250, 190, 70, 0.52), transparent 72%), radial-gradient(60vw 3vh at 80% 36%, rgba(220, 60, 30, 0.20), transparent 72%);
 }
