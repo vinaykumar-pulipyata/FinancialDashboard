@@ -74,3 +74,13 @@
 @media (prefers-reduced-motion: no-preference) {
     .ws-tab-indicator.ready { transition: opacity var(--dur-fast) var(--ease-out); }   /* the move itself is the glide animation in workspace.js */
 }
+
+/* The same pill under the Calendar's display chips (Calendar, Expenses, Income, Accounts): solid accent, like a chosen chip. */
+.chips.has-indicator { position: relative; }
+.chips.has-indicator .chip { position: relative; z-index: 1; }
+.chips.has-indicator .chip.active, .chips.has-indicator .chip.active:hover { background: transparent; border-color: transparent; }
+.chip-indicator { position: absolute; top: 0; left: 0; width: 0; height: 0; border-radius: 999px; pointer-events: none; z-index: 0; background: var(--accent-fill); }
+.chip-indicator.off { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .chip-indicator.ready { transition: opacity var(--dur-fast) var(--ease-out); }
+}
