@@ -299,6 +299,7 @@ function pagePointer() {
     button.closest = () => button;
     button.matches = sel => sel.includes("data-venom") && button.dataset.venom === "off";
     button.disabled = false;
+    button.isConnected = true;
     button.getBoundingClientRect = () => ({ left: 100, top: 100, width: 200, height: 40, right: 300, bottom: 140 });
     p.run("document.querySelectorAll = () => window.__buttons || [];");
     p.raw("window").__buttons = [button];
@@ -346,6 +347,28 @@ test("each button's tendrils are masked by the button itself, so they come out f
     assert.equal(hole.attrs.fill, "black", "...except the button");
     assert.deepEqual([hole.attrs.x, hole.attrs.y, hole.attrs.width, hole.attrs.height], ["100.0", "100.0", "200.0", "40.0"]);
     assert.equal(hole.attrs.rx, "12.0", "with the button's own corners");
+});
+
+test("a button that goes off the page while its tendrils are out (its dialog closes, Save was pressed) drops them there: they do not swing to the top left corner", () => {
+    const { p, button } = pagePointer();
+    p.raw("handlers").pointermove({ pointerType: "mouse", clientX: 360, clientY: 120 });
+    frames(p, 60);
+    const layer = p.raw("document.body").children.find(c => c.attrs.class === "venom-layer");
+    assert.equal(layer.children.filter(c => c.attrs.class === "venom-symbiote").length, 1, "out");
+    button.getBoundingClientRect = () => ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 });   // display: none
+    frames(p, 1);
+    assert.equal(layer.children.filter(c => c.attrs.class === "venom-symbiote").length, 0, "gone at once");
+    assert.equal(button.classList.contains("venom-near"), false);
+    frames(p, 5);
+    assert.equal(p.raw("frames").length, 0, "and the loop stops");
+    // a button that is only disabled for a moment (a save in progress) is not off the page: its tendrils draw back in from where they are
+    const busy = pagePointer();
+    busy.p.raw("handlers").pointermove({ pointerType: "mouse", clientX: 360, clientY: 120 });
+    frames(busy.p, 60);
+    busy.button.disabled = true;
+    frames(busy.p, 2);
+    const layer2 = busy.p.raw("document.body").children.find(c => c.attrs.class === "venom-layer");
+    assert.equal(layer2.children.filter(c => c.attrs.class === "venom-symbiote").length, 1, "still drawing back in, joined to its button");
 });
 
 test("leaving the window lets go, and a cursor over the button itself is not grabbed", () => {

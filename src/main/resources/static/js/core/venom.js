@@ -93,8 +93,14 @@ export function initVenom() {
         if (touch && now >= touch.until) touch = null;
         for (const [button, entry] of [...symbiotes]) {
             const box = button.getBoundingClientRect();
-            const ok = box.width > 0 && box.height > 0 && usable(button);
-            const here = ok ? at : null;
+            if (!box.width || !box.height || !button.isConnected) {   // the button is not on show any more (its dialog closed, e.g. Save was pressed): its box is all zeros, so the roots would swing to the page's top left corner; drop the tendrils where they are
+                entry.parts.group.remove();
+                entry.parts.mask.remove();
+                symbiotes.delete(button);
+                button.classList.remove("venom-near");
+                continue;
+            }
+            const here = usable(button) ? at : null;
             stepSymbiote(entry.sym, { box, cursor: here, velocity, time: now / 1000 }, dt);
             draw(entry, box);
             const near = Boolean(here) && distanceOutside(box, here.x, here.y) < VENOM_RANGE;
