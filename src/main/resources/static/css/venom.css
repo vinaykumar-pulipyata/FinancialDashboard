@@ -63,6 +63,10 @@
     @keyframes venom-spin { to { rotate: 360deg; } }
 }
 
+/* the round + that adds a transaction: the same symbiote, round; in Fire it keeps the red it always had */
+.cal-add.btn-venom:not([data-venom="off"]) { --venom-radius: 999px; }
+:where(:root[data-theme="color"]) .cal-add.btn-venom:not([data-venom="off"]) { --venom-body: var(--red-fill); }
+
 /* ---- the tendrils: one layer over the page, drawn by js/core/venom.js, coloured by the theme ---- */
 .venom-layer {
     position: fixed; inset: 0; width: 100%; height: 100%; z-index: 250; pointer-events: none; overflow: visible;
@@ -71,6 +75,7 @@
     --venom-t-hi: color-mix(in srgb, var(--color-accent) 28%, white);
 }
 .venom-layer .venom-symbiote { filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)); }
+.venom-layer .venom-pool { fill: var(--venom-t-body); }
 .venom-layer .venom-body { stroke: color-mix(in srgb, var(--venom-t-tip) 55%, transparent); stroke-width: .8px; }
 .venom-layer .venom-shine { stroke: var(--venom-t-hi); stroke-width: 1.4px; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
 .venom-layer .venom-stop-body { stop-color: var(--venom-t-body); }

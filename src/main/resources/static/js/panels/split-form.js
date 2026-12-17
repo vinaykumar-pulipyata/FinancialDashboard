@@ -84,7 +84,7 @@ export function splitField(existing, getAmount) {
         }
         const input = el("input", { type: "text", placeholder: "Name", autocomplete: "off" });
         const add = el("button", { className: "btn btn-primary", type: "button", textContent: "Add" });
-        const cancel = el("button", { className: "btn btn-secondary", type: "button", textContent: "Cancel" });
+        const cancel = el("button", { className: "btn btn-secondary btn-cancel", type: "button", textContent: "Cancel" });
         const error = el("span", { className: "split-add-error" });
         const submit = async () => {
             const name = input.value.trim();

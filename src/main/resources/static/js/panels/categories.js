@@ -98,7 +98,7 @@ function categoryRow(c, isChild, used, subs) {
     if (catView.editing === c.id) {
         const input = el("input", { type: "text", value: c.name, maxLength: 100, autocomplete: "off" });
         const save = el("button", { className: "btn btn-primary", textContent: "Save" });
-        const cancel = el("button", { className: "btn btn-secondary", textContent: "Cancel" });
+        const cancel = el("button", { className: "btn btn-secondary btn-cancel", textContent: "Cancel" });
         const submit = () => catAction(() => api(`/api/categories/${c.id}`,
             { method: "PUT", body: { name: input.value.trim(), kind: c.kind, parentId: c.parentId } }));
         save.addEventListener("click", submit);
@@ -139,7 +139,7 @@ function categoryRow(c, isChild, used, subs) {
 function subCategoryForm(parent) {
     const input = el("input", { type: "text", placeholder: `New sub category under ${parent.name}`, maxLength: 100, autocomplete: "off" });
     const add = el("button", { className: "btn btn-primary", textContent: "Add" });
-    const cancel = el("button", { className: "btn btn-secondary", textContent: "Cancel" });
+    const cancel = el("button", { className: "btn btn-secondary btn-cancel", textContent: "Cancel" });
     const submit = () => {
         const name = input.value.trim();
         if (name) catAction(() => api("/api/categories", { method: "POST", body: { name, kind: parent.kind, parentId: parent.id } }));

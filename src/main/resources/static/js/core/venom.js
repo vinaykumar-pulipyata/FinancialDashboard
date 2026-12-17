@@ -43,7 +43,7 @@ export function initVenom() {
     };
 
     /* The drawing of one button's tendrils: for each, a gradient along it, the body and a highlight. Made once, then only their attributes change. */
-    function makeParts(sym) {
+    function makeParts(sym, tone) {
         ensureLayer();
         // the part of a tendril that is over its own button is hidden by a mask, so it comes out from under the button's edge
         const maskId = "venomMask" + (++gradients);
@@ -52,15 +52,18 @@ export function initVenom() {
         mask.append(svg("rect", { x: "0", y: "0", width: "100%", height: "100%", fill: "white" }), hole);
         defs.append(mask);
         const group = svg("g", { class: "venom-symbiote", mask: `url(#${maskId})` });
+        // the tendrils take the colour of the button they belong to (its own --venom-body, which is the theme's accent unless a button sets another)
+        if (tone) group.setAttribute("style", `--venom-t-body: color-mix(in srgb, ${tone} 82%, black); --venom-t-tip: color-mix(in srgb, ${tone} 52%, white); --venom-t-hi: color-mix(in srgb, ${tone} 22%, white)`);
         const parts = sym.tendrils.map(() => {
             const id = "venomGradient" + (++gradients);
             const gradient = svg("linearGradient", { id, gradientUnits: "userSpaceOnUse" });
             gradient.append(svg("stop", { offset: "0", class: "venom-stop-body" }), svg("stop", { offset: "0.55", class: "venom-stop-body" }), svg("stop", { offset: "1", class: "venom-stop-tip" }));
             defs.append(gradient);
+            const pool = svg("path", { class: "venom-pool" });
             const body = svg("path", { class: "venom-body", fill: `url(#${id})` });
             const shine = svg("path", { class: "venom-shine", fill: "none" });
-            group.append(body, shine);
-            return { gradient, body, shine };
+            group.append(pool, body, shine);
+            return { gradient, pool, body, shine };
         });
         layer.append(group);
         return { group, parts, mask, hole };
@@ -73,7 +76,8 @@ export function initVenom() {
         hole.setAttribute("rx", entry.radius.toFixed(1)); hole.setAttribute("ry", entry.radius.toFixed(1));
         entry.sym.tendrils.forEach((t, i) => {
             const shape = tendrilShape(t), part = entry.parts.parts[i];
-            if (!shape) { part.body.removeAttribute("d"); part.shine.removeAttribute("d"); return; }
+            if (!shape) { part.pool.removeAttribute("d"); part.body.removeAttribute("d"); part.shine.removeAttribute("d"); return; }
+            part.pool.setAttribute("d", shape.pool);
             part.body.setAttribute("d", shape.body);
             part.shine.setAttribute("d", shape.shine);
             part.gradient.setAttribute("x1", shape.from.x.toFixed(1)); part.gradient.setAttribute("y1", shape.from.y.toFixed(1));
@@ -121,7 +125,8 @@ export function initVenom() {
             if (distanceOutside(box, at.x, at.y) < VENOM_RANGE) {
                 const sym = createSymbiote();
                 const radius = typeof getComputedStyle === "function" ? parseFloat(getComputedStyle(button).borderTopLeftRadius) : NaN;
-                const entry = { sym, parts: makeParts(sym), radius: Number.isFinite(radius) ? radius : 12 };
+                const tone = typeof getComputedStyle === "function" ? getComputedStyle(button).getPropertyValue("--venom-body").trim() : "";
+                const entry = { sym, parts: makeParts(sym, tone), radius: Number.isFinite(radius) ? radius : 12 };
                 symbiotes.set(button, entry);
             }
         }

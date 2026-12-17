@@ -168,3 +168,14 @@
     :root .tier-glass-hero, :root .tier-glass-float, :root .tier-solid-lit { background: Canvas; border: var(--border-width) solid CanvasText; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
     :root .tier-glass-hero::after, :root .tier-glass-float::after, :root .tier-solid-lit::after { display: none; }
 }
+
+/* ---------- Cancel: red, and on the left ----------
+   Every Cancel button (class btn-cancel) is an outlined red one in the theme's own reds (--color-neg and its soft tint, so Snow's coral, Night's
+   salmon and Fire's brick each show), and in a dialog's footer it stands at the far left, away from the main button on the right (when the
+   dialog also has a Delete, that stands next to it). Its size is the button's own. */
+:root .btn.btn-cancel.btn-cancel { background: transparent; border-color: color-mix(in srgb, var(--color-neg) 55%, transparent); color: var(--color-neg); }   /* the extra selectors outrank a theme's own secondary button */
+:root .btn.btn-cancel.btn-cancel:hover { background: color-mix(in srgb, var(--color-neg) 12%, transparent); border-color: var(--color-neg); color: var(--color-neg); }
+.modal-footer .btn-cancel { order: -2; margin-right: auto; }
+.modal-footer:has(.btn-cancel) .modal-error { margin-right: 0; }
+.modal-footer:has(.btn-delete:not(.hidden)) .btn-cancel { margin-right: 8px; }
+.modal-footer:has(.btn-delete:not(.hidden)) .btn-delete { order: -1; margin-right: auto; }

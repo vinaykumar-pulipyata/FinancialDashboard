@@ -2,7 +2,7 @@
    button, and where a line from the button's centre leaves its edge. Boxes are { left, top, width, height } in the same pixels as the
    cursor (the viewport's). */
 
-export const VENOM_RANGE = 170;   // how far from a button's edge its symbiote notices the cursor, in pixels
+export const VENOM_RANGE = 153;   // how far from a button's edge its symbiote notices the cursor, in pixels
 
 /* From the cursor (x, y) to the nearest point of the box: 0 when the cursor is over it. */
 export function distanceOutside(box, x, y) {

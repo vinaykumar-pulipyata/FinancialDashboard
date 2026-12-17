@@ -14,6 +14,7 @@ import { VENOM_RANGE, distanceOutside, edgePoint } from "./venom-calc.js";
 
 const SEGMENTS = 14;     // a tendril is this many pieces long
 const CURL_POINTS = 8;   // how many points at the tip can spiral round the cursor
+const STEM_POINTS = 4;   // the first points of a tendril leave the button straight out of its edge before they turn towards the cursor
 const ROOT_INSET = 7;    // a root is this far inside the button's edge, so the tendril comes out from under the button (the drawing hides the part over it)
 const TAU = Math.PI * 2;
 
@@ -21,11 +22,11 @@ const TAU = Math.PI * 2;
    the furthest it can reach from its root. width: thickness at the root. stiff and damp: how eagerly and how smoothly its head follows.
    bend: how far its body bows sideways (the sign is which way), freq and phase: how it sways. curlDir: which way it winds round the cursor. */
 const SPECS = [
-    { spread: -0.18, maxLen: 240, width: 11, stiff: 0.17, damp: 0.80, bend: 16, freq: 1.3, phase: 0.0, primary: true, curlDir: 1 },
-    { spread: 0.30, maxLen: 225, width: 9.5, stiff: 0.14, damp: 0.78, bend: -20, freq: 1.7, phase: 1.9, primary: true, curlDir: -1 },
-    { spread: -0.80, maxLen: 200, width: 8, stiff: 0.11, damp: 0.84, bend: 24, freq: 1.1, phase: 3.1, primary: false, curlDir: 1 },
-    { spread: 0.85, maxLen: 190, width: 7, stiff: 0.10, damp: 0.82, bend: -26, freq: 1.5, phase: 4.2, primary: false, curlDir: -1 },
-    { spread: 0.05, maxLen: 175, width: 6, stiff: 0.09, damp: 0.86, bend: 12, freq: 2.1, phase: 5.3, primary: false, curlDir: 1 },
+    { spread: -0.18, maxLen: 216, width: 11, stiff: 0.17, damp: 0.80, bend: 16, freq: 1.3, phase: 0.0, primary: true, curlDir: 1 },
+    { spread: 0.30, maxLen: 203, width: 9.5, stiff: 0.14, damp: 0.78, bend: -20, freq: 1.7, phase: 1.9, primary: true, curlDir: -1 },
+    { spread: -0.80, maxLen: 180, width: 8, stiff: 0.11, damp: 0.84, bend: 24, freq: 1.1, phase: 3.1, primary: false, curlDir: 1 },
+    { spread: 0.85, maxLen: 171, width: 7, stiff: 0.10, damp: 0.82, bend: -26, freq: 1.5, phase: 4.2, primary: false, curlDir: -1 },
+    { spread: 0.05, maxLen: 158, width: 6, stiff: 0.09, damp: 0.86, bend: 12, freq: 2.1, phase: 5.3, primary: false, curlDir: 1 },
 ];
 
 const limit = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
@@ -38,7 +39,8 @@ export function createSymbiote() {
         asleep: true,         // nothing is out and nothing is moving
         tendrils: SPECS.map(spec => ({
             ...spec,
-            rel: { x: 0, y: 0 },                                   // the root, as an offset from the button's top left corner, so it stays on the button when the page scrolls
+            rel: { x: 0, y: 0 },
+            normal: { x: 1, y: 0 },                                  // which way is straight out of the button where it leaves                                   // the root, as an offset from the button's top left corner, so it stays on the button when the page scrolls
             head: { x: 0, y: 0, vx: 0, vy: 0 },
             pts: Array.from({ length: SEGMENTS + 1 }, () => ({ x: 0, y: 0, vx: 0, vy: 0 })),
             curl: 0,              // 0: straight, 1: wound round the cursor
@@ -67,6 +69,8 @@ export function stepSymbiote(sym, env, dt) {
             const edge = edgePoint(box, aim + t.spread);
             const ex = edge.x - centre.x, ey = edge.y - centre.y, el = Math.hypot(ex, ey) || 1;
             const goal = { x: edge.x - (ex / el) * ROOT_INSET - box.left, y: edge.y - (ey / el) * ROOT_INSET - box.top };
+            // straight out of the edge it leaves by: sideways off a left or right edge, up or down off a top or bottom one
+            t.normal = Math.abs(ex) / (box.width / 2) >= Math.abs(ey) / (box.height / 2) ? { x: Math.sign(ex) || 1, y: 0 } : { x: 0, y: Math.sign(ey) || 1 };
             if (!t.awake) {
                 t.rel = goal;
                 const root = { x: box.left + goal.x, y: box.top + goal.y };
@@ -126,6 +130,11 @@ export function stepSymbiote(sym, env, dt) {
                 px = lerp(px, cursor.x + Math.cos(turn) * radius, w);
                 py = lerp(py, cursor.y + Math.sin(turn) * radius, w);
             }
+            if (j <= STEM_POINTS && length > 14) {   // the stem: the first points are pulled straight out of the edge, so the tendril grows out of the button and then bends
+                const out = limit(length / 40, 0, 1) * 0.85 * (1 - (j - 1) / STEM_POINTS);
+                px = lerp(px, root.x + t.normal.x * (ROOT_INSET + 3.4 * j), out);
+                py = lerp(py, root.y + t.normal.y * (ROOT_INSET + 3.4 * j), out);
+            }
             const p = t.pts[j];
             const kp = 0.30 + 0.15 * (1 - along), dp = Math.pow(0.62 + 0.1 * along, s);
             p.vx = (p.vx + (px - p.x) * kp * s) * dp;
@@ -162,7 +171,8 @@ export function tendrilShape(t) {
         const tx = b.x - a.x, ty = b.y - a.y, tl = Math.hypot(tx, ty) || 1;
         const nx = -ty / tl, ny = tx / tl;
         const along = j / SEGMENTS;
-        const w = (t.width * Math.pow(1 - along, 0.75) + 2.2) * Math.min(1, length / 18) / 2;   // a short stub is thin, so it never looks like a blob
+        const flare = 1 + 0.9 * Math.pow(Math.max(0, 1 - along / 0.22), 2);                   // wider where it leaves the button, like liquid drawn up out of it
+        const w = (t.width * Math.pow(1 - along, 0.75) + 2.2) * flare * Math.min(1, length / 18) / 2;   // a short stub is thin, so it never looks like a blob
         left.push({ x: pts[j].x + nx * w, y: pts[j].y + ny * w });
         right.push({ x: pts[j].x - nx * w, y: pts[j].y - ny * w });
         mid.push({ x: pts[j].x + nx * w * 0.35, y: pts[j].y + ny * w * 0.35 });
@@ -179,5 +189,10 @@ export function tendrilShape(t) {
     const body = `M${fmt(left[0].x)} ${fmt(left[0].y)} ` + side(left, false) + `Q${fmt(cap.x)} ${fmt(cap.y)} ${fmt(right[right.length - 1].x)} ${fmt(right[right.length - 1].y)} ` + side(right, true) + "Z";
     let shine = `M${fmt(mid[1].x)} ${fmt(mid[1].y)} `;
     for (let j = 2; j < Math.floor(mid.length * 0.85); j++) shine += `L${fmt(mid[j].x)} ${fmt(mid[j].y)} `;
-    return { body, shine, from: { x: pts[0].x, y: pts[0].y }, to: { x: tip.x, y: tip.y } };
+    // a small pool where it leaves the edge, wider along the edge than out of it: the liquid rising up round the foot of the tendril
+    const edge = { x: pts[0].x + t.normal.x * ROOT_INSET, y: pts[0].y + t.normal.y * ROOT_INSET };
+    const foot = (t.width * 1.9 * Math.min(1, length / 18)) / 2, rise = foot * 0.55;
+    const ax = -t.normal.y, ay = t.normal.x;   // along the edge
+    const pool = `M${fmt(edge.x - ax * foot)} ${fmt(edge.y - ay * foot)} A${fmt(foot)} ${fmt(rise)} ${fmt(Math.atan2(ay, ax) * 180 / Math.PI)} 1 1 ${fmt(edge.x + ax * foot)} ${fmt(edge.y + ay * foot)} Z`;
+    return { body, shine, pool, from: { x: pts[0].x, y: pts[0].y }, to: { x: tip.x, y: tip.y } };
 }

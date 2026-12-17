@@ -100,7 +100,7 @@ test("the cursor's distance from a button is 0 over it and the straight distance
     assert.equal(away(200, 60), 40);
     assert.equal(away(340, 190), Math.hypot(40, 50), "past a corner");
     assert.equal(p.run("distanceOutside({ left: 0, top: 0, width: 0, height: 0 }, 1, 1)"), Infinity, "a button that is not on show");
-    assert.equal(p.run("VENOM_RANGE"), 170);
+    assert.equal(p.run("VENOM_RANGE"), 153, "10% shorter than the 170 it started with");
 });
 
 test("a line from the centre leaves the box on its edge, whatever the angle", () => {
@@ -129,7 +129,7 @@ function sim() {
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 test("DORMANT: with no cursor, or one far away, or one over the button, nothing is out and it is asleep", () => {
-    for (const cursor of [null, { x: 900, y: 700 }, { x: 200, y: 120 }, { x: 300 + 171, y: 120 }]) {
+    for (const cursor of [null, { x: 900, y: 700 }, { x: 200, y: 120 }, { x: 300 + 154, y: 120 }]) {
         const p = sim();
         p.run(`run(1, ${JSON.stringify(cursor)})`);
         assert.equal(p.run("sym.asleep"), true, JSON.stringify(cursor));
@@ -407,4 +407,75 @@ test("a press starts the ripple where it landed and never stops the click; Enter
     disabled.button.disabled = true;
     disabled.p.raw("handlers").pointerdown({ target: disabled.button, pointerType: "mouse", clientX: 120, clientY: 120 });
     assert.equal(disabled.button.classList.contains("venom-pulse"), false);
+});
+
+/* ================================================================ origin, reach, tone, + buttons, Cancel */
+test("the reach is 10% shorter than before: the range from the button's edge, and each tendril's longest stretch", () => {
+    const p = createPage().load("core/venom-calc.js", "core/venom-physics.js");
+    assert.equal(p.run("VENOM_RANGE"), 153, "170 * 0.9");
+    assert.deepEqual(p.run("createSymbiote().tendrils.map(t => t.maxLen)"), [216, 203, 180, 171, 158], "240, 225, 200, 190, 175 * 0.9");
+});
+
+test("ORIGIN: a tendril leaves the button straight out of the edge it comes from, then bends towards the cursor", () => {
+    const p = sim();
+    p.run("run(1.5, { x: 360, y: 130 })");   // out to the right
+    const t = p.run("state()");
+    for (const x of t) {
+        const edgeX = 300;   // the right edge
+        if (x.root.x > edgeX - 9) {   // a tendril that leaves by the right edge
+            assert.ok(x.pts[3].x > edgeX - 2, "its first points are already outside the edge, on the way straight out");
+            assert.ok(Math.abs(x.pts[2].y - x.root.y) < 24, "...and have not yet turned far to the side: " + Math.abs(x.pts[2].y - x.root.y).toFixed(1));
+        }
+    }
+    assert.ok(p.run("sym.tendrils.every(t => t.normal && Math.abs(t.normal.x) + Math.abs(t.normal.y) === 1)"), "each knows which way is straight out of its edge");
+});
+
+test("ORIGIN: the outline widens where it leaves the button (liquid drawn up out of it) and a small pool sits round its foot", () => {
+    const p = sim();
+    p.run("run(2, { x: 360, y: 130 })");
+    const shape = p.run("tendrilShape(sym.tendrils[0])");
+    assert.match(shape.pool, /^M[\d. -]+ A[\d. -]+ 1 1 [\d. -]+ Z$/, "an ellipse across the foot");
+    assert.doesNotMatch(shape.pool, /NaN/);
+});
+
+test("the tendrils take the colour of the button they belong to (its own --venom-body), so a button with another body colour grows tendrils of that colour", () => {
+    const { p, button } = pagePointer();
+    p.run("getComputedStyle = el => ({ getPropertyValue: name => (name === '--venom-body' ? ' rgb(177 58 8) ' : ''), borderTopLeftRadius: '12px' });");
+    p.raw("handlers").pointermove({ pointerType: "mouse", clientX: 360, clientY: 120 });
+    frames(p, 5);
+    const layer = p.raw("document.body").children.find(c => c.attrs.class === "venom-layer");
+    const group = layer.children.find(c => c.attrs.class === "venom-symbiote");
+    assert.match(group.attrs.style, /--venom-t-body: color-mix\(in srgb, rgb\(177 58 8\) 82%, black\)/);
+    assert.match(group.attrs.style, /--venom-t-tip: color-mix\(in srgb, rgb\(177 58 8\) 52%, white\)/);
+    assert.ok(button);
+});
+
+test("the + buttons that add things (the round one, + Budget, + New note, + Add category) have the symbiote too, and the round one stays round and, in Fire, red", () => {
+    for (const [file, id] of [["panels/workspace.html", "calAdd"], ["panels/budgets.html", "bgAdd"], ["panels/notes.html", "noteNew"], ["panels/categories.html", "catAddButton"]]) {
+        assert.match(read(file), new RegExp(`<button[^>]*class="[^"]*btn-venom[^"]*"[^>]*id="${id}"|<button[^>]*id="${id}"[^>]*class="[^"]*btn-venom`), id);
+    }
+    assert.match(css, /\.cal-add\.btn-venom:not\(\[data-venom="off"\]\) \{ --venom-radius: 999px; \}/);
+    assert.match(css, /:where\(:root\[data-theme="color"\]\) \.cal-add\.btn-venom:not\(\[data-venom="off"\]\) \{ --venom-body: var\(--red-fill\); \}/);
+});
+
+test("every Cancel button is the red one: the HTML ones and the ones the scripts build carry btn-cancel", () => {
+    const fs2 = require("node:fs");
+    for (const f of fs2.readdirSync(path.join(STATIC, "panels")).filter(n => n.endsWith(".html"))) {
+        for (const m of read("panels/" + f).matchAll(/<button[^>]*id="\w*Cancel"[^>]*>/g)) assert.match(m[0], /btn-cancel/, f + ": " + m[0]);
+    }
+    for (const f of ["js/panels/categories.js", "js/panels/setup-wizard.js", "js/panels/split-form.js", "js/panels/transaction-form.js"]) {
+        for (const m of read(f).matchAll(/el\("button", \{[^}]*textContent: "Cancel"[^}]*\}/g)) assert.match(m[0], /btn-cancel/, f);
+    }
+});
+
+test("Cancel is red from the theme's own reds, and stands at the far left of a dialog's footer (Delete next to it when there is one)", () => {
+    const components = read("css/components.css");
+    assert.match(components, /:root \.btn\.btn-cancel\.btn-cancel \{ background: transparent; border-color: color-mix\(in srgb, var\(--color-neg\) 55%, transparent\); color: var\(--color-neg\); \}/);
+    assert.match(components, /\.modal-footer \.btn-cancel \{ order: -2; margin-right: auto; \}/);
+    assert.match(components, /\.modal-footer:has\(\.btn-cancel\) \.modal-error \{ margin-right: 0; \}/, "the message sits next to the main button");
+    assert.match(components, /\.modal-footer:has\(\.btn-delete:not\(\.hidden\)\) \.btn-delete \{ order: -1; margin-right: auto; \}/);
+    for (const [name, theme] of [["Snow", light], ["Night", dark], ["Fire", colour]]) {
+        assert.ok(theme["--color-neg"], name + " has its own red");
+        assert.ok(contrast(theme["--color-neg"], theme["--color-surface"]) >= 4.5, `${name}: the Cancel text on its dialog: ` + contrast(theme["--color-neg"], theme["--color-surface"]).toFixed(1));
+    }
 });

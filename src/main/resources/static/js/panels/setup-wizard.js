@@ -150,7 +150,7 @@ function setupAddForm(cfg, refresh) {
     type.addEventListener("change", sync);
 
     const add = el("button", { className: "btn btn-primary", textContent: "Add" });
-    const cancel = el("button", { className: "btn btn-secondary", textContent: "Cancel" });
+    const cancel = el("button", { className: "btn btn-secondary btn-cancel", textContent: "Cancel" });
     const form = el("div", { className: "setup-form hidden" }, typeField, nameField, balanceField, limitField, statementField, dueField,
         el("div", { className: "setup-form-buttons" }, add, cancel));
     const open = el("button", { className: "btn btn-secondary", textContent: "+ Add account" });
