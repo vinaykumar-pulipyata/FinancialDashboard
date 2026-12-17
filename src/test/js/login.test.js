@@ -150,3 +150,26 @@ test("the page is wired: its markup, its styles use only theme tokens, and app.j
     assert.ok(app.indexOf('askForLogin("signin")', start) > 0 && app.indexOf('askForLogin("signin")', start) < app.indexOf("await loadAllData()", start), "the login comes before any data is fetched");
     assert.match(app, /if \(!auth\.passwordSet\) await askForLogin\("create"\)/);
 });
+
+test("the Sign in button is smaller than the field and in the middle, with the venom: black liquid, drips, a glow in each theme's colour, and all its motion for people who allow motion", () => {
+    const css = fs.readFileSync(path.join(STATIC, "css/login.css"), "utf8");
+    const button = css.match(/#loginSubmit \{[^}]*\}/)[0];
+    assert.match(button, /justify-self: center/, "in the middle, not the width of the card");
+    assert.match(button, /height: 40px/, "smaller than the 48px field");
+    assert.doesNotMatch(button, /width: 100%/);
+    assert.match(css, /#loginSubmit::before \{[^}]*radial-gradient[^}]*clip-path: inset\(0 round 999px\)|#loginSubmit::before \{[^}]*clip-path: inset\(0 round 999px\)[^}]*radial-gradient/, "the liquid, clipped to the pill");
+    assert.doesNotMatch(css, /#loginSubmit::before[^{]*\{[^}]*transform/, "the clipped liquid never moves as a whole (it would carry its clip out of the button): its picture slides instead");
+    assert.match(css, /#loginSubmit::after \{[^}]*bottom: -\d+px/, "the drips hang from the lower edge");
+    for (const theme of ["dark", "color"]) assert.match(css, new RegExp(`data-theme="${theme}"\\] \#loginSubmit \\{[^}]*--venom-glow`), theme + " glow");
+    const outside = css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}\n/, "");
+    assert.doesNotMatch(outside, /animation:|@keyframes|transition:/, "no motion outside the reduced-motion guard");
+    assert.match(css, /@keyframes venom-wobble/);
+    assert.match(css, /@keyframes venom-drip/);
+});
+
+test("the venom liquid is the theme's solid accent, so the white text on the filled button is readable in every theme", () => {
+    const css = fs.readFileSync(path.join(STATIC, "css/login.css"), "utf8");
+    const liquid = css.match(/#loginSubmit::before \{[^}]*\}/)[0];
+    assert.match(liquid, /var\(--color-accent-fill\)/);
+    assert.doesNotMatch(liquid, /--venom-glow/, "the bright glow colour is only for the edge and the shadow");
+});

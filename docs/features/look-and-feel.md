@@ -28,6 +28,7 @@ Dialogs and the screen lock fade in, buttons and tiles give a little when presse
 
 - **A gliding highlight** under the seven view buttons and under the Calendar's display choices (Calendar, Expenses, Income, Accounts): one pill that stretches towards the one you pick and settles over it.
 - **Accounts level cards** lean up to 18° towards the mouse and swing back when it leaves, have a glow on their border that follows the pointer, and **expand** to fill the card when you open a level (and shrink back into the same card with the all-levels button) instead of flipping.
+- **The Sign in button** on the login page is a small black pill with venom: black liquid in the theme's accent colour wells up inside it and drips hang from its lower edge, lengthening when you point at it or tab to it (a plain black pill with a lit edge for a person who asked for reduced motion).
 - **A glow under the mouse** (a soft accent-coloured spotlight over the whole page; mouse and pen only).
 - **Ticking a reminder** sets off a small burst of coloured pieces.
 - **The time scrubber's** month bubble sits above the bar and leans with the handle's speed.
