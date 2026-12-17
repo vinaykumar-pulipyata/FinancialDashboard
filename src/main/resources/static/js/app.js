@@ -35,6 +35,7 @@ import { initPeriodFilter, renderPeriod } from "./panels/period-filter.js";
 import { initPerson } from "./panels/person.js";
 import { renderReminders } from "./panels/reminders.js";
 import { initSpotlight } from "./core/spotlight.js";
+import { initHoldToDelete } from "./core/hold-to-delete.js";
 import { initVenom } from "./core/venom.js";
 import { initThemeEffects } from "./core/theme-effects.js";
 import { askForLogin, initLogin } from "./panels/login.js";
@@ -165,6 +166,7 @@ async function startApp() {
     step(initLogin);
     step(initTheme);
     step(initThemeEffects);   // snow, comets or embers behind the page, by theme
+    step(initHoldToDelete);   // every Delete button is press-and-hold
     step(initVenom);   // the symbiote effect on the primary buttons of forms and dialogs
     step(initSpotlight);   // the glow under the mouse, over the whole page
     step(initTransactionSearch);

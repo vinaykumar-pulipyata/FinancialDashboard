@@ -261,6 +261,7 @@ export function isInvestment(t) {
 export function investmentDelete(t) {
     const button = el("button", { className: "icon-btn", type: "button", title: "Delete this investment and return the money" }, iconMark("trash"));
     button.setAttribute("aria-label", "Delete this investment and return the money to the account it came from");
+    button.setAttribute("data-hold-delete", "");
     button.addEventListener("click", () => {
         const kind = investedKind(t);
         if (t.holdingId == null && portfolios[kind].holdings.length) openOldInvestmentDelete(kind, t);   // it never recorded its fund

@@ -118,6 +118,7 @@ function categoryRow(c, isChild, used, subs) {
     const actions = el("div", { className: "cat-actions" });
     const button = (label, onClick, extra = "") => {
         const b = el("button", { className: "cat-btn " + extra, textContent: label });
+        if (label === "Delete") b.setAttribute("data-hold-delete", "");   // press and hold, like every Delete
         b.addEventListener("click", onClick);
         actions.append(b);
     };
