@@ -1,0 +1,65 @@
+/* The progress bars and the account level cards in the Dark and Color themes, matched to each theme's own palette (Crystal Glass has its
+   own in crystal-theme.css). Dark: luminous cyan, mint, amber and coral on the dark glass, level cards that are dark glass tinted with
+   their level's hue. Color (the Charmander palette): flame orange, sage, honey and coral bars, and pale peach level cards in warm hues
+   with dark text. Only colours here: no size, position or structure. Loaded after dark-background.css. */
+
+/* ---- Dark ---- */
+:root[data-theme="dark"] {
+    --bar-blue-from: #1F9DB8; --bar-blue-to: #4DD8EE;
+    --bar-ok-from: #2E9E6B; --bar-ok-to: #4FC38A;
+    --bar-mid-from: #B8902A; --bar-mid-to: #E3B94D;
+    --bar-high-from: #D2635B; --bar-high-to: #FF8F86;
+    /* the hue of each level card (the deeper --level-N colours stay for the labels and the Add buttons that carry white text) */
+    --lt-hue-0: #A8B4C8; --lt-hue-1: #5AB4F2; --lt-hue-2: #4FC38A; --lt-hue-3: #A99BFF; --lt-hue-4: #E3B94D; --lt-hue-5: #4DD8EE; --lt-hue-6: #FF8F86;
+}
+:root[data-theme="dark"] .lg-fill.funded, :root[data-theme="dark"] .ef-fill.reached, :root[data-theme="dark"] .usage-fill.low { --bar-glow: rgba(79, 195, 138, 0.35); }
+:root[data-theme="dark"] .usage-fill.mid { --bar-glow: rgba(227, 185, 77, 0.35); }
+:root[data-theme="dark"] .usage-fill.high { --bar-glow: rgba(255, 143, 134, 0.35); }
+:root[data-theme="dark"] .usage-fill { --bar-glow: rgba(77, 216, 238, 0.30); }
+:root[data-theme="dark"] .usage-fill.low { --bar-glow: rgba(79, 195, 138, 0.35); }
+
+:root[data-theme="dark"] .level-0, :root[data-theme="dark"] .level-7 { --tile-hue: var(--lt-hue-0); }
+:root[data-theme="dark"] .level-1 { --tile-hue: var(--lt-hue-1); }
+:root[data-theme="dark"] .level-2 { --tile-hue: var(--lt-hue-2); }
+:root[data-theme="dark"] .level-3 { --tile-hue: var(--lt-hue-3); }
+:root[data-theme="dark"] .level-4 { --tile-hue: var(--lt-hue-4); }
+:root[data-theme="dark"] .level-5 { --tile-hue: var(--lt-hue-5); }
+:root[data-theme="dark"] .level-6 { --tile-hue: var(--lt-hue-6); }
+:root[data-theme="dark"] .level-tile { color: var(--color-text); border: 1px solid color-mix(in srgb, var(--tile-hue) 42%, transparent);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--tile-hue) 18%, var(--color-surface-raised)), color-mix(in srgb, var(--tile-hue) 9%, var(--color-surface)));
+    box-shadow: 0 10px 26px -14px color-mix(in srgb, var(--tile-hue) 60%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-text) 14%, transparent); --glow: color-mix(in srgb, var(--tile-hue) 45%, transparent); }
+:root[data-theme="dark"] .level-tile:hover, :root[data-theme="dark"] .level-tile:focus-visible { box-shadow: 0 16px 34px -14px color-mix(in srgb, var(--tile-hue) 70%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-text) 14%, transparent), 0 0 24px 0 var(--glow); }
+:root[data-theme="dark"] .level-tile::before { background: radial-gradient(150px circle at var(--gx, 50%) var(--gy, 0%), color-mix(in srgb, var(--tile-hue) 90%, transparent), transparent 70%); }
+:root[data-theme="dark"] .lt-count, :root[data-theme="dark"] .lt-sub { color: color-mix(in srgb, var(--color-text) 82%, transparent); }
+:root[data-theme="dark"] .lt-num { color: var(--tile-hue); }
+
+/* ---- Color (the Charmander palette) ---- */
+:root[data-theme="color"] {
+    --bar-blue-from: #C2410C; --bar-blue-to: #F59E5B;
+    --bar-ok-from: #4C8B3F; --bar-ok-to: #86C77A;
+    --bar-mid-from: #C98A00; --bar-mid-to: #F2C14E;
+    --bar-high-from: #B8342B; --bar-high-to: #EC7B6E;
+    /* the pale peach of each level card, in a warm hue; the card text stays the dark brown of the theme */
+    --lt-tint-0: #EFE0D2; --lt-tint-1: #FAD7B5; --lt-tint-2: #DAEBC9; --lt-tint-3: #E7D9F3; --lt-tint-4: #FBE6AE; --lt-tint-5: #CCE8E4; --lt-tint-6: #F8D2CB;
+}
+:root[data-theme="color"] .lg-fill.funded, :root[data-theme="color"] .ef-fill.reached, :root[data-theme="color"] .usage-fill.low { --bar-glow: rgba(76, 139, 63, 0.35); }
+:root[data-theme="color"] .usage-fill.mid { --bar-glow: rgba(201, 138, 0, 0.35); }
+:root[data-theme="color"] .usage-fill.high { --bar-glow: rgba(184, 52, 43, 0.35); }
+:root[data-theme="color"] .usage-fill { --bar-glow: rgba(194, 65, 12, 0.30); }
+:root[data-theme="color"] .usage-fill.low { --bar-glow: rgba(76, 139, 63, 0.35); }
+
+:root[data-theme="color"] .level-0, :root[data-theme="color"] .level-7 { --lv-tint: var(--lt-tint-0); }
+:root[data-theme="color"] .level-1 { --lv-tint: var(--lt-tint-1); }
+:root[data-theme="color"] .level-2 { --lv-tint: var(--lt-tint-2); }
+:root[data-theme="color"] .level-3 { --lv-tint: var(--lt-tint-3); }
+:root[data-theme="color"] .level-4 { --lv-tint: var(--lt-tint-4); }
+:root[data-theme="color"] .level-5 { --lv-tint: var(--lt-tint-5); }
+:root[data-theme="color"] .level-6 { --lv-tint: var(--lt-tint-6); }
+:root[data-theme="color"] .level-tile { color: var(--color-text); border: 1px solid color-mix(in srgb, var(--lv) 28%, white);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--lv-tint) 62%, white), var(--lv-tint));
+    box-shadow: 0 10px 26px -14px color-mix(in srgb, var(--lv) 55%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.9); --glow: color-mix(in srgb, var(--lv) 38%, transparent); }
+:root[data-theme="color"] .level-tile:hover, :root[data-theme="color"] .level-tile:focus-visible { box-shadow: 0 16px 34px -14px color-mix(in srgb, var(--lv) 65%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 24px 0 var(--glow); }
+:root[data-theme="color"] .level-tile::before { background: radial-gradient(150px circle at var(--gx, 50%) var(--gy, 0%), color-mix(in srgb, var(--lv) 85%, transparent), transparent 70%); }
+:root[data-theme="color"] .lt-num, :root[data-theme="color"] .lt-count, :root[data-theme="color"] .lt-sub { color: var(--color-text-2); }
+:root[data-theme="color"] .lt-pill { background: rgba(255, 255, 255, 0.62); color: var(--color-text); }
+:root[data-theme="color"] .lt-pill.bad { background: color-mix(in srgb, var(--color-neg) 14%, white); color: var(--color-neg); }
