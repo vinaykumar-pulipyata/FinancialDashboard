@@ -2,7 +2,7 @@
 
 Account types, levels, foreign currency, loans you owe, credit cards and how a sale of an investment is recorded.
 
-- **Level tiles** show each level's total, how many accounts it holds, a six-month sparkline of the total and a pill saying how it moved this month (▲ / ▼ with the amount; for liabilities "more owed" or "less owed"). The line is worked back from today's total using the level's own transactions, so its last point is the tile's total; Mutual Funds and Shares (counted at cost) and foreign accounts (today's rate) are approximate in the past months. Money owed to you has no line (it comes from the loans, not from account transactions).
+- **Level tiles** show each level's total, how many accounts it holds, a six-month sparkline of the total and a pill saying how it moved this month (▲ / ▼ with the amount; for liabilities "more owed" or "less owed"). The line is worked back from today's total using the level's own transactions, so its last point is the tile's total; Mutual Funds and Shares (counted at cost) and foreign accounts (today's rate) are approximate in the past months. Money owed to you has no line (it comes from the loans, not from account transactions). The tiles take the colours of the theme (pale glass in Snow and Fire with dark text, dark tinted glass in Night), lean up to 18° towards the mouse and glow along their edge; opening a level **expands** the tile to fill the card, and the all-levels button shrinks it back, with no flip.
 
 [← Back to the README](../../README.md)
 
