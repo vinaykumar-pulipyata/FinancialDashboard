@@ -41,3 +41,21 @@ test("Color level cards: pale warm tints with the theme's dark text (7:1), a tin
 test("the sheet sets only colours: no layout property", () => {
     assert.doesNotMatch(sheet, /\b(display|position|width|height|margin|padding|flex|grid)[a-z-]*\s*:/);
 });
+
+test("a transfer is blue in Fire too: its own blue tokens (the theme's accent is orange-red, which reads as an expense), readable, and used wherever a transfer is coloured", () => {
+    const fs = require("node:fs"), path = require("node:path");
+    const { STATIC } = require("./harness");
+    assert.equal(colorVars["--color-transfer"], "#255A99");
+    assert.equal(colorVars["--color-transfer-fill"], "#2F6DAA");
+    assert.equal(darkVars["--color-transfer"], undefined, "Night and Snow keep their own accents (cyan and blue), which already read as blue");
+    for (const surface of ["--color-surface", "--color-bg", "--color-surface-sunken"]) assert.ok(contrast(colorVars["--color-transfer"], colour[surface]) >= 4.5, "transfer text on " + surface + ": " + contrast(colorVars["--color-transfer"], colour[surface]).toFixed(2));
+    assert.ok(contrast("#FFFFFF", colorVars["--color-transfer-fill"]) >= 4.5, "white on the fill");
+    assert.ok(contrast(colorVars["--color-transfer"], colorVars["--color-transfer-fill"]) > 1, "and it is a blue, not the red of an expense");
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(colorVars["--color-transfer"].slice(i, i + 2), 16));
+    assert.ok(b > r + 50 && b > g, "blue: " + [r, g, b]);
+    const read = f => fs.readFileSync(path.join(STATIC, f), "utf8");
+    assert.match(read("css/modal.css"), /data-kind=TRANSFER\] \{ --kind: var\(--color-transfer, var\(--accent\)\); --kind-fill: var\(--color-transfer-fill, var\(--accent-fill\)\); \}/, "the Transfer chip");
+    assert.match(read("css/transactions.css"), /\.amt\.transfer \{ color: var\(--color-transfer, var\(--accent\)\); \}/, "its amount in the list");
+    assert.match(read("css/transactions.css"), /\.kind-badge\.transfer \{ background: var\(--color-transfer-fill, var\(--accent-fill\)\); \}/, "its badge");
+    assert.match(read("css/transaction-form.css"), /\.modal\.txn-transfer \{ --op: var\(--color-transfer-fill, var\(--accent-fill\)\);/, "the Transfer form");
+});

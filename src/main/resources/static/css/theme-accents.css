@@ -35,6 +35,8 @@
 
 /* ---- Color (the Charmander palette) ---- */
 :root[data-theme="color"] {
+    /* a transfer is blue in every theme; Fire's accent is orange-red, which reads as an expense, so it has its own blue (white on the fill is 5.4:1, the text on its page, card and sunken surfaces 4.9:1 or more) */
+    --color-transfer: #255A99; --color-transfer-fill: #2F6DAA;
     --bar-blue-from: #C2410C; --bar-blue-to: #F59E5B;
     --bar-ok-from: #4C8B3F; --bar-ok-to: #86C77A;
     --bar-mid-from: #C98A00; --bar-mid-to: #F2C14E;
