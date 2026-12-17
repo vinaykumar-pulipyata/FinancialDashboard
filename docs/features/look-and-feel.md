@@ -6,7 +6,7 @@ The side menu, the three themes with their backgrounds and effects, and the moti
 
 ## Side menu
 
-- **Side menu.** A collapsible sidebar down the left side. Open, it lists each action with an icon and a label, **nested under six parent items**; point at a parent and its items open in a flyout beside it (tab into it, or click it on a touch screen, to do the same): Organiser (Reminders, Notes), Categories (Edit / Add categories), Themes (Snow, Night, Fire), Data (Backups, Exchange rates, Export to Excel), Account (Screen lock, Change password, Sign out) and About (the version, and on a line of its own the day it was published). The ☰ button at its top folds it to a narrow bar that shows only the ☰ button, and opens it again; the choice is kept in the browser, and on a window narrower than 900 pixels it starts folded. The page makes room for it, and choosing an item does not fold it.
+- **Side menu.** A collapsible sidebar down the left side. Open, it lists each action with an icon and a label, **nested under six parent items**; point at a parent and its items open in a flyout beside it (tab into it, or click it on a touch screen, to do the same): Organiser (Reminders, Notes), Categories (Edit / Add categories), Themes (Snow, Night, Fire), Data (Backups, Exchange rates, Export to Excel), Account (Sign out, Change password, Screen lock) and About (the version, and on a line of its own the day it was published). The ☰ button at its top folds it to a narrow bar that shows only the ☰ button, and opens it again; the choice is kept in the browser, and on a window narrower than 900 pixels it starts folded. The page makes room for it, and choosing an item does not fold it.
 
 ## Themes
 
