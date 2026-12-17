@@ -64,15 +64,6 @@ test("aria-pressed is removed: a radio is not a toggle button", () => {
     assert.equal(p.run(`g.children[0].getAttribute("aria-checked")`), "true", "it still knows it is the chosen one");
 });
 
-test("segmented() builds a new row from options and reports the choice", () => {
-    const p = page();
-    p.run(`var got = []; var g = segmented({ options: [{ value: "m", label: "Monthly" }, { value: "y", label: "Annually" }], value: "m", onChange: v => got.push(v), label: "Period" }); 0`);
-    assert.equal(p.run(`g.getAttribute("role")`), "radiogroup");
-    p.run(`g.children[1].fire("click"); 0`);
-    assert.deepEqual(p.run("got"), ["y"]);
-    assert.deepEqual(p.run(`g.children.map(b => b.getAttribute("aria-checked"))`), ["false", "true"]);
-});
-
 test("when the page moves focus away on a choice (into its form), the next arrow key goes on from the chosen button and focus stays on the choices", () => {
     const p = page();
     p.run(`var g = row("Expense"); var other = el("input"); other.focus = () => { document.activeElement = other; };

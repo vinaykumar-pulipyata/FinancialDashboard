@@ -3,9 +3,7 @@
      - the row is a radio group (or a tab list), each button a radio (or tab) that says whether it is the chosen one;
      - only the chosen button is in the Tab order; the arrow keys, Home and End move to a neighbour and choose it (by clicking it);
      - it follows the page when the page changes the choice (the ".active" class or aria-pressed).
-   segmented() builds a new row. */
-
-import { el } from "./util.js";
+   */
 
 /* What the page says is chosen: its ".active" class or aria-pressed (our own aria-checked is an output, never read back). */
 const isChosen = button => button.classList.contains("active") || button.getAttribute("aria-pressed") === "true";
@@ -47,20 +45,4 @@ export function enhanceSegmented(group, { label = "", kind = "radio" } = {}) {
         new MutationObserver(() => syncSegmented(group, kind)).observe(group, { attributes: true, subtree: true, attributeFilter: ["class", "aria-pressed"] });
     }
     return group;
-}
-
-/* A new segmented control. options: [{ value, label }], value (the chosen one), onChange(value), label (what a screen reader calls the group). */
-export function segmented({ options, value, onChange, label = "" }) {
-    const group = el("div", { className: "segmented" });
-    for (const option of options) {
-        const button = el("button", { type: "button", className: option.value === value ? "active" : "", textContent: option.label });
-        button.dataset.value = String(option.value);
-        button.addEventListener("click", () => {
-            group.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === button));
-            syncSegmented(group);
-            if (onChange) onChange(option.value);
-        });
-        group.append(button);
-    }
-    return enhanceSegmented(group, { label });
 }

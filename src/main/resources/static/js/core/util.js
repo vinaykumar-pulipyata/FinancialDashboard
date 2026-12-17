@@ -53,10 +53,10 @@ export function el(tag, props, ...children) {
 /* The login. The dashboard has its own login page (panels/login.html): the password typed there is kept as a Basic login for this tab
    only (sessionStorage, so it is gone when the tab closes, as the browser's own sign-in used to be) and sent with every call to /api. */
 const LOGIN_KEY = "login";
-export const USERNAME = "admin";
+const USERNAME = "admin";
 let login = null;   // the Authorization header value, "" for none; null until it has been read from the tab's storage
 
-export function loginHeader() {
+function loginHeader() {
     if (login === null) {
         try { login = sessionStorage.getItem(LOGIN_KEY) || ""; } catch (e) { login = ""; }
     }
