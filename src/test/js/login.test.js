@@ -151,25 +151,20 @@ test("the page is wired: its markup, its styles use only theme tokens, and app.j
     assert.match(app, /if \(!auth\.passwordSet\) await askForLogin\("create"\)/);
 });
 
-test("the Sign in button is smaller than the field and in the middle, with the venom: black liquid, drips, a glow in each theme's colour, and all its motion for people who allow motion", () => {
+test("the Sign in button is smaller than the field and in the middle, and its look is the shared Venom button", () => {
     const css = fs.readFileSync(path.join(STATIC, "css/login.css"), "utf8");
     const button = css.match(/#loginSubmit \{[^}]*\}/)[0];
     assert.match(button, /justify-self: center/, "in the middle, not the width of the card");
     assert.match(button, /height: 40px/, "smaller than the 48px field");
     assert.doesNotMatch(button, /width: 100%/);
-    assert.match(css, /#loginSubmit::before \{[^}]*radial-gradient[^}]*clip-path: inset\(0 round 999px\)|#loginSubmit::before \{[^}]*clip-path: inset\(0 round 999px\)[^}]*radial-gradient/, "the liquid, clipped to the pill");
-    assert.doesNotMatch(css, /#loginSubmit::before[^{]*\{[^}]*transform/, "the clipped liquid never moves as a whole (it would carry its clip out of the button): its picture slides instead");
-    assert.match(css, /#loginSubmit::after \{[^}]*bottom: -\d+px/, "the drips hang from the lower edge");
-    for (const theme of ["dark", "color"]) assert.match(css, new RegExp(`data-theme="${theme}"\\] \#loginSubmit \\{[^}]*--venom-glow`), theme + " glow");
-    const outside = css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}\n/, "");
-    assert.doesNotMatch(outside, /animation:|@keyframes|transition:/, "no motion outside the reduced-motion guard");
-    assert.match(css, /@keyframes venom-wobble/);
-    assert.match(css, /@keyframes venom-drip/);
+    assert.match(button, /--venom-radius: 999px/, "the symbiote takes the pill shape");
+    assert.doesNotMatch(css, /::before|::after|@keyframes venom/, "the effect itself is in venom.css, not here");
 });
 
-test("the venom liquid is the theme's solid accent, so the white text on the filled button is readable in every theme", () => {
+test("the sign-in card is translucent (the theme's background shows through it) while its text stays on a readable surface", () => {
     const css = fs.readFileSync(path.join(STATIC, "css/login.css"), "utf8");
-    const liquid = css.match(/#loginSubmit::before \{[^}]*\}/)[0];
-    assert.match(liquid, /var\(--color-accent-fill\)/);
-    assert.doesNotMatch(liquid, /--venom-glow/, "the bright glow colour is only for the edge and the shadow");
+    const card = css.match(/\.login-card \{[^}]*\}/)[0];
+    const share = Number(card.match(/color-mix\(in srgb, var\(--color-surface\) (\d+)%, transparent\)/)[1]);
+    assert.ok(share >= 25 && share <= 45, "clearly see-through but not clear: " + share + "%");
+    assert.match(card, /backdrop-filter: blur\(var\(--glass-blur\)\)/, "frosted, so the text is not read over a busy picture");
 });
