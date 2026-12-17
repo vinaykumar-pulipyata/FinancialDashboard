@@ -35,6 +35,7 @@ import { initPeriodFilter, renderPeriod } from "./panels/period-filter.js";
 import { initPerson } from "./panels/person.js";
 import { renderReminders } from "./panels/reminders.js";
 import { initSpotlight } from "./core/spotlight.js";
+import { initThemeEffects } from "./core/theme-effects.js";
 import { initSetupWizard, openSetupWizard, showDashboard } from "./panels/setup-wizard.js";
 import { initSummary, renderSummary } from "./panels/summary.js";
 import { initAllocation, renderAllocation } from "./panels/allocation.js";
@@ -159,6 +160,7 @@ async function startApp() {
     step(initPerson);
     step(initPassword);
     step(initTheme);
+    step(initThemeEffects);   // snow, comets or embers behind the page, by theme
     step(initSpotlight);   // the glow under the mouse, over the whole page
     step(initTransactionSearch);
     step(initBackup);

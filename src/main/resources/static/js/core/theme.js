@@ -1,4 +1,4 @@
-/* Three themes: Crystal Glass (the light one, data-theme="light"), Dark and Color. This file is loaded in the <head>, before anything is drawn, so the right theme is on
+/* Three themes: Snow (the light one, data-theme="light", with the Crystal Glass look), Night (dark) and Fire (color). This file is loaded in the <head>, before anything is drawn, so the right theme is on
    the page from the first moment (no white flash). The choice is kept in this browser; until one is made the computer's own
    light / dark setting decides (Color is only ever chosen). The colours themselves are CSS variables (css/base.css,
    css/charts.css, css/color-theme.css) under :root[data-theme="dark"] and :root[data-theme="color"]. */

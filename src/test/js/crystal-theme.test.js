@@ -43,7 +43,7 @@ const get = name => vars[name] || own.light[name];
 test("the Crystal Glass sheet is loaded and the menu has its button", () => {
     const html = fs.readFileSync(path.join(STATIC, "Dashboard.html"), "utf8");
     assert.match(html, /href="css\/crystal-theme\.css"/);
-    assert.match(html, /id="theme-light"[^>]*title="Crystal Glass"/, "the Light button is now Crystal Glass");
+    assert.match(html, /id="theme-light"[^>]*title="Snow"/, "the light theme button is named Snow (its look is Crystal Glass)");
     assert.doesNotMatch(html, /id="theme-crystal"/, "no separate button");
     assert.ok(html.indexOf("css/color-theme.css") < html.indexOf("css/crystal-theme.css"), "it loads after the other themes");
 });
@@ -143,4 +143,11 @@ test("the account level cards are pale glass in the theme's hues with dark text 
     const accounts = fs.readFileSync(path.join(STATIC, "js/panels/accounts.js"), "utf8");
     assert.match(accounts, /attachTilt\(wrap, lean, tile\)/);
     assert.match(accounts, /wrap\.addEventListener\("click", e => \{ if \(e\.target === wrap \|\| e\.target === lean\) tile\.click\(\);/, "a click on the margin round a leaning card reaches it");
+});
+
+test("the three theme buttons are named Snow, Night and Fire (the ids and data-theme values stay light, dark and color)", () => {
+    const html = fs.readFileSync(path.join(STATIC, "Dashboard.html"), "utf8");
+    for (const [id, name] of [["light", "Snow"], ["dark", "Night"], ["color", "Fire"]]) {
+        assert.match(html, new RegExp(`id="theme-${id}"[^>]*title="${name}"[\\s\\S]*?side-label">${name}<`), `${id} is ${name}`);
+    }
 });
