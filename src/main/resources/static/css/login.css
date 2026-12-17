@@ -1,0 +1,31 @@
+/* The login page (panels/login.html, js/panels/login.js): a glass card in the middle of the page, in whichever theme was used last. It is
+   only colours from the theme's tokens, so Snow, Night and Fire each get their own look, and the theme's background and effects are behind it. */
+
+.login-page { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 24px; overflow-y: auto; }
+.login-card { position: relative; width: min(420px, 100%); display: grid; gap: 14px; padding: 34px 32px 26px; border-radius: var(--radius-sheet);
+    border: 1px solid var(--color-hairline); background: color-mix(in srgb, var(--color-surface) 74%, transparent);
+    -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); box-shadow: var(--shadow-2), var(--edge-hi); }
+.login-mark { justify-self: center; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 18px; color: var(--color-accent);
+    background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 28%, transparent); }
+.login-title { margin: 6px 0 0; text-align: center; font-size: var(--t-title); line-height: 1.2; font-weight: var(--fw-semibold); color: var(--color-text); }
+.login-sub { margin: 0 0 8px; text-align: center; font-size: var(--t-body); line-height: var(--lh-body); color: var(--color-muted); }
+.login-user { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.login-field { display: grid; gap: 6px; }
+.login-field label { font-size: var(--t-caption); font-weight: var(--fw-semibold); color: var(--color-text-2); }
+.login-input { position: relative; }
+.login-input input { width: 100%; box-sizing: border-box; height: var(--control-h-lg); padding: 0 46px 0 14px; font-size: var(--t-body); color: var(--color-text);
+    background: var(--color-surface); border: 1px solid var(--color-control-border); border-radius: var(--radius-control); }
+.login-input input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.login-eye { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); color: var(--color-muted); }
+.login-eye:hover, .login-eye:focus-visible { color: var(--color-accent); }
+.login-error { min-height: 1.3em; margin: 0; text-align: center; font-size: var(--t-caption); line-height: 1.3; color: var(--color-neg); }
+.login-submit { width: 100%; height: var(--control-h-lg); font-size: var(--t-body); font-weight: var(--fw-semibold); }
+.login-hint { margin: 0; text-align: center; font-size: var(--t-micro); line-height: 1.5; color: var(--color-muted); }
+.login-hint code { font-size: inherit; color: var(--color-text-2); }
+@media (pointer: coarse) { .login-input input { font-size: 16px; } }
+@media print { .login-page { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+    .login-card { animation: rise var(--dur-enter) var(--ease-out) both; }
+    .login-card.shake { animation: login-shake 360ms var(--ease-out); }
+    @keyframes login-shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+}

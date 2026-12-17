@@ -4,7 +4,7 @@
 
 import { clientLog, describeError } from "../core/client-log.js";
 import { refreshData } from "../core/refresh.js";
-import { $, api, el, setBarWidth } from "../core/util.js";
+import { $, api, el, setBarWidth, withLogin } from "../core/util.js";
 import { showWorkspaceView } from "./workspace.js";
 import { confirmDialog } from "../core/dialog.js";
 
@@ -50,7 +50,7 @@ async function uploadWorkbook(file, apply) {
     const res = await fetch("/api/import?apply=" + apply, {
         method: "POST",
         cache: "no-store",
-        headers: { "Content-Type": "application/octet-stream", "X-Requested-With": "FinancialDashboard" },
+        headers: withLogin({ "Content-Type": "application/octet-stream", "X-Requested-With": "FinancialDashboard" }),
         body: file
     });
     const data = await res.json().catch(() => null);

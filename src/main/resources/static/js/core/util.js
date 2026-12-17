@@ -50,16 +50,51 @@ export function el(tag, props, ...children) {
     return node;
 }
 
-/* Calls the backend API. Throws an Error carrying the server's message when a call fails. */
+/* The login. The dashboard has its own login page (panels/login.html): the password typed there is kept as a Basic login for this tab
+   only (sessionStorage, so it is gone when the tab closes, as the browser's own sign-in used to be) and sent with every call to /api. */
+const LOGIN_KEY = "login";
+export const USERNAME = "admin";
+let login = null;   // the Authorization header value, "" for none; null until it has been read from the tab's storage
+
+export function loginHeader() {
+    if (login === null) {
+        try { login = sessionStorage.getItem(LOGIN_KEY) || ""; } catch (e) { login = ""; }
+    }
+    return login;
+}
+
+/* Remembers the password as the login of this tab. The user name is always admin; the text is sent as UTF-8, as the browsers do. */
+export function setLogin(password) {
+    const bytes = new TextEncoder().encode(USERNAME + ":" + password);
+    login = "Basic " + btoa(Array.from(bytes, b => String.fromCharCode(b)).join(""));
+    try { sessionStorage.setItem(LOGIN_KEY, login); } catch (e) { /* storage blocked: the login lasts until the page is reloaded */ }
+}
+
+export function clearLogin() {
+    login = "";
+    try { sessionStorage.removeItem(LOGIN_KEY); } catch (e) { /* nothing was kept */ }
+}
+
+/* The headers of a call to /api with this tab's login added (when there is one). */
+export const withLogin = headers => ({ ...headers, ...(loginHeader() ? { Authorization: loginHeader() } : {}) });
+
+/* The loading skeleton (Dashboard.html) goes at once, so nothing sits under it; the dashboard, the login page and the first-run wizard all remove it. */
+export function removeSkeleton() {
+    document.getElementById("pageSkeleton")?.remove();
+}
+
+/* Calls the backend API. Throws an Error carrying the server's message when a call fails. A 401 while this tab holds a login means the
+   password was changed or reset somewhere else: the login is dropped and the page starts again, at the login page. */
 export async function api(path, options) {
     const res = await fetch(path, {
         cache: "no-store",
         ...options,
-        headers: { "Content-Type": "application/json", "X-Requested-With": "FinancialDashboard" },   // changes must say they come from here
+        headers: withLogin({ "Content-Type": "application/json", "X-Requested-With": "FinancialDashboard" }),   // changes must say they come from here
         body: options && options.body ? JSON.stringify(options.body) : undefined
     });
     const data = res.status === 204 ? null : await res.json().catch(() => null);
     if (!res.ok) {
+        if (res.status === 401 && loginHeader()) { clearLogin(); if (typeof location !== "undefined") location.reload(); }
         throw new Error((data && data.error) || "Something went wrong (" + res.status + ")");
     }
     return data;

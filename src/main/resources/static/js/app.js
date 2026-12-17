@@ -30,12 +30,13 @@ import { initLedger } from "./panels/ledger.js";
 import { initReminderForm } from "./panels/my-reminders.js";
 import { initNetWorth } from "./panels/net-worth.js";
 import { initNotes } from "./panels/notes.js";
-import { askForFirstPassword, initPassword, startScreenLock } from "./panels/password.js";
+import { initPassword, startScreenLock } from "./panels/password.js";
 import { initPeriodFilter, renderPeriod } from "./panels/period-filter.js";
 import { initPerson } from "./panels/person.js";
 import { renderReminders } from "./panels/reminders.js";
 import { initSpotlight } from "./core/spotlight.js";
 import { initThemeEffects } from "./core/theme-effects.js";
+import { askForLogin, initLogin } from "./panels/login.js";
 import { initSetupWizard, openSetupWizard, showDashboard } from "./panels/setup-wizard.js";
 import { initSummary, renderSummary } from "./panels/summary.js";
 import { initAllocation, renderAllocation } from "./panels/allocation.js";
@@ -63,8 +64,9 @@ async function loadPanels() {
 }
 
 async function loadDashboard() {
-    const auth = await api("/api/auth/status");
-    if (!auth.passwordSet) await askForFirstPassword();   // first run: no dashboard until a password exists
+    const auth = await api("/api/auth/status");   // open to everyone; with this tab's login it also says whether that login is right
+    if (!auth.passwordSet) await askForLogin("create");   // first run: the login page asks for a new password
+    else if (!auth.signedIn) await askForLogin("signin"); // no login yet, or none that still works: the login page asks for the password
     startScreenLock();   // the page opens locked (unless this tab was already unlocked); the dashboard loads behind the cover
     const now = new Date();
     $("dashboardDate").textContent = `Financial position · ${MONTH_NAMES[now.getMonth()]}-${now.getFullYear()}`;
@@ -159,6 +161,7 @@ async function startApp() {
     step(initEmergencyFund);
     step(initPerson);
     step(initPassword);
+    step(initLogin);
     step(initTheme);
     step(initThemeEffects);   // snow, comets or embers behind the page, by theme
     step(initSpotlight);   // the glow under the mouse, over the whole page

@@ -126,6 +126,7 @@ function createPage({ fetch, darkSystem = false, savedTheme = null, storageBlock
             setItem: (k, v) => { if (storageBlocked) throw new Error("blocked"); storage.set(k, String(v)); },
         },
         location: { href: "", reload() {} },
+        TextEncoder, btoa: globalThis.btoa,   // the login is a base64 of the user name and password (core/util.js)
         sessionStorage: { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) },
         // the page's own messages and questions (core/toast.js, core/dialog.js): a test that loads a panel gets these unless it loads the real ones or replaces them
         toast() {}, toastError() {}, confirmDialog: async () => true, promptDialog: async () => null,

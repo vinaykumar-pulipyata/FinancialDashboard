@@ -1,0 +1,25 @@
+<!-- LOGIN: the page that asks for the password before anything else is shown (and, on the very first run, for a new one). It takes the
+     look of the theme this browser used last, because theme.js has already put it on the page. -->
+<main class="login-page hidden" id="loginPage" aria-labelledby="loginTitle">
+    <form class="login-card" id="loginForm" novalidate>
+        <div class="login-mark" aria-hidden="true"><svg class="icon" width="28" height="28" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><use href="#i-wallet"/></svg></div>
+        <h1 class="login-title" id="loginTitle">Personal Financial Dashboard</h1>
+        <p class="login-sub" id="loginSub">Welcome back. Enter your password to open your dashboard.</p>
+        <!-- the user name is always admin; it is here (out of sight) so a password manager knows what the password belongs to -->
+        <input class="login-user" id="loginUser" type="text" name="username" value="admin" autocomplete="username" readonly tabindex="-1" aria-label="User name">
+        <div class="login-field">
+            <label for="loginPassword" id="loginPasswordLabel">Password</label>
+            <div class="login-input">
+                <input type="password" id="loginPassword" name="password" autocomplete="current-password" autocapitalize="off" spellcheck="false">
+                <button type="button" class="icon-btn login-eye" id="loginEye" aria-label="Show the password" aria-pressed="false"></button>
+            </div>
+        </div>
+        <div class="login-field hidden" id="loginRepeatField">
+            <label for="loginRepeat">Type it again</label>
+            <div class="login-input"><input type="password" id="loginRepeat" name="password-repeat" autocomplete="new-password" autocapitalize="off" spellcheck="false"></div>
+        </div>
+        <p class="login-error" id="loginError" role="alert"></p>
+        <button class="btn btn-primary login-submit" id="loginSubmit" type="submit">Sign in</button>
+        <p class="login-hint" id="loginHint">Forgot it? Start the app once with <code>--reset-password</code>. Your data stays.</p>
+    </form>
+</main>

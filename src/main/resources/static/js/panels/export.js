@@ -2,7 +2,7 @@
    password goes to POST /api/export, which checks it and answers with the workbook; the page turns the answer into a download. */
 
 import { clientLog, describeError } from "../core/client-log.js";
-import { $, el } from "../core/util.js";
+import { $, el, withLogin } from "../core/util.js";
 import { dlg, ledgerFail, openLedgerDialog } from "./ledger.js";
 import { field } from "./transaction-form.js";
 
@@ -17,7 +17,7 @@ async function exportWorkbook(password) {
     const res = await fetch("/api/export", {
         method: "POST",
         cache: "no-store",
-        headers: { "Content-Type": "application/json", "X-Requested-With": "FinancialDashboard" },
+        headers: withLogin({ "Content-Type": "application/json", "X-Requested-With": "FinancialDashboard" }),
         body: JSON.stringify({ password })
     });
     if (!res.ok) {

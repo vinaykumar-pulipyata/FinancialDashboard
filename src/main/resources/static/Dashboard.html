@@ -63,6 +63,7 @@
     <link rel="stylesheet" href="css/setup-wizard.css">
     <link rel="stylesheet" href="css/add-account.css">
     <link rel="stylesheet" href="css/skeleton.css">
+    <link rel="stylesheet" href="css/login.css">
     <link rel="stylesheet" href="css/motion.css">
     <link rel="stylesheet" href="css/utilities.css">
     <meta name="color-scheme" content="light dark">
@@ -146,6 +147,8 @@
     </div>
 </div>
 
+<div data-include="panels/login.html"></div>
+
 <div class="container hidden" id="dashboardContainer">
 
     <!-- Side menu: a collapsible sidebar. The button at the top folds it to a rail of icons or opens it with the labels; the choice is kept -->
@@ -200,6 +203,7 @@
                 <div class="menu-sub" id="menuGroupAccountItems">
                     <button class="btn btn-secondary side-item" id="lockButton" title="Screen lock"><svg class="icon side-icon" width="18" height="18" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><use href="#i-lock"/></svg><span class="side-label">Screen lock</span></button>
                     <button class="btn btn-secondary side-item" id="changePasswordButton" title="Change password"><svg class="icon side-icon" width="18" height="18" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><use href="#i-shield-check"/></svg><span class="side-label">Change password</span></button>
+                    <button class="btn btn-secondary side-item" id="signOutButton" title="Sign out"><svg class="icon side-icon" width="18" height="18" viewBox="0 0 24 24" focusable="false" aria-hidden="true"><use href="#i-log-out"/></svg><span class="side-label">Sign out</span></button>
                 </div>
             </div>
             <div class="menu-group" role="group" aria-labelledby="menuGroupAbout">

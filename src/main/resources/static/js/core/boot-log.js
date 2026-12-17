@@ -11,9 +11,11 @@
         if (sent >= MAX_LINES) return;
         sent++;
         try {
+            let login = "";
+            try { login = sessionStorage.getItem("login") || ""; } catch (e) { /* storage blocked: no login to send */ }   // the login page keeps the tab's login here (util.js)
             fetch("/api/client-log", {
                 method: "POST",
-                headers: { "Content-Type": "application/json", "X-Requested-With": "FinancialDashboard" },
+                headers: { "Content-Type": "application/json", "X-Requested-With": "FinancialDashboard", ...(login ? { Authorization: login } : {}) },
                 body: JSON.stringify({ level: "ERROR", event, detail: String(detail).slice(0, 400) }),
             }).catch(() => {});
         } catch (e) { /* logging must never break the page */ }

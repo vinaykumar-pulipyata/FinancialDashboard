@@ -18,7 +18,7 @@ const ICON_NAMES = Object.freeze([
     // actions
     "search", "x", "check-circle", "download", "upload", "chevron-down", "more", "eye", "eye-off", "lock", "unlock", "shield-check", "pencil", "trash", "repeat", "tag",
     // look
-    "palette", "moon", "snowflake", "flame",
+    "palette", "moon", "snowflake", "flame", "log-out",
     // data and status
     "database", "receipt", "alert", "alert-circle", "info",
     // kinds of transaction: money in, money out
