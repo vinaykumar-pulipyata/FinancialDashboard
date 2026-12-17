@@ -1,37 +1,19 @@
-/* The dashboard password. First run: a dialog that cannot be closed asks for one. Later: "Change password" in the
-   header. The browser's own sign-in prompt does the logging in (HTTP Basic), so there is no login page here. */
+/* The dashboard password. Creating it on the first run, and signing in, are the login page (panels/login.js). Here: "Change password"
+   in the side menu, "Sign out", and the screen lock. */
 
-import { $, api } from "../core/util.js";
+import { $, api, clearLogin, setLogin } from "../core/util.js";
 
-let passwordMode = "change";   // "set" on first run, "change" afterwards
-let passwordDone = null;       // resolves when the first password is saved
-
-function openPassword(mode) {
-    passwordMode = mode;
-    const first = mode === "set";
-    $("passwordTitle").textContent = first ? "Set a password" : "Change password";
-    $("passwordHint").textContent = first
-        ? "This protects your dashboard. The browser will then ask you to sign in as admin with this password. If you ever forget it, start the app once with --reset-password."
-        : "After saving, the browser will ask you to sign in again as admin with the new password.";
-    $("passwordCurrentField").classList.toggle("hidden", first);
-    $("passwordClose").classList.toggle("hidden", first);
-    $("passwordCancel").classList.toggle("hidden", first);
+function openPassword() {
+    $("passwordHint").textContent = "After saving, you stay signed in with the new password.";
     for (const id of ["passwordCurrent", "passwordNew", "passwordRepeat"]) $(id).value = "";
     $("passwordError").textContent = "";
     $("passwordSave").disabled = false;
     $("passwordOverlay").classList.remove("hidden");
-    (first ? $("passwordNew") : $("passwordCurrent")).focus();
+    $("passwordCurrent").focus();
 }
 
 function closePassword() {
-    if (passwordMode === "set") return;   // the first password cannot be skipped
     $("passwordOverlay").classList.add("hidden");
-}
-
-/* Resolves only once the first password is saved. */
-export function askForFirstPassword() {
-    openPassword("set");
-    return new Promise(resolve => { passwordDone = resolve; });
 }
 
 async function savePassword() {
@@ -41,20 +23,21 @@ async function savePassword() {
     if (password !== $("passwordRepeat").value) { error.textContent = "The two passwords do not match."; return; }
     $("passwordSave").disabled = true;
     try {
-        if (passwordMode === "set") {
-            await api("/api/auth/password", { method: "POST", body: { password } });
-            rememberUnlocked(true);   // they have just typed it: the page after the reload does not ask again
-            if (passwordDone) passwordDone();
-        } else {
-            await api("/api/auth/password", { method: "PUT", body: { currentPassword: $("passwordCurrent").value, newPassword: password } });
-            rememberUnlocked(true);
-        }
-        // The password now exists, so reload: the browser asks to sign in and the page starts again.
+        await api("/api/auth/password", { method: "PUT", body: { currentPassword: $("passwordCurrent").value, newPassword: password } });
+        setLogin(password);       // the old login no longer works: this tab carries the new one
+        rememberUnlocked(true);   // they have just typed it: the page after the reload does not lock
         location.reload();
     } catch (e) {
         error.textContent = e.message;
         $("passwordSave").disabled = false;
     }
+}
+
+/* Signing out forgets this tab's login and starts the page again, which opens at the login page. */
+function signOut() {
+    clearLogin();
+    rememberUnlocked(false);
+    location.reload();
 }
 
 /* Screen lock. The page opens locked, and locks again from the header button and after 15 minutes without a click, key
@@ -67,7 +50,7 @@ let screenLockEnabled = false;   // false until a password exists (nothing to un
 let lastActivity = Date.now();
 
 /* Whether this tab was unlocked when the page was last used. sessionStorage lives as long as the tab. */
-function rememberUnlocked(on) {
+export function rememberUnlocked(on) {
     try { if (on) sessionStorage.setItem(UNLOCKED_KEY, "1"); else sessionStorage.removeItem(UNLOCKED_KEY); }
     catch (e) { /* storage blocked: the page simply opens locked every time */ }
 }
@@ -125,5 +108,6 @@ export function initPassword() {
     $("passwordCancel").addEventListener("click", closePassword);
     $("passwordClose").addEventListener("click", closePassword);
     $("passwordRepeat").addEventListener("keydown", e => { if (e.key === "Enter") savePassword(); });
-    $("changePasswordButton").addEventListener("click", () => openPassword("change"));
+    $("changePasswordButton").addEventListener("click", openPassword);
+    $("signOutButton").addEventListener("click", signOut);
 }

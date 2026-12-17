@@ -3,7 +3,7 @@
    The accounts typed in are kept in memory and saved together (all or nothing) on the last content screen. */
 
 import { TYPE_LABELS } from "../core/constants.js";
-import { $, api, el, iconMark, ordinal, parseDueDay, rupees } from "../core/util.js";
+import { $, api, el, iconMark, ordinal, parseDueDay, removeSkeleton, rupees } from "../core/util.js";
 import { refreshData } from "../core/refresh.js";
 
 const SETUP_STEPS = ["Welcome", "Account types", "Bank & Cash", "Loans & credit", "Everything else", "Done"];
@@ -150,7 +150,7 @@ function setupAddForm(cfg, refresh) {
     type.addEventListener("change", sync);
 
     const add = el("button", { className: "btn btn-primary", textContent: "Add" });
-    const cancel = el("button", { className: "btn btn-secondary", textContent: "Cancel" });
+    const cancel = el("button", { className: "btn btn-secondary btn-cancel", textContent: "Cancel" });
     const form = el("div", { className: "setup-form hidden" }, typeField, nameField, balanceField, limitField, statementField, dueField,
         el("div", { className: "setup-form-buttons" }, add, cancel));
     const open = el("button", { className: "btn btn-secondary", textContent: "+ Add account" });
@@ -268,11 +268,6 @@ export function initSetupWizard() {
 }
 
 /* The dashboard stays hidden until the first-run steps are over (or the page found a password already set). */
-/* The loading skeleton (Dashboard.html) goes at once, so the dashboard never sits under it; the first run's wizard and a failed start remove it too. */
-function removeSkeleton() {
-    document.getElementById("pageSkeleton")?.remove();
-}
-
 export function showDashboard() {
     $("dashboardContainer").classList.remove("hidden");
     removeSkeleton();

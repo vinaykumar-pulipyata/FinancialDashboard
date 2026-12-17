@@ -59,9 +59,9 @@ test("nothing locks before a password exists", () => {
     assert.equal(locked(p), false);
 });
 
-test("setting or changing the password counts as unlocked, so the reload does not ask again", async () => {
+test("changing the password counts as unlocked and keeps this tab signed in with the new one, so the reload does not ask again", async () => {
     const p = page();
-    p.run(`openPassword("change")`);
+    p.run(`openPassword()`);
     p.node("passwordNew").value = "longenough1";
     p.node("passwordRepeat").value = "longenough1";
     p.node("passwordCurrent").value = "old";
@@ -69,6 +69,17 @@ test("setting or changing the password counts as unlocked, so the reload does no
     await flush();
     assert.equal(p.run("reloaded"), 1);
     assert.equal(p.run("wasUnlocked()"), true);
+    assert.equal(p.run("loginHeader()"), "Basic " + Buffer.from("admin:longenough1").toString("base64"), "the tab carries the new login");
+});
+
+test("signing out forgets the login and locks the tab, and starts the page again", () => {
+    const p = page();
+    p.run("setLogin('secret-one'); rememberUnlocked(true)");
+    assert.ok(p.run("loginHeader()").startsWith("Basic "));
+    p.run("signOut()");
+    assert.equal(p.run("loginHeader()"), "");
+    assert.equal(p.run("wasUnlocked()"), false);
+    assert.equal(p.run("reloaded"), 1);
 });
 
 test("when the browser blocks storage the page just opens locked every time", () => {

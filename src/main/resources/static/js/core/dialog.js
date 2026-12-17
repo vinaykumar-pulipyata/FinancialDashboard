@@ -12,6 +12,7 @@
 import { clientLog } from "./client-log.js";
 import { focusableIn, focusFirst, restoreFocus, trapTab } from "./focus.js";
 import { $ } from "./util.js";
+import { holdConfirmed } from "./hold-to-delete.js";
 
 const dialogStack = [];            // { overlay, opener }, in the order they opened; the screen lock is always last
 const inertedByDialogs = new Set();   // parts of the page this file made inert, so only those are released again
@@ -210,6 +211,7 @@ function askInTurn(options) {
 /* Asks yes or no. Resolves true only when the main button is pressed; Escape, the X, Cancel and any failure resolve false.
    options: message, title, confirmLabel, cancelLabel, danger (true for something that cannot be undone: it gets a red button and Cancel has the focus). */
 export function confirmDialog(options) {
+    if (options && options.danger && holdConfirmed()) return Promise.resolve(true);   // the delete was just held for 1.5 seconds: that was the confirmation
     return askInTurn(options);
 }
 

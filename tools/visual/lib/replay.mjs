@@ -25,8 +25,8 @@ export async function routeApp(context, fixtures) {
             let hit = fixtures.entries[key];
             // The recording was made from a COPY of the demo database started with --reset-password (so no password was needed), which makes
             // /api/auth/status say passwordSet:false. The page would then ask for a first password and keep the dashboard hidden. In real use a
-            // password is set (and the screen is unlocked by the init script), so the replay says so. The recording file itself is not changed.
-            if (hit && url.pathname === "/api/auth/status") { try { hit = { ...hit, body: JSON.stringify({ ...JSON.parse(hit.body), passwordSet: true }) }; } catch (e) { /* leave as recorded */ } }
+            // password is set and this tab has signed in (the login page; the screen is unlocked by the init script), so the replay says so, unless the recording itself says signedIn. The recording file itself is not changed.
+            if (hit && url.pathname === "/api/auth/status") { try { const was = JSON.parse(hit.body); hit = { ...hit, body: JSON.stringify({ passwordSet: true, signedIn: true, ...was, ...("signedIn" in was ? {} : { passwordSet: true }) }) }; } catch (e) { /* leave as recorded */ } }
             if (hit) return route.fulfill({ status: hit.status, contentType: hit.contentType || "application/json", body: hit.body });
             if (route.request().method() !== "GET") return route.fulfill({ status: 204, body: "" });
             MISSING.add(key);

@@ -10,7 +10,7 @@ function page() {
     p.run(`var sent = [];
         var docKeys = [], docFocus = []; document.addEventListener = (type, fn) => { if (type === "keydown") docKeys.push(fn); if (type === "focusin") docFocus.push(fn); };
         document.body.children = [];`);
-    p.load("core/util.js", "core/client-log.js", "core/focus.js", "core/dialog.js");
+    p.load("core/util.js", "core/client-log.js", "core/focus.js", "core/hold-to-delete.js", "core/dialog.js");
     p.run(`
         function api(path, options) { sent.push(options.body); return Promise.resolve(null); }   // after util.js, which has the real one
         // what can take focus in a test page: buttons and inputs

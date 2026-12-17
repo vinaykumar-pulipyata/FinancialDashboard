@@ -181,6 +181,7 @@ export function isLedgerFunding(t) {
 export function ledgerFundingDelete(t) {
     const button = el("button", { className: "icon-btn", type: "button", title: "Delete this funding" }, iconMark("trash"));
     button.setAttribute("aria-label", "Delete this funding of the Future Expenses Ledger");
+    button.setAttribute("data-hold-delete", "");
     button.addEventListener("click", () => deleteLedgerFunding(t));
     return button;
 }

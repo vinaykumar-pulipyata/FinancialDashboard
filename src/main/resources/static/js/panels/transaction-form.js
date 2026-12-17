@@ -378,7 +378,7 @@ function inlineAdd(label, onAdd) {
     const button = el("button", { className: "txn-link", textContent: label, type: "button" });
     const input = el("input", { type: "text", placeholder: "Name", autocomplete: "off" });
     const add = el("button", { className: "btn btn-primary", textContent: "Add", type: "button" });
-    const cancel = el("button", { className: "btn btn-secondary", textContent: "Cancel", type: "button" });
+    const cancel = el("button", { className: "btn btn-secondary btn-cancel", textContent: "Cancel", type: "button" });
     const form = el("div", { className: "txn-inline hidden" }, input, add, cancel);
     form.style.margin = "-6px 0 12px";
 

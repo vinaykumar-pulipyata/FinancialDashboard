@@ -48,6 +48,7 @@ function itemRow(item) {
     edit.addEventListener("click", () => openItemDialog(item));
     const remove = el("button", { className: "icon-btn", type: "button", title: "Remove " + item.name + (item.paidByAccount ? " (puts the money back)" : " (no money moves)")  }, iconMark("trash"));
     remove.setAttribute("aria-label", "Remove " + item.name);
+    remove.setAttribute("data-hold-delete", "");
     remove.addEventListener("click", () => removeItem(item));
     return el("div", { className: "jw-item" },
         el("div", { className: "jw-left" },

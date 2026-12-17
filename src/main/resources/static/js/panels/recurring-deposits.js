@@ -52,6 +52,7 @@ export function isRdDeposit(t) {
 export function rdDepositDelete(t) {
     const button = el("button", { className: "icon-btn", type: "button", title: "Delete this deposit and return the money" }, iconMark("trash"));
     button.setAttribute("aria-label", "Delete this deposit and return the money to the account it came from");
+    button.setAttribute("data-hold-delete", "");
     button.addEventListener("click", async () => {
         if (!(await confirmDialog({ title: "Delete deposit?", message: `Delete this deposit of ${rupees2(t.amount)}? The money goes back to the account it came from.`, confirmLabel: "Delete", danger: true }))) return;
         try {

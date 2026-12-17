@@ -197,7 +197,8 @@ function renderFolderBar() {
     const chosen = folderList.folders.find(f => String(f.id) === noteFolder);
     if (chosen) {
         const rename = el("button", { className: "txn-link", type: "button", textContent: "Rename folder" });
-        const remove = el("button", { className: "txn-link", type: "button", textContent: "Delete folder", title: "Only an empty folder can be deleted" });
+        const remove = el("button", { className: "txn-link", type: "button", textContent: "Delete folder", title: "Only an empty folder can be deleted (press and hold)" });
+        remove.setAttribute("data-hold-delete", "");
         rename.addEventListener("click", () => renameFolder(chosen));
         remove.addEventListener("click", () => deleteFolder(chosen));
         bar.append(rename, remove);

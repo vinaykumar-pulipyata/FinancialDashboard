@@ -14,7 +14,7 @@
 
 .txn-row .amt.expense { color: var(--red); }
 
-.txn-row .amt.transfer { color: var(--accent); }
+.txn-row .amt.transfer { color: var(--color-transfer, var(--accent)); }
 
 .kind-badge { display: inline-block; font-size: 11px; font-weight: var(--fw-semibold); padding: 1px 8px; border-radius: 999px; color: var(--color-on-accent); margin-right: 6px; }
 
@@ -22,7 +22,7 @@
 
 .kind-badge.expense { background: var(--red-fill); }
 
-.kind-badge.transfer { background: var(--accent-fill); }
+.kind-badge.transfer { background: var(--color-transfer-fill, var(--accent-fill)); }
 
 .txn-row .cat, .txn-row .note, .txn-row .acct { overflow-wrap: anywhere; }
 

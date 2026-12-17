@@ -4,6 +4,8 @@ import com.learning.spring.financialdashboard.config.LoginThrottle;
 import com.learning.spring.financialdashboard.service.CredentialService;
 import com.learning.spring.financialdashboard.service.DiaryVault;
 import com.learning.spring.financialdashboard.exception.ValidationException;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -33,9 +35,14 @@ public class AuthController {
         this.vault = vault;
     }
 
+    /**
+     * Open to everyone: the login page asks whether a password exists. When the call carries a login, Spring Security has
+     * already checked it (a wrong one never gets here: it is answered 401), so signedIn says whether it was a right one.
+     */
     @GetMapping("/status")
-    public Map<String, Object> status() {
-        return Map.of("passwordSet", service.isSet(), "username", CredentialService.USERNAME);
+    public Map<String, Object> status(Authentication authentication) {
+        boolean signedIn = authentication != null && authentication.isAuthenticated() && !(authentication instanceof AnonymousAuthenticationToken);
+        return Map.of("passwordSet", service.isSet(), "username", CredentialService.USERNAME, "signedIn", signedIn);
     }
 
     /** First run only: open while no password exists. */

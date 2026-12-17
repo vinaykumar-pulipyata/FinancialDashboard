@@ -4,7 +4,7 @@
 
 .modal.txn-expense { --op: var(--red-fill); --op-tint: rgba(198,40,40,0.08); }
 
-.modal.txn-transfer { --op: var(--accent-fill); --op-tint: rgba(59,110,165,0.08); }
+.modal.txn-transfer { --op: var(--color-transfer-fill, var(--accent-fill)); --op-tint: rgba(59,110,165,0.08); }
 
 .modal[class*="txn-"] .modal-header { background: var(--op); border-bottom: none; border-radius: 16px 16px 0 0; }
 

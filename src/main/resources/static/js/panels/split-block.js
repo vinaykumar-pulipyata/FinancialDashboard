@@ -65,6 +65,7 @@ function writeOffButtons(writeOff) {
     edit.addEventListener("click", () => openEditWriteOff(writeOff));
     const remove = el("button", { className: "icon-btn row-edit", type: "button", title: "Take this write-off back" }, iconMark("trash"));
     remove.setAttribute("aria-label", "Delete this write-off");
+    remove.setAttribute("data-hold-delete", "");
     remove.addEventListener("click", async () => {
         if (!(await confirmDialog({ title: "Take this write-off back?", message: "Take this write-off back? What was let go of is owed again.", confirmLabel: "Take it back", danger: true }))) return;
         try {

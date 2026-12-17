@@ -1,0 +1,87 @@
+/* The Venom symbiote buttons: the surface of the button and the colours of the tendrils. Applied by selector, in one place: a primary button
+   inside a dialog (.modal .btn-primary: Save, Next, Unlock, the confirm button), the login button, or any button given .btn-venom;
+   data-venom="off" leaves a button alone. Secondary, ghost and destructive buttons are never touched.
+   The button keeps its size and its theme: its surface is its accent colour as a wet, living material. The tendrils that reach for the
+   cursor are not drawn here but by js/core/venom.js in the shared layer at the end of this file, and their colours come from the same
+   theme tokens, so a change of theme (Snow, Night, Fire, or any later one) recolours them without a reload: the body is a deep shade of
+   the accent colour, the tip a brighter one, the highlight a pale one. With reduced motion there are no tendrils and the button is still. */
+
+@property --venom-r { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --venom-ra { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --venom-gloss { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+:is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]) {
+    --venom-body: var(--color-accent-fill); --venom-deep: color-mix(in srgb, var(--venom-body) 58%, black);
+    --venom-radius: var(--radius-control); --vx: 50%; --vy: 28%; --rx: 50%; --ry: 50%;
+    position: relative; isolation: isolate; border-color: transparent !important; border-radius: var(--venom-radius);
+    color: var(--color-on-accent) !important; background: transparent !important; text-shadow: 0 1px 1px rgb(0 0 0 / .35);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .26), inset 0 0 0 1px rgb(255 255 255 / .12), 0 10px 22px -12px var(--venom-deep) !important;
+}
+/* the surface: the theme's colour as a wet, living material (a silver reflection, one that follows the cursor, a glossy upper edge, two slow swells, a click ripple) */
+:is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; clip-path: inset(0 round var(--venom-radius)); pointer-events: none;
+    background:
+        radial-gradient(circle at var(--rx) var(--ry), transparent calc(var(--venom-r) - 9%), rgb(255 255 255 / calc(var(--venom-ra) * .4)) var(--venom-r), transparent calc(var(--venom-r) + 7%)),
+        radial-gradient(circle 80px at var(--vx) var(--vy), rgb(255 255 255 / calc(var(--venom-gloss) * .2)), transparent 72%),
+        linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .16) 50%, transparent 62%),
+        linear-gradient(180deg, rgb(255 255 255 / .1), transparent 46%),
+        radial-gradient(ellipse 60% 90% at 20% 110%, color-mix(in srgb, var(--venom-deep) 80%, transparent), transparent 70%),
+        radial-gradient(ellipse 50% 80% at 78% -10%, color-mix(in srgb, var(--venom-deep) 65%, transparent), transparent 70%),
+        linear-gradient(180deg, var(--venom-body), color-mix(in srgb, var(--venom-body) 80%, black));
+    background-repeat: no-repeat; background-size: auto, auto, 260% 100%, auto, 140% 160%, 140% 160%, auto;
+    background-position-x: 0, 0, -160%, 0, 0%, 100%, 0; background-position-y: 0, 0, 0, 0, 50%, 50%, 0;
+}
+:is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+:is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]):disabled, :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])[aria-disabled="true"] { opacity: .55; }
+
+/* working: the surface flows, and the button's own small ring turns where its label was (components.css gives the ring; the label is hidden) */
+:is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])[aria-busy="true"] { color: transparent !important; text-shadow: none; }
+:is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])[aria-busy="true"]::after { border: 2px solid var(--color-on-accent); border-right-color: transparent; }
+
+@media (prefers-reduced-motion: no-preference) {
+    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]) { transition: box-shadow 320ms var(--ease-out); }
+    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])::before { transition: background-position-x 1100ms var(--ease-out), --venom-gloss 400ms var(--ease-out); animation: venom-swell 9s ease-in-out infinite; }
+    @keyframes venom-swell {
+        0%, 100% { background-position-y: 0, 0, 0, 0, 50%, 50%, 0; }
+        50% { background-position-y: 0, 0, 0, 0, 12%, 88%, 0; }
+    }
+    /* awake: the cursor is near (its symbiote is out), pointed at, tabbed to, or just touched: the surface flows and its reflections move */
+    @media (hover: hover) {
+        :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]):hover:not(:disabled):not([aria-busy="true"])::before { --venom-gloss: 1; background-position-x: 0, 0, 160%, 0, 0%, 100%, 0; }
+    }
+    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]).venom-near::before, :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]):focus-visible::before, :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]).venom-awake::before { --venom-gloss: 1; background-position-x: 0, 0, 160%, 0, 0%, 100%, 0; }
+    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]).venom-near::before { animation-duration: 4.5s; }
+    /* a click: a ripple runs out from the pointer and the button gives a little */
+    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]).venom-pulse { animation: venom-press 380ms var(--ease-out); }
+    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]).venom-pulse::before { animation: venom-ripple 680ms var(--ease-out), venom-swell 9s ease-in-out infinite; }
+    @keyframes venom-ripple { from { --venom-r: 0%; --venom-ra: 1; } to { --venom-r: 170%; --venom-ra: 0; } }
+    @keyframes venom-press { 40% { scale: .97; } }
+    /* loading: the surface flows quickly and the ring turns */
+    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])[aria-busy="true"]::before { animation: venom-flow 1.2s linear infinite; background-position-x: 0, 0, 160%, 0, 0%, 100%, 0; }
+    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])[aria-busy="true"]::after { animation: venom-spin .8s linear infinite; }
+    @keyframes venom-flow { from { background-position-x: 0, 0, -160%, 0, 0%, 100%, 0; } to { background-position-x: 0, 0, 160%, 0, 0%, 100%, 0; } }
+    @keyframes venom-spin { to { rotate: 360deg; } }
+}
+
+/* the round + that adds a transaction: the same symbiote, round; in Fire it keeps the red it always had */
+.cal-add.btn-venom:not([data-venom="off"]) { --venom-radius: 999px; }
+:where(:root[data-theme="color"]) .cal-add.btn-venom:not([data-venom="off"]) { --venom-body: var(--red-fill); }
+
+/* ---- the tendrils: one layer over the page, drawn by js/core/venom.js, coloured by the theme ---- */
+.venom-layer {
+    position: fixed; inset: 0; width: 100%; height: 100%; z-index: 250; pointer-events: none; overflow: visible;
+    --venom-t-body: color-mix(in srgb, var(--color-accent-fill) 80%, black);
+    --venom-t-tip: color-mix(in srgb, var(--color-accent) 70%, white);
+    --venom-t-hi: color-mix(in srgb, var(--color-accent) 28%, white);
+}
+.venom-layer .venom-symbiote { filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)); }
+.venom-layer .venom-pool { fill: var(--venom-t-body); }
+.venom-layer .venom-body { stroke: color-mix(in srgb, var(--venom-t-tip) 55%, transparent); stroke-width: .8px; }
+.venom-layer .venom-shine { stroke: var(--venom-t-hi); stroke-width: 1.4px; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+.venom-layer .venom-stop-body { stop-color: var(--venom-t-body); }
+.venom-layer .venom-stop-tip { stop-color: var(--venom-t-tip); }
+@media (prefers-reduced-motion: no-preference) {
+    .venom-layer .venom-stop-body, .venom-layer .venom-stop-tip { transition: stop-color 400ms var(--ease-out); }
+}
+@media (forced-colors: active) { :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])::before { display: none; } :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]) { background: ButtonFace !important; color: ButtonText !important; border-color: ButtonText !important; } .venom-layer { display: none; } }
+@media print { :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])::before { display: none; } .venom-layer { display: none; } }

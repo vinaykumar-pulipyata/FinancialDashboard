@@ -135,6 +135,15 @@ smoke_checks() {
     check "  and it holds its icons" "1" "$(grep -c '<symbol id="i-calendar"' last.body)"
     checkok "set the password (BCrypt)" "$(code "${H[@]}" -X POST "$URL/api/auth/password" -d "{\"password\":\"$PASS_WORD\"}")"
     check "a request without the login is refused" 401 "$(code "$URL/api/accounts")"
+    # the dashboard's own login page: its files hold no data and are open, the data is not, and a refusal from the dashboard has no browser prompt
+    checkok "the login page's markup is served without a login" "$(code "$URL/panels/login.html")"
+    checkok "the login page's style sheet is served without a login" "$(code "$URL/css/login.css")"
+    checkok "the status call is open" "$(code "$URL/api/auth/status")"
+    check "  and it says nobody is signed in" 1 "$(grep -c '"signedIn":false' last.body)"
+    checkok "the status call with the login" "$(code "${AUTH[@]}" "$URL/api/auth/status")"
+    check "  and it says the login is right" 1 "$(grep -c '"signedIn":true' last.body)"
+    check "a refused call from the dashboard carries no sign-in challenge" 0 "$(curl -s -D - -o /dev/null -H 'X-Requested-With: FinancialDashboard' "$URL/api/accounts" | grep -ci '^www-authenticate')"
+    check "a refused call from any other client is still challenged" 1 "$(curl -s -D - -o /dev/null "$URL/api/accounts" | grep -ci '^www-authenticate: basic')"
     checkok "verify the password" "$(code "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/auth/verify" -d "{\"password\":\"$PASS_WORD\"}")"
     # an Excel file of the still empty database, read back by the import check (the import only works on an empty database)
     checkok "Excel export of the empty database (Apache POI)" "$(curl -s -o empty.xlsx -w '%{http_code}' "${AUTH[@]}" "${H[@]}" -X POST "$URL/api/export" -d "{\"password\":\"$PASS_WORD\"}")"

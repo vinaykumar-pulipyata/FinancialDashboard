@@ -116,7 +116,7 @@
    (solid fills use the -fill colours so white text stays readable in both themes). */
 .txn-kinds .chip[data-kind=INCOME] { --kind: var(--green); --kind-fill: var(--green-fill); }
 .txn-kinds .chip[data-kind=EXPENSE] { --kind: var(--red); --kind-fill: var(--red-fill); }
-.txn-kinds .chip[data-kind=TRANSFER] { --kind: var(--accent); --kind-fill: var(--accent-fill); }
+.txn-kinds .chip[data-kind=TRANSFER] { --kind: var(--color-transfer, var(--accent)); --kind-fill: var(--color-transfer-fill, var(--accent-fill)); }   /* Fire sets its own blue: its accent is orange-red, which reads as an expense */
 .txn-kinds .chip { color: var(--kind); border-color: var(--kind); }
 .txn-kinds .chip:hover { background: color-mix(in srgb, var(--kind) 12%, transparent); }
 .txn-kinds .chip.active, .txn-kinds .chip.active:hover { background: var(--kind-fill); border-color: var(--kind-fill); color: var(--color-on-accent); }
