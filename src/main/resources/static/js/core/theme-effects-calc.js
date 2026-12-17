@@ -2,10 +2,10 @@
    that cross the sky for Night and embers that rise for Fire. Each effect is a plain list of particles, advanced by `step(…, dt)` (dt in
    milliseconds), so the movement can be tested. `rand` is Math.random in the page and a fixed sequence in a test. */
 
-export const SNOW_MAX = 77, EMBER_MAX = 34, COMET_MAX = 16;   // a shower: up to sixteen in the sky together   // snow 10% more than the first version; embers 30% fewer than that (48)
+const SNOW_MAX = 77, EMBER_MAX = 34, COMET_MAX = 16;   // the most of each on the screen at once (comets: a shower)
 
 /* How many particles a screen this wide gets: fewer on a narrow one, never more than `max`. */
-export function particleCount(width, perPixels, max) {
+function particleCount(width, perPixels, max) {
     return Math.max(8, Math.min(max, Math.round(width / perPixels)));
 }
 

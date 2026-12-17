@@ -203,7 +203,7 @@ function holdingRow(h, kind) {
 /* ---------- dialogs ---------- */
 
 /* Holdings by name, A to Z, ignoring capitals (a copy: the list in the page state keeps its order). */
-export const byName = list => [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true }));
+const byName = list => [...list].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base", numeric: true }));
 
 const holdingById = (kind, id) => portfolios[kind].holdings.find(h => h.id === Number(id));
 

@@ -51,7 +51,6 @@
     --glass-crystal: rgba(255, 255, 255, 0.78);
     --glass-frost: rgba(255, 255, 255, 0.55);
     --glass-clear: rgba(255, 255, 255, 0.92);
-    --glass-highlight: rgba(255, 255, 255, 0.65);
     --color-glass: var(--glass-crystal);
     --color-glass-strong: var(--glass-clear);
     --glass-blur: 20px;
@@ -70,12 +69,7 @@
     /* the ambient background (see "THE AMBIENT BACKGROUND" below): the palette of the brief, and the lights painted on the page layer */
     --crystal-white: #FFFFFF;
     --crystal-crystal: #FDFEFF;
-    --crystal-ice: #F7FAFE;
     --crystal-mist: #EEF6FF;
-    --crystal-pale: #E3F0FC;
-    --crystal-blue: #D5E9FA;
-    --crystal-lavender: #F0EDFF;
-    --crystal-lavender-mist: #F7F5FF;
     --field-light:
         radial-gradient(ellipse 75% 65% at 4% 2%, rgba(190, 220, 248, 0.78) 0%, rgba(213, 233, 250, 0.52) 30%, rgba(227, 240, 252, 0.24) 56%, transparent 80%),
         radial-gradient(ellipse 55% 45% at 94% 6%, rgba(255, 255, 255, 0.95) 0%, transparent 55%),
@@ -112,8 +106,6 @@
     --level-0: #5B6B82; --level-1: #2F6DAA; --level-2: #137A53; --level-3: #5B49B8; --level-4: #9A6208; --level-5: #1C7C8F; --level-6: #B73E3A;
     /* the pale glass of each level card (the deep colours above stay for the labels, rules and the Add buttons that carry white text) */
     --lt-tint-0: #DCE5EF; --lt-tint-1: #C9E5FF; --lt-tint-2: #C3EDDF; --lt-tint-3: #DDD6FB; --lt-tint-4: #F8E3BE; --lt-tint-5: #C2E8EE; --lt-tint-6: #F8D3D1;
-    --chart-grid: #EDF1F6;
-    --chart-label: #64748B;
     --chart-tooltip-bg: rgba(255, 255, 255, 0.94);
     --chart-tooltip-border: #E2E8F0;
 }

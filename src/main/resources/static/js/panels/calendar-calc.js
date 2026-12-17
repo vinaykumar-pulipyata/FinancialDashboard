@@ -95,10 +95,10 @@ export function heatText(day, mode, dateLabel) {
    Every transaction counts (a transfer counts for both of its accounts), because the question is where money moved, not how much.
    An account's colour is its place among the accounts by id, modulo the twelve palette slots, so it never changes from month to month. */
 
-export const ACCOUNT_SLOTS = 12;
+const ACCOUNT_SLOTS = 12;
 
 /* The palette slot (0..11) of each account id. */
-export function accountSlots(accounts) {
+function accountSlots(accounts) {
     const ids = accounts.map(a => a.id).sort((a, b) => a - b);
     return new Map(ids.map((id, i) => [id, i % ACCOUNT_SLOTS]));
 }

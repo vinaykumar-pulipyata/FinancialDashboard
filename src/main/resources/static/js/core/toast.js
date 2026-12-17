@@ -29,7 +29,7 @@ function toastRegion() {
 }
 
 /* How long a message stays when it is not an error: five seconds, more for a longer text, never more than twelve. */
-export function toastDuration(message) {
+function toastDuration(message) {
     return Math.min(TOAST_MAX_MS, Math.max(TOAST_MIN_MS, TOAST_PER_CHAR_MS * String(message).length));
 }
 

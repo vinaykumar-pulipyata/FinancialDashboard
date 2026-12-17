@@ -269,7 +269,7 @@ export function initSetupWizard() {
 
 /* The dashboard stays hidden until the first-run steps are over (or the page found a password already set). */
 /* The loading skeleton (Dashboard.html) goes at once, so the dashboard never sits under it; the first run's wizard and a failed start remove it too. */
-export function removeSkeleton() {
+function removeSkeleton() {
     document.getElementById("pageSkeleton")?.remove();
 }
 

@@ -41,7 +41,7 @@ export function splitShares(t) {
 }
 
 /* The other people's shares added up, in rupees. */
-export function sharedTotal(t) {
+function sharedTotal(t) {
     return splitShares(t).reduce((sum, s) => sum + Math.round(s.share * 100), 0) / 100;
 }
 
@@ -52,7 +52,7 @@ export function ownAmount(t) {
 }
 
 /* The same transaction counted at the user's own share (a copy), for Stats, Budgets and the like; any other transaction as it is. */
-export function atOwnShare(t) {
+function atOwnShare(t) {
     if (t.kind !== "EXPENSE" || (splitShares(t).length === 0 && t.paidByBorrowerId == null)) return t;
     return { ...t, amount: ownAmount(t) };
 }

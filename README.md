@@ -76,7 +76,7 @@ Each line links to a page with the details.
 - **[Funds and investments](docs/features/funds-and-investments.md)**: Emergency Fund, goal funds, the Future Expenses Ledger, Mutual Funds, Shares, Recurring Deposits, Jewellery and net worth history.
 - **[Budgets, Spending Review and heatmaps](docs/features/budgets-and-review.md)**: monthly limits, the biggest expense and what changed, and the Calendar heatmaps.
 - **[Notes and reminders](docs/features/notes-and-reminders.md)**: a private, encrypted diary, note folders, your own reminders and the Coming up bar.
-- **[Look and feel](docs/features/look-and-feel.md)**: side menu, Light, Dark and Color themes, motion.
+- **[Look and feel](docs/features/look-and-feel.md)**: side menu, the Snow, Night and Fire themes with their backgrounds and effects, motion.
 - **[Security and backups](docs/features/security-and-backups.md)**: one password, screen lock and automatic checked backups.
 - **[Excel export and import](docs/features/excel-export-import.md)** and **[importing from Money Manager](docs/MONEY-MANAGER-IMPORT.md)**.
 
