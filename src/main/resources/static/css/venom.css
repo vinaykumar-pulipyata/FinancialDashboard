@@ -1,77 +1,76 @@
-/* The Venom symbiote button: glossy black living material on the primary buttons of forms and dialogs. Opt-in by selector, in one place:
-   a primary button inside a dialog (.modal .btn-primary: Save, Next, Unlock, the confirm button), the login button, or any button given
-   .btn-venom; a button with data-venom="off" is left alone. Secondary, ghost and destructive buttons are never touched.
-   It changes no size: the surface is the button's own ::before (clipped to its corners), the tendrils are its ::after (outside, behind), the
-   text stays in front. The cursor, the click ripple and the awake state are set by js/core/venom.js (custom properties and two classes).
-   Motion only for people who allow it: with reduced motion it is a still, glossy black button with a silver rim. Colours: black and
-   silver (white at low opacity) on every theme, so the label always has about 21:1 contrast. */
+/* The Venom symbiote button: a living, glossy version of the theme's own button (its accent colour, deepened and lit), whose tendril reaches
+   for the cursor when the cursor comes near it. Applied by selector, in one place: a primary button inside a dialog (.modal .btn-primary:
+   Save, Next, Unlock, the confirm button), the login button, or any button given .btn-venom; data-venom="off" leaves a button alone.
+   Secondary, ghost and destructive buttons are never touched. It changes no size: the surface is the button's ::before (clipped to its
+   corners), the tendril its ::after (behind the surface, so it only shows where it has left the button), the label stays in front.
+   js/core/venom.js says where the cursor is (--ang, --k: how far out the tendril is) and starts the click ripple; with reduced motion
+   the tendril never comes out and the button is a still, glossy one. The label is white on the theme's accent, as before. */
 
 @property --venom-r { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
 @property --venom-ra { syntax: "<number>"; inherits: false; initial-value: 0; }
 @property --venom-gloss { syntax: "<number>"; inherits: false; initial-value: 0; }
 
 :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]) {
-    --venom-radius: var(--radius-control); --venom-m: 14px; --vx: 50%; --vy: 28%; --rx: 50%; --ry: 50%;
+    --venom-body: var(--color-accent-fill); --venom-deep: color-mix(in srgb, var(--venom-body) 58%, black);
+    --venom-radius: var(--radius-control); --vx: 50%; --vy: 28%; --rx: 50%; --ry: 50%;
     position: relative; isolation: isolate; border-color: transparent !important; border-radius: var(--venom-radius);
-    color: rgb(255 255 255) !important; background: transparent !important; text-shadow: 0 1px 1px rgb(0 0 0 / .6);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .24), inset 0 0 0 1px rgb(255 255 255 / .12), 0 10px 22px -12px rgb(0 0 0 / .75) !important;
+    color: var(--color-on-accent) !important; background: transparent !important; text-shadow: 0 1px 1px rgb(0 0 0 / .35);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .26), inset 0 0 0 1px rgb(255 255 255 / .12), 0 10px 22px -12px var(--venom-deep) !important;
 }
-/* the surface: wet black with silver light on it (a moving reflection, one that follows the cursor, a glossy upper half, two slow swells) */
+/* the surface: the theme's colour as a wet, living material (a silver reflection, one that follows the cursor, a glossy upper edge, two slow swells, a click ripple) */
 :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])::before {
     content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; clip-path: inset(0 round var(--venom-radius)); pointer-events: none;
     background:
         radial-gradient(circle at var(--rx) var(--ry), transparent calc(var(--venom-r) - 9%), rgb(255 255 255 / calc(var(--venom-ra) * .4)) var(--venom-r), transparent calc(var(--venom-r) + 7%)),
-        radial-gradient(circle 90px at var(--vx) var(--vy), rgb(255 255 255 / calc(var(--venom-gloss) * .26)), transparent 72%),
-        linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .22) 50%, transparent 62%),
-        linear-gradient(180deg, rgb(255 255 255 / .15), transparent 48%),
-        radial-gradient(ellipse 60% 90% at 20% 110%, rgb(58 58 66 / .8), transparent 70%),
-        radial-gradient(ellipse 50% 80% at 78% -10%, rgb(48 48 56 / .75), transparent 70%),
-        linear-gradient(180deg, rgb(28 28 32), rgb(2 2 4));
+        radial-gradient(circle 80px at var(--vx) var(--vy), rgb(255 255 255 / calc(var(--venom-gloss) * .2)), transparent 72%),
+        linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .16) 50%, transparent 62%),
+        linear-gradient(180deg, rgb(255 255 255 / .1), transparent 46%),
+        radial-gradient(ellipse 60% 90% at 20% 110%, color-mix(in srgb, var(--venom-deep) 80%, transparent), transparent 70%),
+        radial-gradient(ellipse 50% 80% at 78% -10%, color-mix(in srgb, var(--venom-deep) 65%, transparent), transparent 70%),
+        linear-gradient(180deg, var(--venom-body), color-mix(in srgb, var(--venom-body) 80%, black));
     background-repeat: no-repeat; background-size: auto, auto, 260% 100%, auto, 140% 160%, 140% 160%, auto;
     background-position-x: 0, 0, -160%, 0, 0%, 100%, 0; background-position-y: 0, 0, 0, 0, 50%, 50%, 0;
 }
-/* the tendrils: a black halo behind the button whose edge is alive (idle: a faint slow breathing; awake: pushed out and distorted by the liquid filter in Dashboard.html) */
+/* the tendril: a tapering strand with a drop at its tip, 420px long before it is scaled, growing from the button's centre (hidden behind the
+   surface) out in the direction of the cursor; --k is how much of it is out (0: none) */
 :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])::after {
-    content: ""; position: absolute; inset: -2px; z-index: -2; pointer-events: none; background: rgb(0 0 0); opacity: .5;
-    border-radius: calc(var(--venom-m) + 2px);
+    content: ""; position: absolute; left: 50%; top: 50%; z-index: -2; width: 420px; height: 38px; margin-top: -19px; pointer-events: none;
+    transform-origin: 0 50%; transform: rotate(var(--ang, 0deg)) scaleX(var(--k, 0)); opacity: min(1, calc(var(--k, 0) * 14));
+    background: linear-gradient(90deg, var(--venom-body) 0, var(--venom-body) 45%, var(--venom-deep) 100%);
+    clip-path: path("M0 4 C 120 6, 220 11, 330 15 C 360 16, 372 12, 392 13 C 410 14, 420 17, 420 19 C 420 21, 410 24, 392 25 C 372 26, 360 22, 330 23 C 220 27, 120 32, 0 34 Z");
 }
 :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]):disabled, :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])[aria-disabled="true"] { opacity: .55; }
 
-/* working: the surface flows, and the button's own small ring turns where its label was (components.css gives the ring; the label is hidden) */
+/* working: the surface flows, the tendril stays in, and the button's own small ring turns where its label was (components.css gives the ring; the label is hidden) */
 :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])[aria-busy="true"] { color: transparent !important; text-shadow: none; }
-:is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])[aria-busy="true"]::after { inset: 0; z-index: auto; width: 14px; height: 14px; margin: auto; background: none; opacity: 1; filter: none; border-radius: 50%;
-    border: 2px solid rgb(255 255 255); border-right-color: transparent; }
+:is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])[aria-busy="true"]::after { left: 0; top: 0; right: 0; bottom: 0; width: 14px; height: 14px; margin: auto; z-index: auto; transform: none; opacity: 1; clip-path: none; border-radius: 50%;
+    background: none; border: 2px solid var(--color-on-accent); border-right-color: transparent; }
 
 @media (prefers-reduced-motion: no-preference) {
-    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]) { transition: box-shadow 320ms var(--ease-out); translate: var(--tx, 0px) var(--ty, 0px); }
+    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]) { transition: box-shadow 320ms var(--ease-out); }
     :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])::before { transition: background-position-x 1100ms var(--ease-out), --venom-gloss 400ms var(--ease-out); animation: venom-swell 9s ease-in-out infinite; }
-    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])::after { transition: inset 420ms var(--ease-out), opacity 360ms var(--ease-out); animation: venom-morph 8s ease-in-out infinite; }
+    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])::after { transition: transform 150ms var(--ease-out), opacity 150ms var(--ease-out); }
+    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]).venom-reaching::after { animation: venom-writhe 2.6s ease-in-out infinite; }
     @keyframes venom-swell {
         0%, 100% { background-position-y: 0, 0, 0, 0, 50%, 50%, 0; }
         50% { background-position-y: 0, 0, 0, 0, 12%, 88%, 0; }
     }
-    @keyframes venom-morph {
-        0%, 100% { border-radius: calc(var(--venom-m) + 2px) calc(var(--venom-m) + 5px) calc(var(--venom-m) + 3px) calc(var(--venom-m) + 6px) / calc(var(--venom-m) + 5px) calc(var(--venom-m) + 2px) calc(var(--venom-m) + 6px) calc(var(--venom-m) + 3px); }
-        50% { border-radius: calc(var(--venom-m) + 6px) calc(var(--venom-m) + 2px) calc(var(--venom-m) + 6px) calc(var(--venom-m) + 3px) / calc(var(--venom-m) + 2px) calc(var(--venom-m) + 6px) calc(var(--venom-m) + 3px) calc(var(--venom-m) + 5px); }
-    }
-    /* awake: pointed at (a mouse), tabbed to, or just touched */
+    /* the tendril is never still: it sways a few degrees about where it points */
+    @keyframes venom-writhe { 0%, 100% { rotate: -2.5deg; } 50% { rotate: 2.5deg; } }
+    /* pointed at, tabbed to or touched: the reflections move (the button itself does not grow or change) */
     @media (hover: hover) {
         :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]):hover:not(:disabled):not([aria-busy="true"])::before { --venom-gloss: 1; background-position-x: 0, 0, 160%, 0, 0%, 100%, 0; }
-        :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]):hover:not(:disabled):not([aria-busy="true"])::after { inset: -6px; opacity: 1; filter: url(#venom-liquid); }
     }
     :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]):focus-visible::before, :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]).venom-awake::before { --venom-gloss: 1; background-position-x: 0, 0, 160%, 0, 0%, 100%, 0; }
-    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]):focus-visible::after, :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]).venom-awake::after { inset: -6px; opacity: 1; filter: url(#venom-liquid); }
-    /* a click: a ripple runs out from the pointer, the halo flares and settles, the button gives a little */
+    /* a click: a ripple runs out from the pointer and the button gives a little */
     :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]).venom-pulse { animation: venom-press 380ms var(--ease-out); }
     :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]).venom-pulse::before { animation: venom-ripple 680ms var(--ease-out), venom-swell 9s ease-in-out infinite; }
-    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"]).venom-pulse::after { animation: venom-flare 680ms var(--ease-out), venom-morph 8s ease-in-out infinite; }
     @keyframes venom-ripple { from { --venom-r: 0%; --venom-ra: 1; } to { --venom-r: 170%; --venom-ra: 0; } }
-    @keyframes venom-flare { 30% { inset: -11px; } to { inset: -6px; } }
     @keyframes venom-press { 40% { scale: .97; } }
     /* loading: the surface flows quickly and the ring turns */
     :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])[aria-busy="true"]::before { animation: venom-flow 1.2s linear infinite; background-position-x: 0, 0, 160%, 0, 0%, 100%, 0; }
-    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])[aria-busy="true"]::after { animation: venom-spin .8s linear infinite; }
+    :is(.modal .btn-primary, .login-submit, .btn-venom):not([data-venom="off"])[aria-busy="true"]::after { animation: venom-spin .8s linear infinite; transition: none; }
     @keyframes venom-flow { from { background-position-x: 0, 0, -160%, 0, 0%, 100%, 0; } to { background-position-x: 0, 0, 160%, 0, 0%, 100%, 0; } }
     @keyframes venom-spin { to { rotate: 360deg; } }
 }
