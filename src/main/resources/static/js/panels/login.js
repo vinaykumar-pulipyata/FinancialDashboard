@@ -27,7 +27,6 @@ function paint() {
     $("loginPassword").autocomplete = creating ? "new-password" : "current-password";
     $("loginRepeatField").classList.toggle("hidden", !creating);
     $("loginSubmit").textContent = creating ? "Create password" : "Sign in";
-    $("loginHint").classList.toggle("hidden", creating);
     for (const id of ["loginPassword", "loginRepeat"]) $(id).value = "";
     $("loginError").textContent = "";
     shown = false;

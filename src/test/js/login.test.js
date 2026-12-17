@@ -59,7 +59,6 @@ test("the login page shows itself, hides the loading skeleton and waits", () => 
     assert.equal(shown(p), true);
     assert.equal(p.node("loginSubmit").textContent, "Sign in");
     assert.equal(p.node("loginRepeatField").classList.contains("hidden"), true, "one field to sign in");
-    assert.equal(p.node("loginHint").classList.contains("hidden"), false, "the forgot-it hint");
     assert.equal(p.run("done"), false);
 });
 
@@ -101,7 +100,6 @@ test("the very first run asks for a new password twice, refuses a short or misma
     p.run(`askForLogin("create").then(() => { done = true; })`);
     assert.equal(p.node("loginSubmit").textContent, "Create password");
     assert.equal(p.node("loginRepeatField").classList.contains("hidden"), false);
-    assert.equal(p.node("loginHint").classList.contains("hidden"), true);
     type(p, "loginPassword", "short");
     type(p, "loginRepeat", "short");
     await submit(p);
@@ -136,7 +134,7 @@ test("the eye shows and hides the typed password, and says which it will do", ()
 
 test("the page is wired: its markup, its styles use only theme tokens, and app.js asks for it before loading anything", () => {
     const html = fs.readFileSync(path.join(STATIC, "panels/login.html"), "utf8");
-    for (const id of ["loginPage", "loginForm", "loginPassword", "loginRepeat", "loginEye", "loginError", "loginSubmit", "loginHint"]) assert.match(html, new RegExp(`id="${id}"`), id);
+    for (const id of ["loginPage", "loginForm", "loginPassword", "loginRepeat", "loginEye", "loginError", "loginSubmit"]) assert.match(html, new RegExp(`id="${id}"`), id);
     assert.match(html, /<label for="loginPassword"/);
     assert.match(html, /id="loginError" role="alert"/, "an error is announced");
     const shell = fs.readFileSync(path.join(STATIC, "Dashboard.html"), "utf8");
@@ -167,4 +165,15 @@ test("the sign-in card is translucent (the theme's background shows through it) 
     const share = Number(card.match(/color-mix\(in srgb, var\(--color-surface\) (\d+)%, transparent\)/)[1]);
     assert.ok(share >= 10 && share <= 30, "clearly see-through but not clear: " + share + "%");
     assert.match(card, /backdrop-filter: blur\(var\(--glass-blur\)\)/, "frosted, so the text is not read over a busy picture");
+});
+
+test("nothing on the login page, or anywhere in the page's own files, tells a visitor how to reset the password", () => {
+    // the files of the page are public (they hold no data), so they must not explain how to get past the password
+    const files = ["panels/login.html", "panels/password.html", "js/panels/login.js", "js/panels/password.js", "css/login.css", "Dashboard.html"];
+    for (const file of files) assert.doesNotMatch(fs.readFileSync(path.join(STATIC, file), "utf8"), /reset-password|--reset|forgot|forgotten|start the app once/i, file);
+    const walk = dir => fs.readdirSync(path.join(STATIC, dir), { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
+    for (const file of walk("js").concat(walk("panels"), walk("css"))) {
+        if (!/\.(js|html|css)$/.test(file)) continue;
+        assert.doesNotMatch(fs.readFileSync(path.join(STATIC, file), "utf8"), /--reset-password/, file);
+    }
 });
