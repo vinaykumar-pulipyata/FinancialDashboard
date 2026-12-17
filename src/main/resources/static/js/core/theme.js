@@ -1,10 +1,10 @@
-/* Three themes: Light, Dark and Color. This file is loaded in the <head>, before anything is drawn, so the right theme is on
+/* Three themes: Crystal Glass (the light one, data-theme="light"), Dark and Color. This file is loaded in the <head>, before anything is drawn, so the right theme is on
    the page from the first moment (no white flash). The choice is kept in this browser; until one is made the computer's own
    light / dark setting decides (Color is only ever chosen). The colours themselves are CSS variables (css/base.css,
    css/charts.css, css/color-theme.css) under :root[data-theme="dark"] and :root[data-theme="color"]. */
 
 const THEME_KEY = "theme";
-const THEMES = ["light", "dark", "color"];
+const THEMES = ["light", "dark", "color"];   // "light" is the Crystal Glass theme: data-theme="light" plus data-skin="crystal" (css/crystal-theme.css)
 
 function systemTheme() {
     return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
@@ -13,7 +13,7 @@ function systemTheme() {
 function savedTheme() {
     try {
         const saved = localStorage.getItem(THEME_KEY);
-        return THEMES.includes(saved) ? saved : null;
+        return THEMES.includes(saved) ? saved : saved === "crystal" ? "light" : null;   // "crystal" was the name for a few days: it is the light theme now
     } catch (e) {
         return null;   // storage can be blocked; the theme then simply follows the computer
     }
@@ -33,7 +33,9 @@ function paintThemeButtons() {
 }
 
 function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    if (theme === "light") root.dataset.skin = "crystal"; else delete root.dataset.skin;   // the Light theme is Crystal Glass: its tokens are set under data-skin (css/crystal-theme.css)
     paintThemeButtons();
 }
 

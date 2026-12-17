@@ -8,7 +8,7 @@ const { STATIC } = require("./harness");
 
 const DIR = path.join(STATIC, "css");
 const HEX = /#[0-9a-fA-F]{3,8}(?![0-9a-zA-Z_-])/;
-const DEFINES_TOKENS = new Set(["tokens.css", "color-theme.css", "base.css", "charts.css"]);
+const DEFINES_TOKENS = new Set(["tokens.css", "color-theme.css", "crystal-theme.css", "base.css", "charts.css"]);
 
 test("a hex colour appears only as the value of a custom property, and only in the files that define tokens", () => {
     const found = [];

@@ -1,0 +1,200 @@
+/* The Crystal Glass theme: a bright, icy-blue, frosted-glass look. It IS the light theme (it replaced the old cream-and-teal Light):
+   theme.js sets data-theme="light" and data-skin="crystal" on <html> together, so every Light layout rule, glass tier and test applies
+   unchanged and only the design tokens below differ. Layout, structure and behaviour are not touched. Loaded after color-theme.css.
+
+   Where the brief's hex values cannot carry text at the 4.5:1 minimum, the brief's colour stays for fills, rings, glows and
+   charts and a deeper step of the same hue carries text and the fills under white text:
+     Primary Dark #438BCB is 3.6:1 on white, so text, links and solid buttons use #2F6DAA (5.4:1); #438BCB is the focus ring (3.3:1, a
+     graphic needs 3:1) and #78BDF7 is the accent of glows, lines and the highlight rim.
+     Secondary #64748B is 4.3:1 on Surface Soft, so secondary text is #475569 and metadata #5B6B82; Muted #94A3B8 is not used for text.
+     Income #16865C is 4.0:1 on Surface Soft, so income text is #137A53 (the brief's colour fills badges and charts);
+     Expense #D76565 is 3.6:1, so expense text is #B73E3A and the fill under white text #BD413C. Warning text is #8A5F00. */
+
+:root[data-skin="crystal"] {
+    --color-bg: #F4F7FB;
+    --color-surface: #FFFFFF;
+    --color-surface-sunken: #EDF2F7;
+    --color-surface-raised: #FFFFFF;
+    --color-surface-stage: rgba(255, 255, 255, 0.52);   /* the Calendar's stage and its day cells let the ambient background show through */
+    --color-surface-cell: rgba(255, 255, 255, 0.58);
+    --color-text: #172033;
+    --color-text-2: #475569;
+    --color-muted: #5B6B82;
+    --color-border: #E2E8F0;
+    --color-border-soft: #EDF1F6;
+    --color-surface-hover: #F7FAFD;
+    --color-hairline: rgba(226, 232, 240, 0.9);
+    --color-control-border: #7C8BA1;
+    --color-accent: #2F6DAA;
+    --color-accent-fill: #2F6DAA;
+    --color-accent-soft: #E8F3FF;
+    --color-focus: #438BCB;
+    --color-pos: #137A53;
+    --color-pos-soft: #E5F7EF;
+    --color-pos-fill: #16865C;
+    --color-neg: #B73E3A;
+    --color-neg-soft: #FFF0EF;
+    --color-neg-fill: #BD413C;
+    --color-warn: #8A5F00;
+    --color-warn-soft: #FFF5E5;
+    --tint: rgba(120, 189, 247, 0.10);
+
+    /* the second light is lavender (investments, goals); the old gold becomes icy blue */
+    --color-accent-2: #5B49B8;
+    --color-accent-2-fill: #5B49B8;
+    --color-accent-2-soft: #F0EDFC;
+    --color-gold: #2F6DAA;
+    --color-gold-fill: #78BDF7;
+    --color-gold-soft: #E8F3FF;
+
+    /* the four glass materials (Crystal, Frost, Clear, Highlight): Crystal and Clear are the two the page's glass tiers use */
+    --glass-crystal: rgba(255, 255, 255, 0.78);
+    --glass-frost: rgba(255, 255, 255, 0.55);
+    --glass-clear: rgba(255, 255, 255, 0.92);
+    --glass-highlight: rgba(255, 255, 255, 0.65);
+    --color-glass: var(--glass-crystal);
+    --color-glass-strong: var(--glass-clear);
+    --glass-blur: 20px;
+    --glass-blur-soft: 12px;
+    --glass-saturate: 1.15;
+    --edge-rim: linear-gradient(150deg, #ffffff, rgba(181, 221, 255, 0.9) 30%, rgba(120, 189, 247, 0.35) 68%, rgba(255, 255, 255, 0.9));
+    --edge-hi: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --shadow-glass: 0 8px 30px rgba(44, 69, 100, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    --shadow-1: 0 16px 48px rgba(44, 69, 100, 0.12);
+    --shadow-2: 0 24px 80px rgba(34, 55, 82, 0.18);
+    --glow-accent: rgba(120, 189, 247, 0.45);
+    --glow-focal: rgba(120, 189, 247, 0.40);
+    --radius-card: 20px;
+    --radius-control: 12px;
+    --radius-sheet: 24px;
+    /* the ambient background (see "THE AMBIENT BACKGROUND" below): the palette of the brief, and the lights painted on the page layer */
+    --crystal-white: #FFFFFF;
+    --crystal-crystal: #FDFEFF;
+    --crystal-ice: #F7FAFE;
+    --crystal-mist: #EEF6FF;
+    --crystal-pale: #E3F0FC;
+    --crystal-blue: #D5E9FA;
+    --crystal-lavender: #F0EDFF;
+    --crystal-lavender-mist: #F7F5FF;
+    --field-light:
+        radial-gradient(ellipse 75% 65% at 4% 2%, rgba(190, 220, 248, 0.78) 0%, rgba(213, 233, 250, 0.52) 30%, rgba(227, 240, 252, 0.24) 56%, transparent 80%),
+        radial-gradient(ellipse 55% 45% at 94% 6%, rgba(255, 255, 255, 0.95) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 50% at 50% 48%, rgba(255, 255, 255, 0.60) 0%, transparent 70%),
+        radial-gradient(ellipse 65% 60% at 2% 100%, rgba(186, 208, 232, 0.58) 0%, rgba(205, 222, 240, 0.28) 40%, transparent 70%),
+        radial-gradient(ellipse 65% 55% at 98% 98%, rgba(214, 206, 255, 0.20) 0%, rgba(236, 231, 255, 0.12) 32%, transparent 60%),
+        radial-gradient(ellipse 45% 40% at 82% 42%, rgba(236, 231, 255, 0.12) 0%, transparent 62%),
+        radial-gradient(ellipse 90% 42% at 40% 74%, rgba(213, 233, 250, 0.70) 0%, rgba(227, 240, 252, 0.30) 50%, transparent 78%),
+        linear-gradient(135deg, var(--crystal-crystal) 0%, var(--crystal-mist) 52%, var(--crystal-white) 100%);
+    /* the glass waves and the crystal reflections: thin curved sheets (the edge of a very large ellipse, a hair of white and of icy blue),
+       and two long soft light streaks. Static, low opacity, painted once on the layer above the lights and below every card. */
+    --crystal-waves:
+        radial-gradient(ellipse 110% 46% at 18% 112%, transparent 58%, rgba(255, 255, 255, 0.75) 61%, rgba(176, 215, 248, 0.50) 64%, rgba(213, 233, 250, 0.24) 70%, transparent 79%),
+        radial-gradient(ellipse 125% 54% at 32% 120%, transparent 60%, rgba(255, 255, 255, 0.60) 63%, rgba(176, 215, 248, 0.38) 67%, rgba(213, 233, 250, 0.18) 73%, transparent 82%),
+        radial-gradient(ellipse 90% 40% at 92% -8%, transparent 58%, rgba(255, 255, 255, 0.70) 61%, rgba(176, 215, 248, 0.46) 65%, rgba(213, 233, 250, 0.22) 71%, transparent 80%),
+        radial-gradient(ellipse 70% 34% at 100% 30%, transparent 60%, rgba(236, 231, 255, 0.50) 64%, rgba(214, 206, 255, 0.18) 69%, transparent 76%),
+        linear-gradient(115deg, transparent 33%, rgba(255, 255, 255, 0.55) 41%, rgba(181, 221, 255, 0.30) 48%, rgba(213, 233, 250, 0.12) 54%, transparent 62%),
+        linear-gradient(28deg, transparent 48%, rgba(255, 255, 255, 0.45) 56%, rgba(213, 233, 250, 0.16) 62%, transparent 70%);
+
+    /* charts: icy blue first, then lavender, mint, silver and sky (the brief's donut palette), then deeper steps of the same hues */
+    --series: #78BDF7;
+    --series-div: #65CFAE;
+    --series-value: #B7A8F5;
+    --series-invested: #78BDF7;
+    --axis: #8492A6;
+    --track-from: rgba(23, 32, 51, 0.08);
+    --track-to: rgba(23, 32, 51, 0.04);
+    /* progress bars (budgets, credit card usage, the Ledger, goals): soft pastel fills in the theme's own colours, light at the leading edge */
+    --bar-blue-from: #5AA6E8; --bar-blue-to: #8CC8FA;
+    --bar-ok-from: #3FB592; --bar-ok-to: #7FDDC0;
+    --bar-mid-from: #D69B42; --bar-mid-to: #F2C078;
+    --bar-high-from: #D76565; --bar-high-to: #EFA3A3;
+    /* the account level cards (Accounts view): deeper steps of the theme's hues, each carrying white text at 4.5:1 or more */
+    --level-0: #5B6B82; --level-1: #2F6DAA; --level-2: #137A53; --level-3: #5B49B8; --level-4: #9A6208; --level-5: #1C7C8F; --level-6: #B73E3A;
+    /* the pale glass of each level card (the deep colours above stay for the labels, rules and the Add buttons that carry white text) */
+    --lt-tint-0: #DCE5EF; --lt-tint-1: #C9E5FF; --lt-tint-2: #C3EDDF; --lt-tint-3: #DDD6FB; --lt-tint-4: #F8E3BE; --lt-tint-5: #C2E8EE; --lt-tint-6: #F8D3D1;
+    --chart-grid: #EDF1F6;
+    --chart-label: #64748B;
+    --chart-tooltip-bg: rgba(255, 255, 255, 0.94);
+    --chart-tooltip-border: #E2E8F0;
+}
+:root[data-skin="crystal"] .chart-card, :root[data-skin="crystal"] .nw-allocation, :root[data-skin="crystal"] .cal-grid, :root[data-skin="crystal"] .cal-heat-legend {
+    --s0: #78BDF7; --s1: #B7A8F5; --s2: #65CFAE; --s3: #DCE5EF; --s4: #B5DDFF; --s5: #438BCB; --s6: #8E7BE0; --s7: #3FB592;
+    --s8: #9DB2CC; --s9: #E99A9A; --s10: #F2C078; --s11: #6FA8DC; --so: #A8B4C4;
+}
+
+/* the soft glow under a bar's fill takes the same colours (progress.css sets it in the old green, amber and red) */
+:root[data-skin="crystal"] .lg-fill.funded, :root[data-skin="crystal"] .ef-fill.reached, :root[data-skin="crystal"] .usage-fill.low { --bar-glow: rgba(63, 181, 146, 0.35); }
+:root[data-skin="crystal"] .usage-fill.mid { --bar-glow: rgba(214, 155, 66, 0.35); }
+:root[data-skin="crystal"] .usage-fill.high { --bar-glow: rgba(215, 101, 101, 0.35); }
+:root[data-skin="crystal"] .usage-fill, :root[data-skin="crystal"] .ef-fill, :root[data-skin="crystal"] .lg-fill { --bar-glow: rgba(90, 166, 232, 0.30); }
+
+/* a level card is a pale, glass-lit tile in its own hue (the icy blue, mint, lavender and silver of the palette), with dark text; the
+   border and the glow (motion.css) take the level's deeper colour */
+:root[data-skin="crystal"] .level-0, :root[data-skin="crystal"] .level-7 { --lv-tint: var(--lt-tint-0); }
+:root[data-skin="crystal"] .level-1 { --lv-tint: var(--lt-tint-1); }
+:root[data-skin="crystal"] .level-2 { --lv-tint: var(--lt-tint-2); }
+:root[data-skin="crystal"] .level-3 { --lv-tint: var(--lt-tint-3); }
+:root[data-skin="crystal"] .level-4 { --lv-tint: var(--lt-tint-4); }
+:root[data-skin="crystal"] .level-5 { --lv-tint: var(--lt-tint-5); }
+:root[data-skin="crystal"] .level-6 { --lv-tint: var(--lt-tint-6); }
+:root[data-skin="crystal"] .level-tile { color: var(--color-text); border: 1px solid rgba(255, 255, 255, 0.85);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--lv-tint) 62%, white), var(--lv-tint));
+    box-shadow: 0 10px 26px -14px color-mix(in srgb, var(--lv) 55%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.95); --glow: color-mix(in srgb, var(--lv) 38%, transparent); }
+:root[data-skin="crystal"] .level-tile:hover, :root[data-skin="crystal"] .level-tile:focus-visible { box-shadow: 0 16px 34px -14px color-mix(in srgb, var(--lv) 65%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 24px 0 var(--glow); }
+:root[data-skin="crystal"] .level-tile::before { background: radial-gradient(150px circle at var(--gx, 50%) var(--gy, 0%), color-mix(in srgb, var(--lv) 85%, transparent), transparent 70%); }
+:root[data-skin="crystal"] .lt-num, :root[data-skin="crystal"] .lt-count, :root[data-skin="crystal"] .lt-sub { color: var(--color-text-2); }
+:root[data-skin="crystal"] .lt-pill { background: rgba(255, 255, 255, 0.62); color: var(--color-text); }
+:root[data-skin="crystal"] .lt-pill.bad { background: color-mix(in srgb, var(--color-neg) 14%, white); color: var(--color-neg); }
+
+/* ---- components (visual only: no size, position or structure changes) ---- */
+:root[data-skin="crystal"] :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+:root[data-skin="crystal"] .btn-primary { background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent-fill) 90%, white), var(--color-accent-fill)); box-shadow: 0 6px 16px -6px rgba(67, 139, 203, 0.55); }
+:root[data-skin="crystal"] .btn-primary:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--color-accent-fill) 80%, white), color-mix(in srgb, var(--color-accent-fill) 92%, white)); }
+:root[data-skin="crystal"] .btn-secondary { background: var(--glass-clear); border-color: var(--color-border); color: var(--color-text); }
+:root[data-skin="crystal"] .btn-secondary:hover { background: var(--color-surface-hover); border-color: var(--color-focus); }
+:root[data-skin="crystal"] .btn-ghost { background: transparent; color: var(--color-accent); }
+:root[data-skin="crystal"] .btn-ghost:hover { background: var(--color-accent-soft); }
+:root[data-skin="crystal"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), :root[data-skin="crystal"] select, :root[data-skin="crystal"] textarea {
+    background: var(--glass-clear); border-color: var(--color-border); border-radius: var(--radius-control); }
+:root[data-skin="crystal"] input:focus-visible, :root[data-skin="crystal"] select:focus-visible, :root[data-skin="crystal"] textarea:focus-visible {
+    border-color: var(--color-focus); box-shadow: 0 0 0 3px rgba(120, 189, 247, 0.35); outline: none; }
+:root[data-skin="crystal"] .panel, :root[data-skin="crystal"] .chart-card { border-radius: var(--radius-card); border-color: rgba(255, 255, 255, 0.85); box-shadow: var(--shadow-glass);
+    background: color-mix(in srgb, var(--color-surface) 56%, transparent); -webkit-backdrop-filter: blur(var(--glass-blur-soft)); backdrop-filter: blur(var(--glass-blur-soft)); }
+:root[data-skin="crystal"] .modal { background: rgba(255, 255, 255, 0.82); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid rgba(255, 255, 255, 0.9); border-radius: var(--radius-sheet); box-shadow: var(--shadow-2); }
+:root[data-skin="crystal"] .modal-overlay { background: rgba(23, 32, 51, 0.22);  }
+/* The screen lock is the exception to the dimmed overlay above: it must stay a fully opaque cover (css/lock.css), so no figure shows
+   through it. Nothing is behind it but the ambient background itself, painted in full: the glass waves and reflections over the lights
+   over the solid page colour (the last layer, which keeps it opaque). This rule is more specific than the dimmed overlay. */
+:root[data-skin="crystal"] .modal-overlay.lock-screen { background: var(--crystal-waves), var(--field-light), var(--color-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-skin="crystal"] .toast, :root[data-skin="crystal"] .chart-tip, :root[data-skin="crystal"] .info-tooltip {
+    background: var(--chart-tooltip-bg); border: 1px solid var(--chart-tooltip-border); border-radius: var(--radius-control); box-shadow: var(--shadow-1); }
+:root[data-skin="crystal"] .menu-sub { background: var(--glass-frost); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); border: 1px solid rgba(255, 255, 255, 0.75); box-shadow: var(--shadow-1); }
+:root[data-skin="crystal"] table { background: var(--glass-clear); }
+:root[data-skin="crystal"] th { color: var(--color-muted); }
+:root[data-skin="crystal"] tbody tr:hover { background: var(--color-surface-hover); }
+:root[data-skin="crystal"] td, :root[data-skin="crystal"] th { border-color: var(--color-border-soft); }
+
+/* where backdrop blur is missing the glass is made solid, so text never sits on a see-through surface */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root[data-skin="crystal"] { --color-glass: rgba(255, 255, 255, 0.96); --glass-frost: rgba(255, 255, 255, 0.96); }
+    :root[data-skin="crystal"] .modal { background: var(--color-surface); }
+    :root[data-skin="crystal"] .panel, :root[data-skin="crystal"] .chart-card { background: var(--color-surface); }
+    :root[data-skin="crystal"] { --color-surface-stage: var(--color-surface); --color-surface-cell: var(--color-surface); }
+}
+@media (prefers-reduced-motion: no-preference) {
+    :root[data-skin="crystal"] .btn, :root[data-skin="crystal"] input, :root[data-skin="crystal"] select, :root[data-skin="crystal"] .panel { transition-duration: 180ms; transition-timing-function: cubic-bezier(.2, .8, .2, 1); }
+}
+
+/* ---- THE AMBIENT BACKGROUND ----
+   Layer 1, body::before (base.css): the lights above (--field-light): white at the centre, icy blue top left, near-white top right, a
+   blue-grey corner bottom left and a barely-there lavender bottom right. Layer 2, body::after: the glass waves and reflections
+   (--crystal-waves). Both are fixed, painted once and click-through, behind every card; neither moves, blurs or uses a filter (the
+   page's rule for the field, which also keeps the scrolling cheap). The centre stays the brightest part, where the cards are. */
+:root[data-skin="crystal"] body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--crystal-waves); }
+@media (max-width: 767px) {
+    :root[data-skin="crystal"] { --crystal-waves: linear-gradient(115deg, transparent 33%, rgba(255, 255, 255, 0.55) 41%, rgba(181, 221, 255, 0.30) 48%, rgba(213, 233, 250, 0.12) 54%, transparent 62%); }
+}
+@media (prefers-contrast: more) { :root[data-skin="crystal"] body::after { display: none; } }
+@media (forced-colors: active) { :root[data-skin="crystal"] body::after { display: none; } }
+@media print { :root[data-skin="crystal"] body::after { display: none; } }
