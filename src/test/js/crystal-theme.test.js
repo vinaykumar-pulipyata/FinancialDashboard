@@ -14,7 +14,8 @@ const theme = p => p.run("document.documentElement.dataset.theme");
 test("the light theme is Crystal Glass: data-theme light with the crystal skin; Dark and Color take the skin off", () => {
     const p = page({ darkSystem: true });
     p.run("initTheme()");
-    assert.equal(skin(p), undefined, "Dark has no skin");
+    p.node("theme-dark").fire("click");
+    assert.equal(skin(p), undefined, "Night has no skin");
     p.node("theme-light").fire("click");
     assert.equal(theme(p), "light");
     assert.equal(skin(p), "crystal");
@@ -27,10 +28,12 @@ test("the light theme is Crystal Glass: data-theme light with the crystal skin; 
     assert.equal(skin(p), undefined);
 });
 
-test("a computer set to light gets Crystal Glass; a saved 'crystal' from the days it had its own button also means it", () => {
-    const system = page({ darkSystem: false });
-    assert.equal(theme(system), "light");
-    assert.equal(skin(system), "crystal");
+test("Snow is the default, on any computer; a saved 'crystal' from the days it had its own button also means it", () => {
+    for (const darkSystem of [false, true]) {
+        const system = page({ darkSystem });
+        assert.equal(theme(system), "light", "dark computer: " + darkSystem);
+        assert.equal(skin(system), "crystal");
+    }
     const old = page({ darkSystem: true, savedTheme: "crystal" });
     assert.equal(theme(old), "light");
     assert.equal(skin(old), "crystal");

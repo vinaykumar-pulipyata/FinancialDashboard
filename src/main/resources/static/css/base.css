@@ -39,7 +39,7 @@
     --heat-it0: #374151; --heat-it1: #14532D; --heat-it2: #052E16; --heat-it3: #021A0D; --heat-it4: #FFFFFF;
 }
 
-/* The dark theme: set by theme.js (a saved choice, else the computer's setting). Text colours are lighter, surfaces are
+/* The dark theme: set by theme.js (a saved choice only: the default is Snow). Text colours are lighter, surfaces are
    dark, and the fills under white text are set in tokens.css (white on them passes 4.5:1). The chart colours are in charts.css. */
 :root[data-theme="dark"] {
 

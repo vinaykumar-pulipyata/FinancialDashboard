@@ -22,3 +22,6 @@
 .setup-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 12px; align-items: end; margin-top: 12px; }
 .setup-form .wizard-field { margin: 0; min-width: 0; }
 .setup-form-buttons { display: flex; gap: 8px; grid-column: 1 / -1; }
+
+/* The wizard only opens on the first run, when the dashboard is not on show: nothing is behind it but the theme's own background, so it is not dimmed. */
+#setupOverlay { background: transparent; }
