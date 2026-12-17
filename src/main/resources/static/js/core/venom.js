@@ -1,62 +1,148 @@
-/* The Venom symbiote buttons (css/venom.css): the little the stylesheet cannot do by itself.
-   Reaching: while the cursor is near a button (but not on it) the button's tendril grows out towards it, longer the closer it comes, and it
-   goes back in when the cursor moves away or lands on the button. This script works out the direction and the length (core/venom-calc.js)
-   and hands them to the stylesheet as --ang and --k, once a frame.
-   Touching: the reflection on the surface follows the cursor over the button (--vx, --vy), and a press (or Enter or Space on a focused
-   button) starts the ripple from where it was pressed (--rx, --ry and the classes venom-pulse and venom-awake, which go again by themselves).
-   It never stops an event, never waits for an animation and ignores a disabled or working button, so a click or a form submit goes through
-   exactly as before. Nothing runs for a person who asked for reduced motion, and a finger has nothing to reach for.
-   Which buttons: the selector below, the same one as in the stylesheet; data-venom="off" on a button leaves it alone. */
+/* The Venom symbiote buttons (css/venom.css): a living thing that lives on the primary buttons of forms and dialogs. When the cursor comes
+   near one, tendrils grow out of its edge, hunt the cursor, wrap round it and hold on, follow it as it moves, and let go and draw back
+   into the button when it leaves. The movement is core/venom-physics.js (springs and chains; pure maths); this file is the part that
+   touches the page: it follows the pointer, gives each awake button a symbiote, and draws every tendril as a shaped SVG path in one
+   shared, click-through layer over the page (so the tendrils can reach far outside the button without changing any layout).
+   It is only drawing: the real pointer is never captured, moved or hidden, no event is stopped, and a click or a form submit goes
+   through exactly as before. A disabled, working or switched-off button (data-venom="off") is left alone. The colours are not here: the
+   layer takes them from the theme's own tokens in the stylesheet, so a change of theme recolours the tendrils at once.
+   A touch screen has no cursor to hunt: a touch makes the tendrils reach for the touched spot for a moment, then let go.
+   Nothing runs for a person who asked for reduced motion. The surface of the button (reflections, the click ripple, the working ring) is
+   in the stylesheet; here it is only told where the cursor is (--vx, --vy) and when to wake up (the classes venom-near, venom-pulse). */
 import { wantsLessMotion } from "./util.js";
-import { tendril } from "./venom-calc.js";
+import { VENOM_RANGE, distanceOutside } from "./venom-calc.js";
+import { createSymbiote, stepSymbiote, tendrilShape } from "./venom-physics.js";
 
 const SELECTOR = ".modal .btn-primary, .login-submit, .btn-venom";
 const OFF = '[data-venom="off"]';
-const PULSE_MS = 720, AWAKE_MS = 1200;
+const SVG = "http://www.w3.org/2000/svg";
+const PULSE_MS = 720, AWAKE_MS = 1200, TOUCH_MS = 1400;
 
 const percent = n => (Math.min(1, Math.max(0, n)) * 100).toFixed(1) + "%";
 const usable = button => !button.matches(OFF) && !button.disabled && button.getAttribute("aria-busy") !== "true";
 
+function svg(tag, attributes = {}) {
+    const node = document.createElementNS(SVG, tag);
+    for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
+    return node;
+}
+
 export function initVenom() {
-    if (typeof document === "undefined" || wantsLessMotion()) return;
-    let frame = 0, cursor = null;   // the latest pointer position waiting for the next frame
+    if (typeof document === "undefined" || !document.body || wantsLessMotion()) return;
+    const symbiotes = new Map();   // button -> { sym, parts }: only the buttons that are awake or still drawing back in
+    let layer = null, defs = null, gradients = 0;
+    let cursor = null, velocity = { x: 0, y: 0 }, previous = null, touch = null;
+    let running = false, last = 0, frame = 0;
 
-    /* Every button on the page that could reach: the ones that are not on show (a closed dialog) have no size and are skipped. */
-    const buttons = () => [...document.querySelectorAll(SELECTOR)].filter(button => usable(button));
+    const ensureLayer = () => {
+        if (layer) return;
+        layer = svg("svg", { class: "venom-layer", "aria-hidden": "true", focusable: "false" });
+        defs = svg("defs");
+        layer.append(defs);
+        document.body.append(layer);
+    };
 
-    function reach() {
-        frame = 0;
-        const at = cursor;
-        for (const button of buttons()) {
-            const box = button.getBoundingClientRect();
-            if (!box.width || !box.height) continue;
-            const { k, angle } = at ? tendril(box, at.x, at.y) : { k: 0, angle: 0 };
-            if (k > 0) {
-                button.style.setProperty("--ang", angle.toFixed(1) + "deg");
-                button.style.setProperty("--k", k.toFixed(3));
-                button.classList.add("venom-reaching");
-            } else {
-                button.style.setProperty("--k", "0");
-                button.classList.remove("venom-reaching");
-            }
-            // the reflection follows the cursor while it is over the button
-            if (at && at.x >= box.left && at.x <= box.right && at.y >= box.top && at.y <= box.bottom) {
-                button.style.setProperty("--vx", percent((at.x - box.left) / box.width));
-                button.style.setProperty("--vy", percent((at.y - box.top) / box.height));
-            }
-        }
+    /* The drawing of one button's tendrils: for each, a gradient along it, the body and a highlight. Made once, then only their attributes change. */
+    function makeParts(sym) {
+        ensureLayer();
+        // the part of a tendril that is over its own button is hidden by a mask, so it comes out from under the button's edge
+        const maskId = "venomMask" + (++gradients);
+        const mask = svg("mask", { id: maskId, maskUnits: "userSpaceOnUse", x: "0", y: "0", width: "100%", height: "100%" });
+        const hole = svg("rect", { fill: "black" });
+        mask.append(svg("rect", { x: "0", y: "0", width: "100%", height: "100%", fill: "white" }), hole);
+        defs.append(mask);
+        const group = svg("g", { class: "venom-symbiote", mask: `url(#${maskId})` });
+        const parts = sym.tendrils.map(() => {
+            const id = "venomGradient" + (++gradients);
+            const gradient = svg("linearGradient", { id, gradientUnits: "userSpaceOnUse" });
+            gradient.append(svg("stop", { offset: "0", class: "venom-stop-body" }), svg("stop", { offset: "0.55", class: "venom-stop-body" }), svg("stop", { offset: "1", class: "venom-stop-tip" }));
+            defs.append(gradient);
+            const body = svg("path", { class: "venom-body", fill: `url(#${id})` });
+            const shine = svg("path", { class: "venom-shine", fill: "none" });
+            group.append(body, shine);
+            return { gradient, body, shine };
+        });
+        layer.append(group);
+        return { group, parts, mask, hole };
     }
 
-    const soon = () => { if (!frame) frame = requestAnimationFrame(reach); };
+    function draw(entry, box) {
+        const { hole } = entry.parts;
+        hole.setAttribute("x", box.left.toFixed(1)); hole.setAttribute("y", box.top.toFixed(1));
+        hole.setAttribute("width", box.width.toFixed(1)); hole.setAttribute("height", box.height.toFixed(1));
+        hole.setAttribute("rx", entry.radius.toFixed(1)); hole.setAttribute("ry", entry.radius.toFixed(1));
+        entry.sym.tendrils.forEach((t, i) => {
+            const shape = tendrilShape(t), part = entry.parts.parts[i];
+            if (!shape) { part.body.removeAttribute("d"); part.shine.removeAttribute("d"); return; }
+            part.body.setAttribute("d", shape.body);
+            part.shine.setAttribute("d", shape.shine);
+            part.gradient.setAttribute("x1", shape.from.x.toFixed(1)); part.gradient.setAttribute("y1", shape.from.y.toFixed(1));
+            part.gradient.setAttribute("x2", shape.to.x.toFixed(1)); part.gradient.setAttribute("y2", shape.to.y.toFixed(1));
+        });
+    }
+
+    function tick(now) {
+        frame = 0;
+        const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
+        last = now;
+        const at = touch && now < touch.until ? { x: touch.x, y: touch.y } : cursor;
+        if (touch && now >= touch.until) touch = null;
+        for (const [button, entry] of [...symbiotes]) {
+            const box = button.getBoundingClientRect();
+            const ok = box.width > 0 && box.height > 0 && usable(button);
+            const here = ok ? at : null;
+            stepSymbiote(entry.sym, { box, cursor: here, velocity, time: now / 1000 }, dt);
+            draw(entry, box);
+            const near = Boolean(here) && distanceOutside(box, here.x, here.y) < VENOM_RANGE;
+            button.classList.toggle("venom-near", near);
+            if (here && here.x >= box.left && here.x <= box.right && here.y >= box.top && here.y <= box.bottom) {
+                button.style.setProperty("--vx", percent((here.x - box.left) / box.width));
+                button.style.setProperty("--vy", percent((here.y - box.top) / box.height));
+            }
+            if (entry.sym.asleep) {   // all the way back in: nothing to draw until the cursor comes again
+                entry.parts.group.remove();
+                entry.parts.mask.remove();
+                symbiotes.delete(button);
+                button.classList.remove("venom-near");
+            }
+        }
+        running = symbiotes.size > 0;
+        if (running) frame = requestAnimationFrame(tick);
+    }
+
+    const start = () => { if (!running) { running = true; last = 0; frame = requestAnimationFrame(tick); } };
+
+    /* Any usable button the cursor is within range of gets a symbiote (and keeps it until it has drawn all the way back in). */
+    function wake(at) {
+        for (const button of document.querySelectorAll(SELECTOR)) {
+            if (symbiotes.has(button) || !usable(button)) continue;
+            const box = button.getBoundingClientRect();
+            if (!box.width || !box.height) continue;
+            if (distanceOutside(box, at.x, at.y) < VENOM_RANGE) {
+                const sym = createSymbiote();
+                const radius = typeof getComputedStyle === "function" ? parseFloat(getComputedStyle(button).borderTopLeftRadius) : NaN;
+                const entry = { sym, parts: makeParts(sym), radius: Number.isFinite(radius) ? radius : 12 };
+                symbiotes.set(button, entry);
+            }
+        }
+        if (symbiotes.size) start();
+    }
 
     document.addEventListener("pointermove", e => {
-        if (e.pointerType === "touch") return;   // a finger has nothing to reach for
+        if (e.pointerType === "touch") return;   // a finger has nothing to hunt (a touch is handled on pointerdown)
         cursor = { x: e.clientX, y: e.clientY };
-        soon();
+        const now = performance.now();
+        if (previous && now > previous.t) {   // the cursor's speed in pixels a second, smoothed
+            const sx = (e.clientX - previous.x) / ((now - previous.t) / 1000), sy = (e.clientY - previous.y) / ((now - previous.t) / 1000);
+            velocity = { x: velocity.x * 0.6 + sx * 0.4, y: velocity.y * 0.6 + sy * 0.4 };
+        }
+        previous = { x: e.clientX, y: e.clientY, t: now };
+        wake(cursor);
     }, { passive: true });
 
-    document.addEventListener("pointerleave", () => { cursor = null; soon(); }, { passive: true });
-    document.documentElement.addEventListener("pointerleave", () => { cursor = null; soon(); }, { passive: true });
+    const leave = () => { cursor = null; previous = null; velocity = { x: 0, y: 0 }; start(); };   // let go and draw back in
+    document.addEventListener("pointerleave", leave, { passive: true });
+    document.documentElement.addEventListener("pointerleave", leave, { passive: true });
 
     function awaken(button, fx, fy) {
         button.style.setProperty("--rx", percent(fx));
@@ -75,6 +161,10 @@ export function initVenom() {
     };
 
     document.addEventListener("pointerdown", e => {
+        if (e.pointerType === "touch" || e.pointerType === "pen") {   // no cursor to hunt: reach for the touch for a moment
+            touch = { x: e.clientX, y: e.clientY, until: performance.now() + TOUCH_MS };
+            wake(touch);
+        }
         const button = find(e.target);
         if (!button) return;
         const box = button.getBoundingClientRect();
@@ -87,4 +177,3 @@ export function initVenom() {
         if (button) awaken(button, 0.5, 0.5);
     }, { passive: true });
 }
-
