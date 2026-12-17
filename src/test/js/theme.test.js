@@ -5,9 +5,9 @@ const { createPage } = require("./harness");
 const page = options => createPage(options).load("core/theme.js");
 const theme = p => p.node && p.run("document.documentElement.dataset.theme");
 
-test("with no saved choice the page follows the computer's setting", () => {
+test("with no saved choice the page is Snow (the light theme), whatever the computer's setting", () => {
     assert.equal(theme(page({ darkSystem: false })), "light");
-    assert.equal(theme(page({ darkSystem: true })), "dark");
+    assert.equal(theme(page({ darkSystem: true })), "light");
 });
 
 test("a saved choice wins over the computer's setting, either way", () => {
@@ -16,15 +16,15 @@ test("a saved choice wins over the computer's setting, either way", () => {
 });
 
 test("a saved value that is not a theme is ignored", () => {
-    assert.equal(theme(page({ darkSystem: true, savedTheme: "purple" })), "dark");
+    assert.equal(theme(page({ darkSystem: true, savedTheme: "purple" })), "light");
 });
 
-test("blocked storage does not break the page: it follows the computer and the switch still works for now", () => {
+test("blocked storage does not break the page: it is Snow and the switch still works for now", () => {
     const p = page({ darkSystem: true, storageBlocked: true });
-    assert.equal(theme(p), "dark");
+    assert.equal(theme(p), "light");
     p.run("initTheme()");
-    p.node("theme-light").fire("click");
-    assert.equal(theme(p), "light", "switched even though it cannot be saved");
+    p.node("theme-dark").fire("click");
+    assert.equal(theme(p), "dark", "switched even though it cannot be saved");
 });
 
 test("there are three buttons, each picks its theme, saves it and shows as pressed while on", () => {
@@ -50,14 +50,12 @@ test("a saved Color theme is restored at load, and it is never picked from the c
     assert.equal(theme(page({ darkSystem: false })), "light");
 });
 
-test("while nothing is saved a change of the computer's setting is followed; once chosen it is not", () => {
+test("a change of the computer's light or dark setting is ignored: Snow stays until a choice is made, and a choice is left alone", () => {
     const p = page({ darkSystem: false });
     p.run("initTheme()");
     p.changeSystemTheme(true);
-    assert.equal(theme(p), "dark");
-    p.changeSystemTheme(false);
     assert.equal(theme(p), "light");
-    p.node("theme-dark").fire("click");              // the user picks dark
+    p.node("theme-dark").fire("click");              // the user picks Night
     p.changeSystemTheme(false);
     assert.equal(theme(p), "dark", "a saved choice is left alone");
 });
@@ -65,5 +63,5 @@ test("while nothing is saved a change of the computer's setting is followed; onc
 test("the theme can be applied before the button exists (it is loaded in the head)", () => {
     const p = createPage({ darkSystem: true });
     assert.doesNotThrow(() => p.load("core/theme.js"));
-    assert.equal(p.run("currentTheme()"), "dark");
+    assert.equal(p.run("currentTheme()"), "light");
 });

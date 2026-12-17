@@ -24,7 +24,7 @@ const modalOf = overlay => overlay.querySelector(".modal") || overlay;
 const topDialog = () => (dialogStack.length ? dialogStack[dialogStack.length - 1] : null);
 
 /* The popups now open, oldest first (the last one is the one that answers the keyboard). */
-export function openDialogs() {
+function openDialogs() {
     return dialogStack.map(record => record.overlay);
 }
 
@@ -108,7 +108,7 @@ function dialogClosed(overlay) {
 }
 
 /* Brings the dialog stack in line with a popup's state. Safe to call at any time: it only acts when the popup's state changed. */
-export function syncDialog(overlay) {
+function syncDialog(overlay) {
     const known = dialogStack.some(r => r.overlay === overlay);
     if (isOverlayOpen(overlay) && !known) dialogOpened(overlay);
     else if (!isOverlayOpen(overlay) && known) dialogClosed(overlay);

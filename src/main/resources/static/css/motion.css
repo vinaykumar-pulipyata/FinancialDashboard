@@ -60,17 +60,18 @@
 /* The mouse spotlight (js/core/spotlight.js): a soft glow under the pointer, above the page and below dialogs and the lock screen. */
 @media (prefers-reduced-motion: no-preference) {
     .cursor-spotlight { position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: 0; transition: opacity 400ms var(--ease-out);
-        background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%); }
+        background: radial-gradient(210px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-accent) 16%, transparent), transparent 70%); }
     .cursor-spotlight.on { opacity: 1; }
 }
 
 /* The expanding card (js/core/expand.js) and the tilting card (js/core/tilt.js). */
 .expand-shape { position: fixed; z-index: 160; pointer-events: none; box-shadow: 0 18px 40px rgba(0, 0, 0, .25); }
-.level-tile-wrap { display: flex; transform-origin: 50% 50%; will-change: auto; }
-.level-tile-wrap > .level-tile { flex: 1 1 auto; }
+.level-tile-wrap { display: flex; }
+.level-tile-lean { display: flex; flex: 1 1 auto; transform-origin: 50% 50%; }
+.level-tile-lean > .level-tile { flex: 1 1 auto; }
 @media (prefers-reduced-motion: no-preference) {
-    .level-tile-wrap { transition: transform 450ms cubic-bezier(0.34, 1.4, 0.64, 1); }   /* swings back with a small overshoot */
-    .level-tile-wrap.tilting { transition: transform 110ms var(--ease-out); will-change: transform; }
+    .level-tile-lean { transition: transform 450ms cubic-bezier(0.34, 1.4, 0.64, 1); }   /* swings back with a small overshoot */
+    .level-tile-wrap.tilting .level-tile-lean { transition: transform 110ms var(--ease-out); will-change: transform; }
 }
 
 /* The level cards' border glow: a soft glow in the card's own colour all round, and a bright rim that follows the mouse along the

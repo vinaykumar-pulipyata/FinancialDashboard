@@ -1,0 +1,14 @@
+/* The theme effects canvas (js/core/theme-effects.js): fixed, behind every card, click-through. Each theme gives it two colours. */
+.theme-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; --fx-a: rgb(120 189 247); --fx-b: rgb(181 221 255); }
+:root[data-theme="light"] .theme-fx { --fx-a: rgb(120 189 247); --fx-b: rgb(181 221 255); }   /* Snow: icy blue flakes with a paler halo */
+:root[data-theme="dark"] .theme-fx { --fx-a: rgb(214 232 255); --fx-b: rgb(77 216 238); }     /* Night: pale blue-white comets, some cyan */
+:root[data-theme="color"] .theme-fx { --fx-a: rgb(236 100 30); --fx-b: rgb(250 190 60); --fx-c: rgb(255 238 190); }     /* Fire: orange flames with a yellow core; the yellow ones have a pale core */
+@media print { .theme-fx { display: none; } }
+
+/* The effects show behind the Calendar too. The view card (which holds the Calendar) frosted what was behind it with a blur, which smeared the
+   particles away, and in Night and Fire its stage was a solid colour. So the view card has no backdrop blur, and the stage and the day cells
+   of every theme let a little through (Snow already did, in crystal-theme.css). The text on them is unchanged: it sits on a translucent
+   surface over the page's own colour, which is as light (Snow, Fire) or as dark (Night) as the surface itself. */
+:root[data-theme="light"] .panel.ws-card, :root[data-theme="dark"] .panel.ws-card, :root[data-theme="color"] .panel.ws-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-theme="dark"] { --color-surface-stage: rgba(17, 23, 32, 0.55); --color-surface-cell: rgba(14, 20, 27, 0.5); }
+:root[data-theme="color"] { --color-surface-stage: rgba(255, 244, 232, 0.6); --color-surface-cell: rgba(255, 249, 242, 0.6); }

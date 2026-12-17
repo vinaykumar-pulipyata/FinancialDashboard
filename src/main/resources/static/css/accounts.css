@@ -94,9 +94,7 @@
 .level-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
 .level-tile { display: flex; flex-direction: column; gap: 4px; min-height: 190px; padding: 24px 26px; border: none; border-radius: 18px;
     text-align: left; cursor: pointer; font-family: inherit; color: var(--color-on-accent);
-    background: color-mix(in srgb, var(--lv) 72%, black); box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
-    transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
-.level-tile:hover, .level-tile:focus-visible { box-shadow: 0 10px 24px rgba(0, 0, 0, .2); }
+    background: color-mix(in srgb, var(--lv) 72%, black); }   /* the shadow, the glow and the transition are in motion.css */
 .level-tile:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }   /* the lift that used to say "this one" is gone, so the keyboard gets a ring */
 .level-tile { position: relative; }
 .lt-info { position: absolute; top: 14px; right: 16px; font-size: 18px; line-height: 1; opacity: .85; cursor: help; }

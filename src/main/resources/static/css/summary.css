@@ -77,8 +77,6 @@
 .nw-label { text-align: left; color: var(--muted); font-size: 15px; font-weight: var(--fw-semibold); }
 .nw-amt { text-align: right; font-size: 19px; font-weight: var(--fw-semibold); color: var(--text); font-variant-numeric: tabular-nums; }
 .nw-amt.nw-debt { color: var(--red); }
-/* Receivables sits apart under the total: smaller and grey, because it is not part of the sum. */
-.nw-sum .nw-receivables { color: var(--muted); font-size: 15px; font-weight: 600; margin-top: 8px; }
 .nw-parts { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; column-gap: 14px; row-gap: 2px; margin: -2px 0 6px; padding-left: 66px; }   /* indented past the names above */
 .nw-parts.hidden { display: none; }
 .nw-part-label { text-align: left; color: var(--muted); font-size: 14px; }

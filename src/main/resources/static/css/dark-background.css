@@ -1,0 +1,35 @@
+/* The Dark theme's ambient background, the counterpart of the Crystal Glass one: deep cool lights (icy cyan top left, violet top right,
+   a midnight-blue corner at the bottom left, an indigo one at the bottom right) over the page's own black, and thin curved glass sheets
+   and soft light streaks (the edge of a very large ellipse, a hair of pale blue and cyan). It only adds light on the black: the page
+   colour (#05070a, the OLED black) and the card colour the chart colours were checked on are not touched, and the centre stays calm.
+   Layer 1 is body::before (base.css, painted from --dark-field here); layer 2 is body::after (--dark-waves). Both are fixed, painted
+   once, click-through and behind every card, with no animation, blur or filter. The sheets hide for increased contrast, forced
+   colours and print, like the field. Loaded after crystal-theme.css. */
+
+:root[data-theme="dark"] {
+    --dark-field:
+        radial-gradient(ellipse 70% 60% at 6% 2%, rgba(77, 216, 238, 0.30) 0%, rgba(77, 216, 238, 0.12) 36%, transparent 72%),
+        radial-gradient(ellipse 60% 50% at 96% 4%, rgba(169, 155, 255, 0.26) 0%, rgba(169, 155, 255, 0.10) 36%, transparent 68%),
+        radial-gradient(ellipse 60% 50% at 50% 46%, rgba(120, 150, 210, 0.08) 0%, transparent 70%),
+        radial-gradient(ellipse 65% 60% at 4% 100%, rgba(40, 90, 170, 0.32) 0%, rgba(40, 90, 170, 0.12) 42%, transparent 68%),
+        radial-gradient(ellipse 65% 55% at 98% 98%, rgba(110, 90, 220, 0.24) 0%, rgba(110, 90, 220, 0.09) 40%, transparent 62%),
+        radial-gradient(ellipse 90% 40% at 40% 74%, rgba(60, 120, 200, 0.14) 0%, transparent 76%);
+    --dark-waves:
+        radial-gradient(ellipse 110% 46% at 18% 112%, transparent 58%, rgba(200, 225, 255, 0.20) 61%, rgba(77, 216, 238, 0.14) 64%, rgba(77, 216, 238, 0.05) 70%, transparent 79%),
+        radial-gradient(ellipse 125% 54% at 32% 120%, transparent 60%, rgba(200, 225, 255, 0.14) 63%, rgba(77, 216, 238, 0.10) 67%, rgba(77, 216, 238, 0.04) 73%, transparent 82%),
+        radial-gradient(ellipse 90% 40% at 92% -8%, transparent 58%, rgba(200, 225, 255, 0.18) 61%, rgba(169, 155, 255, 0.14) 65%, rgba(169, 155, 255, 0.05) 71%, transparent 80%),
+        radial-gradient(ellipse 70% 34% at 100% 30%, transparent 60%, rgba(169, 155, 255, 0.16) 64%, rgba(169, 155, 255, 0.05) 69%, transparent 76%),
+        linear-gradient(115deg, transparent 33%, rgba(200, 225, 255, 0.07) 41%, rgba(77, 216, 238, 0.06) 48%, rgba(77, 216, 238, 0.02) 54%, transparent 62%),
+        linear-gradient(28deg, transparent 48%, rgba(200, 225, 255, 0.05) 56%, rgba(169, 155, 255, 0.04) 62%, transparent 70%);
+}
+:root[data-theme="dark"] body::before { background: var(--dark-field); }
+:root[data-theme="dark"] body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--dark-waves); }
+@media (max-width: 767px) {
+    :root[data-theme="dark"] { --dark-waves: linear-gradient(115deg, transparent 33%, rgba(200, 225, 255, 0.07) 41%, rgba(77, 216, 238, 0.06) 48%, rgba(77, 216, 238, 0.02) 54%, transparent 62%); }
+}
+@media (prefers-contrast: more) { :root[data-theme="dark"] body::after { display: none; } }
+@media (forced-colors: active) { :root[data-theme="dark"] body::after { display: none; } }
+@media print { :root[data-theme="dark"] body::after { display: none; } }
+
+/* the screen lock stays an opaque cover (the last layer is the solid page colour) and shows the whole background */
+:root[data-theme="dark"] .modal-overlay.lock-screen { background: var(--dark-waves), var(--dark-field), var(--color-bg); }

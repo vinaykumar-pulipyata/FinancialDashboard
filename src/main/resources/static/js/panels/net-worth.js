@@ -35,7 +35,7 @@ export function compactRupees(n, digits = 1) {
 }
 
 /* The axis labels for a set of ticks: as few decimals as keep every label different (₹1.1Cr, ₹1.15Cr, ₹1.2Cr, never ₹1.2Cr twice). */
-export function tickLabels(ticks) {
+function tickLabels(ticks) {
     for (let digits = 1; digits <= 3; digits++) {
         const labels = ticks.map(t => compactRupees(t, digits));
         if (new Set(labels).size === labels.length) return labels;

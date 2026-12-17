@@ -1,21 +1,18 @@
-/* Three themes: Light, Dark and Color. This file is loaded in the <head>, before anything is drawn, so the right theme is on
-   the page from the first moment (no white flash). The choice is kept in this browser; until one is made the computer's own
-   light / dark setting decides (Color is only ever chosen). The colours themselves are CSS variables (css/base.css,
+/* Three themes: Snow (the light one, data-theme="light", with the Crystal Glass look), Night (dark) and Fire (color). This file is loaded in the <head>, before anything is drawn, so the right theme is on
+   the page from the first moment (no white flash). The choice is kept in this browser; until one is made the page is Snow, whatever
+   the computer's own light / dark setting says. The colours themselves are CSS variables (css/base.css,
    css/charts.css, css/color-theme.css) under :root[data-theme="dark"] and :root[data-theme="color"]. */
 
 const THEME_KEY = "theme";
-const THEMES = ["light", "dark", "color"];
-
-function systemTheme() {
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
+const DEFAULT_THEME = "light";   // Snow, until a choice is made
+const THEMES = ["light", "dark", "color"];   // "light" is the Crystal Glass theme: data-theme="light" plus data-skin="crystal" (css/crystal-theme.css)
 
 function savedTheme() {
     try {
         const saved = localStorage.getItem(THEME_KEY);
-        return THEMES.includes(saved) ? saved : null;
+        return THEMES.includes(saved) ? saved : saved === "crystal" ? "light" : null;   // "crystal" was the name for a few days: it is the light theme now
     } catch (e) {
-        return null;   // storage can be blocked; the theme then simply follows the computer
+        return null;   // storage can be blocked; the theme is then Snow, and a switch lasts until the page is reloaded
     }
 }
 
@@ -33,7 +30,9 @@ function paintThemeButtons() {
 }
 
 function applyTheme(theme) {
-    document.documentElement.dataset.theme = theme;
+    const root = document.documentElement;
+    root.dataset.theme = theme;
+    if (theme === "light") root.dataset.skin = "crystal"; else delete root.dataset.skin;   // the Light theme is Crystal Glass: its tokens are set under data-skin (css/crystal-theme.css)
     paintThemeButtons();
 }
 
@@ -72,20 +71,15 @@ function chooseTheme(theme, event, button) {
     }).catch(() => { /* the theme is already applied; only the animation was skipped */ });
 }
 
-/* Wires the menu buttons, and follows the computer's setting while no choice has been made. */
+/* Wires the menu buttons. */
 function initTheme() {
     paintThemeButtons();
     for (const theme of THEMES) {
         document.getElementById("theme-" + theme).addEventListener("click", event => chooseTheme(theme, event, event.currentTarget));
     }
-    if (window.matchMedia) {
-        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-            if (!savedTheme()) applyTheme(systemTheme());
-        });
-    }
 }
 
-applyTheme(savedTheme() || systemTheme());
+applyTheme(savedTheme() || DEFAULT_THEME);
 
 /* The sidebar's state (header-menu.js keeps it up to date afterwards) is on the page from the first paint too, so the page's left padding does not animate from the
    wrong width while the dashboard loads (that moved the whole Calendar at tablet widths: P1-4R5, layout shift). The same rule as header-menu.js. */

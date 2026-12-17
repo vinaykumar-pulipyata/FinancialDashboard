@@ -41,7 +41,7 @@ function controlOf(wrap) {
 }
 
 /* Shows a problem under a field (or clears it with ""), and marks the control invalid for assistive technology. */
-export function setFieldError(wrap, message) {
+function setFieldError(wrap, message) {
     const control = controlOf(wrap);
     if (!control) return;
     if (message) {
