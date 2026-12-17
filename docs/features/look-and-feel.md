@@ -6,7 +6,7 @@ The side menu, the three themes with their backgrounds and effects, and the moti
 
 ## Side menu
 
-- **Side menu.** A collapsible sidebar down the left side. Open, it lists each action with an icon and a label, **nested under six parent items**; point at a parent and its items open in a flyout beside it (tab into it, or click it on a touch screen, to do the same): Organiser (Reminders, Notes), Categories (Edit / Add categories), Themes (Snow, Night, Fire), Data (Backups, Exchange rates, Export to Excel), Account (Screen lock, Change password) and About (the version, and on a line of its own the day it was published). The ☰ button at its top folds it to a narrow bar that shows only the ☰ button, and opens it again; the choice is kept in the browser, and on a window narrower than 900 pixels it starts folded. The page makes room for it, and choosing an item does not fold it.
+- **Side menu.** A collapsible sidebar down the left side. Open, it lists each action with an icon and a label, **nested under six parent items**; point at a parent and its items open in a flyout beside it (tab into it, or click it on a touch screen, to do the same): Organiser (Reminders, Notes), Categories (Edit / Add categories), Themes (Snow, Night, Fire), Data (Backups, Exchange rates, Export to Excel), Account (Screen lock, Change password, Sign out) and About (the version, and on a line of its own the day it was published). The ☰ button at its top folds it to a narrow bar that shows only the ☰ button, and opens it again; the choice is kept in the browser, and on a window narrower than 900 pixels it starts folded. The page makes room for it, and choosing an item does not fold it.
 
 ## Themes
 
@@ -16,7 +16,7 @@ Under Themes in the side menu, three buttons pick **Snow**, **Night** or **Fire*
 - **Night** (the dark theme). A near-black page (`#05070a`) with cards of dark glass, a cyan accent, and a background of cool lights (icy cyan, violet, midnight blue, indigo) with faint curved glass sheets (`css/dark-background.css`). Progress bars are luminous cyan, mint, amber and coral, and the level cards are dark glass tinted with their level's hue. The chart colours have their own dark steps, checked for contrast and colour-blind separation.
 - **Fire** (the colour theme, the Charmander palette). A warm peach page, cream cards and a flame-orange accent, with a soft orange, yellow and red glow behind the cards; progress bars in flame orange, sage, honey and coral, and pale peach level cards.
 
-The **screen lock** is an opaque cover in every theme and shows that theme's whole background (no figure can show through it).
+The **login page** (and the screen lock) take the theme this browser used last: a glass card on that theme's background and effects, with its own colours for the field, button and error. The **screen lock** is an opaque cover in every theme and shows that theme's whole background (no figure can show through it).
 
 ## Effects
 

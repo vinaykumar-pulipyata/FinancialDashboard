@@ -150,7 +150,7 @@ Small known rough edges in the screens (a double Enter in a form, a tiny slice i
 - Screens: desktop, laptop and tablet browsers, 768px wide at least. Phones are not supported and get no layout of their own (no bottom navigation, no phone-only media queries; the old media queries at 560, 640 and 700px are dead for supported widths and are removed as their files are redesigned). Test at 768, 1024, 1280, 1440 and 1920px in all three themes; a touch tablet keeps 44px targets, tap alternatives to hover and 16px inputs under `pointer: coarse`.
 - Anything that changes data (POST, PUT, PATCH, DELETE under `/api/`) must carry the header
   `X-Requested-With: FinancialDashboard`. The dashboard and the demo script send it; a web page on another site cannot,
-  which stops it from using your browser's remembered sign-in against this app. Reads need nothing. A client of your own
+  which stops it from using a login against this app (the login is kept by the dashboard in its own tab, not by the browser, so another site's page has none to use anyway). Reads need nothing. A client of your own
   must send it too.
 - Tags (on transactions and notes) are worked out on your computer with simple rules and your own history, not by an AI service. They will sometimes pick a word you would not; remove it or press Suggest. Transactions that existed before tags were added were tagged once; old notes were left alone.
 - One user, totals in INR (accounts can be held in USD, EUR, GBP or VND at rates you enter), no live prices (values of investments, gold and property are entered by hand).

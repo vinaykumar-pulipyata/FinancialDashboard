@@ -26,7 +26,7 @@ The script says whether it is on the REAL or the DEMO database. Other arguments 
 
 The app logs `http://finance.localhost:8080/` when it is ready (and mentions `http://finance.localhost/` for when the proxy below is running). Names ending in `.localhost` always point at this computer, so there is nothing to set up; if your browser does not open it (some older Safari versions), use `http://localhost:8080/`. The two addresses are separate to the browser, so the theme choice and the screen-lock state are kept per address. The first time you open it:
 
-1. It asks you to **set a password** (at least 8 characters). The browser then asks you to sign in as `admin`.
+1. It shows the **login page** and asks you to **create a password** (at least 8 characters, typed twice). From then on the same page asks for it (the user is always `admin`, and you do not type it).
 2. A **setup wizard** helps you add your accounts and opening balances. You can skip it and add accounts later.
 
 To start again from nothing, stop the app and delete the `data/` folder.

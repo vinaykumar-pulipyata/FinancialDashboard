@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashb
 ~/.local/bin/financial-dashboard
 ```
 
-It opens http://localhost:8080/ in your browser (made for desktop, laptop and tablet screens, 768 pixels wide or more, not for phones); the first time it asks you to set a password. If you want to type just `financial-dashboard`, add the folder to your PATH once (the installer prints the exact line for your shell, for zsh `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc`) and open a new terminal.
+It opens http://localhost:8080/ in your browser (made for desktop, laptop and tablet screens, 768 pixels wide or more, not for phones); the first time it asks you to create a password on its login page. If you want to type just `financial-dashboard`, add the folder to your PATH once (the installer prints the exact line for your shell, for zsh `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc`) and open a new terminal.
 
 **Uninstall** (your data in `~/.financial-dashboard/data`, `backups` and `logs` stays):
 
@@ -77,7 +77,7 @@ Each line links to a page with the details.
 - **[Budgets, Spending Review and heatmaps](docs/features/budgets-and-review.md)**: monthly limits, the biggest expense and what changed, and the Calendar heatmaps.
 - **[Notes and reminders](docs/features/notes-and-reminders.md)**: a private, encrypted diary, note folders, your own reminders and the Coming up bar.
 - **[Look and feel](docs/features/look-and-feel.md)**: side menu, the Snow, Night and Fire themes with their backgrounds and effects, motion.
-- **[Security and backups](docs/features/security-and-backups.md)**: one password, screen lock and automatic checked backups.
+- **[Security and backups](docs/features/security-and-backups.md)**: a themed login page, one password, sign out, screen lock and automatic checked backups.
 - **[Excel export and import](docs/features/excel-export-import.md)** and **[importing from Money Manager](docs/MONEY-MANAGER-IMPORT.md)**.
 
 
