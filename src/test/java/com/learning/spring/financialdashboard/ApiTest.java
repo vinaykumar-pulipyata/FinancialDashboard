@@ -260,6 +260,61 @@ class ApiTest {
     }
 
     @Test
+    void theLoginPageAndItsFilesAreOpenButTheDataIsNot() throws Exception {
+        post("/api/auth/password", "{\"password\":\"" + PASSWORD + "\"}");
+
+        // the page and what it needs hold no data, so it can show its own login page before anyone has signed in
+        for (String file : new String[] {"/Dashboard.html", "/panels/login.html", "/css/login.css", "/js/panels/login.js", "/js/core/theme.js"}) {
+            assertEquals(200, status(MockMvcRequestBuilders.get(file), null), file + " is open");
+        }
+        // the data is not
+        assertEquals(401, status(MockMvcRequestBuilders.get("/api/accounts"), null));
+        assertEquals(401, status(MockMvcRequestBuilders.get("/api/auth/verify"), null));
+        assertEquals(401, status(MockMvcRequestBuilders.post("/api/client-log"), "{\"level\":\"INFO\",\"event\":\"x\",\"detail\":\"y\"}"));
+    }
+
+    @Test
+    void statusIsOpenAndSaysWhetherTheLoginSentIsRight() throws Exception {
+        assertTrue(get("/api/auth/status").contains("\"signedIn\":false"), "no password yet: nobody is signed in");
+        post("/api/auth/password", "{\"password\":\"" + PASSWORD + "\"}");
+
+        String anonymous = get("/api/auth/status");
+        assertTrue(anonymous.contains("\"passwordSet\":true") && anonymous.contains("\"signedIn\":false"), anonymous);
+
+        auth = BASIC;
+        String right = get("/api/auth/status");
+        assertTrue(right.contains("\"signedIn\":true"), right);
+
+        auth = "Basic " + Base64.getEncoder().encodeToString("admin:wrong-password".getBytes(StandardCharsets.UTF_8));
+        MockHttpServletResponse wrong = send(MockMvcRequestBuilders.get("/api/auth/status"), null);
+        assertEquals(401, wrong.getStatus(), "a wrong password is refused even here, which is how the login page finds out");
+        assertTrue(body(wrong).contains("That password is not right"));
+    }
+
+    @Test
+    void aRefusedCallFromTheDashboardGetsNoBrowserSignInBox() throws Exception {
+        post("/api/auth/password", "{\"password\":\"" + PASSWORD + "\"}");
+
+        MockHttpServletResponse fromTheDashboard = send(MockMvcRequestBuilders.get("/api/accounts"), null);
+        assertEquals(401, fromTheDashboard.getStatus());
+        assertEquals(null, fromTheDashboard.getHeader("WWW-Authenticate"), "no challenge, so the browser shows no prompt over the login page");
+        assertTrue(body(fromTheDashboard).contains("Sign in with your password"));
+
+        auth = "Basic " + Base64.getEncoder().encodeToString("admin:wrong-password".getBytes(StandardCharsets.UTF_8));
+        MockHttpServletResponse wrongOne = send(MockMvcRequestBuilders.get("/api/accounts"), null);
+        assertEquals(401, wrongOne.getStatus());
+        assertEquals(null, wrongOne.getHeader("WWW-Authenticate"));
+        assertTrue(body(wrongOne).contains("That password is not right"));
+
+        // any other client (curl, the demo-data script) still gets the usual Basic challenge
+        auth = null;
+        clientHeader = false;
+        MockHttpServletResponse other = send(MockMvcRequestBuilders.get("/api/accounts"), null);
+        assertEquals(401, other.getStatus());
+        assertTrue(other.getHeader("WWW-Authenticate") != null && other.getHeader("WWW-Authenticate").startsWith("Basic"), "a plain client is still challenged");
+    }
+
+    @Test
     void thePasswordCanBeVerifiedChangedAndRefusedWhenWeak() throws Exception {
         post("/api/auth/password", "{\"password\":\"" + PASSWORD + "\"}");
         auth = BASIC;
