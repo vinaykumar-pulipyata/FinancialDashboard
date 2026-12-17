@@ -165,6 +165,6 @@ test("the sign-in card is translucent (the theme's background shows through it) 
     const css = fs.readFileSync(path.join(STATIC, "css/login.css"), "utf8");
     const card = css.match(/\.login-card \{[^}]*\}/)[0];
     const share = Number(card.match(/color-mix\(in srgb, var\(--color-surface\) (\d+)%, transparent\)/)[1]);
-    assert.ok(share >= 25 && share <= 45, "clearly see-through but not clear: " + share + "%");
+    assert.ok(share >= 10 && share <= 30, "clearly see-through but not clear: " + share + "%");
     assert.match(card, /backdrop-filter: blur\(var\(--glass-blur\)\)/, "frosted, so the text is not read over a busy picture");
 });
