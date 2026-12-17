@@ -153,12 +153,32 @@ test("every Delete button is covered: the dialogs' Delete and Remove, the bins o
     assert.match(read("js/app.js"), /step\(initHoldToDelete\)/);
 });
 
-test("the fill is the theme's own red, changes no size, and is there for touch and keyboard too", () => {
+test("the hold looks like pouring: a stream and a liquid with a wavy top rising from the bottom, in the theme's red, level with the hold; bins fill their own shape", () => {
     const css = read("css/components.css");
-    const rule = css.match(/\.holding \{[^}]*\}/)[0];
-    assert.match(rule, /background-color: color-mix\(in srgb, var\(--color-neg-fill\) calc\(var\(--hold, 0\) \* 100%\), transparent\)/);
-    assert.match(rule, /color: color-mix\(in srgb, var\(--color-on-accent\) calc\(var\(--hold, 0\) \* 100%\), var\(--color-neg\)\)/);
-    assert.doesNotMatch(rule, /\b(width|height|padding|margin)\s*:/, "no size");
-    assert.match(css, /-webkit-touch-callout: none; touch-action: manipulation;/);
-    assert.doesNotMatch(css.slice(css.indexOf("Hold to delete")), /#[0-9a-fA-F]{3,8}\b/);
+    const part = css.slice(css.indexOf("Hold to delete"));
+    assert.match(part, /--pour: var\(--color-neg-fill\)/, "the theme's own red");
+    assert.match(part, /radial-gradient\(circle 3px at 50% 66\.67%, var\(--pour\) 98%, transparent\) 0 0 \/ 9px 300% repeat-x/, "the wavy top of the liquid (the bin)");
+    assert.match(part, /linear-gradient\(transparent 66\.67%, var\(--pour\) 66\.67%\) 0 0 \/ 100% 300% no-repeat/, "the liquid itself: a tall picture, solid at its foot");
+    assert.match(part, /background-position-y: calc\(51\.5% \+ var\(--hold, 0\) \* 37%\)/, "the bin: the level follows the hold, from the bottom of its body to the top");
+    assert.match(part, /background-position-y: calc\(50% \+ var\(--hold, 0\) \* 50%\)/, "a button: from its bottom to its top");
+    assert.match(part, /mask: var\(--bin-mask\) center \/ 100% 100% no-repeat/, "the liquid is cut to the bin's body");
+    assert.match(part, /--bin-mask: url\("data:image\/svg\+xml/);
+    assert.match(part, /height: calc\(8px \+ \(0\.92 - 0\.63 \* var\(--hold, 0\)\) \* var\(--bin\)\)/, "the stream reaches down to the surface as it rises");
+    assert.match(part, /\.holding::before \{ opacity: 1; \}/, "the liquid exists only while holding");
+    assert.match(part, /\.holding:hover \{ background: transparent; border-color: var\(--color-neg-fill\); color: color-mix\(in srgb, var\(--color-on-accent\) calc\(min\(1, var\(--hold, 0\) \* 2\.2\) \* 100%\), var\(--color-neg\)\); \}/, "the label is white by the time the liquid reaches it, even under the pointer");
+    assert.match(part, /:hover \{ background: color-mix\(in srgb, var\(--color-neg\) 10%, transparent\);/, "pointing at it only tints it: a solid red hover would hide the pouring");
+    assert.doesNotMatch(part, /#[0-9a-fA-F]{3,8}\b/, "no colour of its own");
+});
+
+test("the bins are bigger (24px, up from 16) with room to press, and the sloshing and the flowing stream are only for people who allow motion", () => {
+    const css = read("css/components.css");
+    const part = css.slice(css.indexOf("Hold to delete"));
+    assert.match(part, /--bin: 24px;/);
+    assert.match(part, /> svg \{ width: var\(--bin\); height: var\(--bin\); \}/);
+    assert.match(part, /min-width: calc\(var\(--bin\) \+ 14px\); min-height: calc\(var\(--bin\) \+ 10px\)/);
+    const outside = part.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*$/, "");
+    assert.doesNotMatch(outside, /animation:|@keyframes|transition:/, "the rising fill itself still shows without motion; only the slosh does not");
+    assert.match(part, /@keyframes pour-slosh/);
+    assert.match(part, /@keyframes pour-flow/);
+    assert.match(part, /-webkit-touch-callout: none; touch-action: manipulation;/);
 });

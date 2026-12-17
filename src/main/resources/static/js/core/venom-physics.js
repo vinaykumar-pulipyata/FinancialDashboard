@@ -22,11 +22,11 @@ const TAU = Math.PI * 2;
    the furthest it can reach from its root. width: thickness at the root. stiff and damp: how eagerly and how smoothly its head follows.
    bend: how far its body bows sideways (the sign is which way), freq and phase: how it sways. curlDir: which way it winds round the cursor. */
 const SPECS = [
-    { spread: -0.18, maxLen: 216, width: 11, stiff: 0.17, damp: 0.80, bend: 16, freq: 1.3, phase: 0.0, primary: true, curlDir: 1 },
-    { spread: 0.30, maxLen: 203, width: 9.5, stiff: 0.14, damp: 0.78, bend: -20, freq: 1.7, phase: 1.9, primary: true, curlDir: -1 },
-    { spread: -0.80, maxLen: 180, width: 8, stiff: 0.11, damp: 0.84, bend: 24, freq: 1.1, phase: 3.1, primary: false, curlDir: 1 },
-    { spread: 0.85, maxLen: 171, width: 7, stiff: 0.10, damp: 0.82, bend: -26, freq: 1.5, phase: 4.2, primary: false, curlDir: -1 },
-    { spread: 0.05, maxLen: 158, width: 6, stiff: 0.09, damp: 0.86, bend: 12, freq: 2.1, phase: 5.3, primary: false, curlDir: 1 },
+    { spread: -0.18, maxLen: 194, width: 11, stiff: 0.17, damp: 0.80, bend: 16, freq: 1.3, phase: 0.0, primary: true, curlDir: 1 },
+    { spread: 0.30, maxLen: 183, width: 9.5, stiff: 0.14, damp: 0.78, bend: -20, freq: 1.7, phase: 1.9, primary: true, curlDir: -1 },
+    { spread: -0.80, maxLen: 162, width: 8, stiff: 0.11, damp: 0.84, bend: 24, freq: 1.1, phase: 3.1, primary: false, curlDir: 1 },
+    { spread: 0.85, maxLen: 154, width: 7, stiff: 0.10, damp: 0.82, bend: -26, freq: 1.5, phase: 4.2, primary: false, curlDir: -1 },
+    { spread: 0.05, maxLen: 142, width: 6, stiff: 0.09, damp: 0.86, bend: 12, freq: 2.1, phase: 5.3, primary: false, curlDir: 1 },
 ];
 
 const limit = (v, lo, hi) => Math.min(hi, Math.max(lo, v));

@@ -100,7 +100,7 @@ test("the cursor's distance from a button is 0 over it and the straight distance
     assert.equal(away(200, 60), 40);
     assert.equal(away(340, 190), Math.hypot(40, 50), "past a corner");
     assert.equal(p.run("distanceOutside({ left: 0, top: 0, width: 0, height: 0 }, 1, 1)"), Infinity, "a button that is not on show");
-    assert.equal(p.run("VENOM_RANGE"), 153, "10% shorter than the 170 it started with");
+    assert.equal(p.run("VENOM_RANGE"), 138, "10% shorter, twice: 170, then 153, now 138");
 });
 
 test("a line from the centre leaves the box on its edge, whatever the angle", () => {
@@ -129,7 +129,7 @@ function sim() {
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 test("DORMANT: with no cursor, or one far away, or one over the button, nothing is out and it is asleep", () => {
-    for (const cursor of [null, { x: 900, y: 700 }, { x: 200, y: 120 }, { x: 300 + 154, y: 120 }]) {
+    for (const cursor of [null, { x: 900, y: 700 }, { x: 200, y: 120 }, { x: 300 + 139, y: 120 }]) {
         const p = sim();
         p.run(`run(1, ${JSON.stringify(cursor)})`);
         assert.equal(p.run("sym.asleep"), true, JSON.stringify(cursor));
@@ -412,8 +412,8 @@ test("a press starts the ripple where it landed and never stops the click; Enter
 /* ================================================================ origin, reach, tone, + buttons, Cancel */
 test("the reach is 10% shorter than before: the range from the button's edge, and each tendril's longest stretch", () => {
     const p = createPage().load("core/venom-calc.js", "core/venom-physics.js");
-    assert.equal(p.run("VENOM_RANGE"), 153, "170 * 0.9");
-    assert.deepEqual(p.run("createSymbiote().tendrils.map(t => t.maxLen)"), [216, 203, 180, 171, 158], "240, 225, 200, 190, 175 * 0.9");
+    assert.equal(p.run("VENOM_RANGE"), 138, "153 * 0.9");
+    assert.deepEqual(p.run("createSymbiote().tendrils.map(t => t.maxLen)"), [194, 183, 162, 154, 142], "216, 203, 180, 171, 158 * 0.9");
 });
 
 test("ORIGIN: a tendril leaves the button straight out of the edge it comes from, then bends towards the cursor", () => {

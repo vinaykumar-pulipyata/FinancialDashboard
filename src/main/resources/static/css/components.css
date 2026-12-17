@@ -181,12 +181,55 @@
 .modal-footer:has(.btn-delete:not(.hidden)) .btn-delete { order: -1; margin-right: auto; }
 
 /* ---------- Hold to delete (js/core/hold-to-delete.js) ----------
-   While a Delete button is held it fills with the theme's red, from nothing to solid over the 1.5 seconds, a white line grows along its foot,
-   and its label turns from red to white. Nothing changes the button's size. */
-:is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
-:is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]).holding {
-    background-color: color-mix(in srgb, var(--color-neg-fill) calc(var(--hold, 0) * 100%), transparent);
-    background-image: linear-gradient(var(--color-on-accent), var(--color-on-accent));
-    background-repeat: no-repeat; background-position: 0 100%; background-size: calc(var(--hold, 0) * 100%) 3px;
-    border-color: var(--color-neg-fill); color: color-mix(in srgb, var(--color-on-accent) calc(var(--hold, 0) * 100%), var(--color-neg));
+   Held for 1.5 seconds, a Delete button fills with the theme's red like a cup being poured full: a thin stream falls in from above and a
+   liquid with a wavy top rises from the bottom, level with --hold (0 to 1). On a bin icon the liquid fills the bin itself (its shape is a
+   mask); on a text button (Delete, Remove) it fills the button, and the label turns from red to white. The icons are bigger, 24px. The
+   liquid is a tall picture (three boxes high, solid at its foot) slid up by the hold, and it only exists while holding: nothing changes size. */
+:is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]) { --pour: var(--color-neg-fill); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+
+/* the bins: bigger, and the liquid fills the bin's body */
+:is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]):has(> svg) {
+    --bin: 24px; position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--bin) + 14px); min-height: calc(var(--bin) + 10px);
+    --bin-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 7h12v12.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5z'/%3E%3C/svg%3E");
+}
+:is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]):has(> svg) > svg { width: var(--bin); height: var(--bin); }
+:is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]):has(> svg)::before {
+    content: ""; position: absolute; left: 50%; top: 50%; width: var(--bin); height: var(--bin); margin: calc(var(--bin) / -2) 0 0 calc(var(--bin) / -2); pointer-events: none; opacity: 0;
+    -webkit-mask: var(--bin-mask) center / 100% 100% no-repeat; mask: var(--bin-mask) center / 100% 100% no-repeat; --wave: 9px;
+    background:
+        radial-gradient(circle 3px at 50% 66.67%, var(--pour) 98%, transparent) 0 0 / 9px 300% repeat-x,
+        linear-gradient(transparent 66.67%, var(--pour) 66.67%) 0 0 / 100% 300% no-repeat;
+    background-position-y: calc(51.5% + var(--hold, 0) * 37%);
+}
+:is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]):has(> svg)::after {
+    content: ""; position: absolute; left: 50%; margin-left: -1.2px; top: calc(50% - var(--bin) / 2 - 8px); width: 2.4px; border-radius: 2px; pointer-events: none; opacity: 0;
+    height: calc(8px + (0.92 - 0.63 * var(--hold, 0)) * var(--bin)); background: var(--pour);
+}
+
+/* the text buttons: the liquid fills the whole button */
+:is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]):not(:has(> svg)) { position: relative; isolation: isolate; }
+:is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]):not(:has(> svg))::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; clip-path: inset(0 round var(--radius-control)); pointer-events: none; opacity: 0; --wave: 14px;
+    background:
+        radial-gradient(circle 4px at 50% 66.67%, var(--pour) 98%, transparent) 0 0 / 14px 300% repeat-x,
+        linear-gradient(transparent 66.67%, var(--pour) 66.67%) 0 0 / 100% 300% no-repeat;
+    background-position-y: calc(50% + var(--hold, 0) * 50%);
+}
+:is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]):not(:has(> svg))::after {
+    content: ""; position: absolute; left: 50%; margin-left: -1.2px; top: -9px; width: 2.4px; border-radius: 2px; pointer-events: none; opacity: 0; z-index: 1;
+    height: calc(9px + (1 - var(--hold, 0)) * 100%); background: var(--pour);
+}
+/* pointing at a text Delete only tints it (the old solid red on hover would hide the pouring); holding it, the liquid does the filling */
+:root :is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]):not(:has(> svg)):hover { background: color-mix(in srgb, var(--color-neg) 10%, transparent); border-color: var(--color-neg-fill); color: var(--color-neg); }
+:root :is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]):not(:has(> svg)).holding, :root :is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]):not(:has(> svg)).holding:hover { background: transparent; border-color: var(--color-neg-fill); color: color-mix(in srgb, var(--color-on-accent) calc(min(1, var(--hold, 0) * 2.2) * 100%), var(--color-neg)); }
+:is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]):has(> svg).holding { color: var(--color-neg); }
+
+:is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]).holding::before { opacity: 1; }
+:is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]).holding::after { opacity: calc(1 - var(--hold, 0) * 0.55); }
+
+@media (prefers-reduced-motion: no-preference) {
+    :is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]).holding::before { animation: pour-slosh 1.2s linear infinite; }
+    :is(.btn-delete, .reminder-delete, .rates-delete, [data-hold-delete]).holding::after { animation: pour-flow .5s ease-in-out infinite alternate; }
+    @keyframes pour-slosh { from { background-position-x: 0, 0; } to { background-position-x: var(--wave), 0; } }
+    @keyframes pour-flow { from { transform: scaleX(1); } to { transform: scaleX(.6); } }
 }
