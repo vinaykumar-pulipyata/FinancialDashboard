@@ -87,8 +87,10 @@ export function renderAccounts() {
         if (!when && !scrubbing) countTo(totalEl, tileTotals.get(level) ?? total, total, rupees2);   // counts only when the total changed
         tileTotals.set(level, when ? (past ?? total) : total);
         tile.setAttribute("data-level", String(level));
-        const wrap = el("div", { className: "level-tile-wrap" }, riseOnce(tile, "level-tile-" + level));
-        attachTilt(wrap, tile);   // leans up to 10 degrees towards the mouse
+        const lean = el("div", { className: "level-tile-lean" }, riseOnce(tile, "level-tile-" + level));
+        const wrap = el("div", { className: "level-tile-wrap" }, lean);   // the cell stays still; the card inside it leans up to 18 degrees towards the mouse
+        attachTilt(wrap, lean, tile);
+        wrap.addEventListener("click", e => { if (e.target === wrap || e.target === lean) tile.click(); });   // a click on the margin round a leaning card is a click on it
         tiles.append(wrap);
     }
     list.append(tiles);
