@@ -5,7 +5,7 @@ const path = require("node:path");
 const { createPage, STATIC } = require("./harness");
 
 function page() {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/tab-indicator.js", "core/expand.js", "panels/workspace.js");
+    const p = createPage().load("core/constants.js", "core/util.js", "core/tab-indicator.js", "core/expand.js", "core/view-url.js", "panels/workspace.js");
     p.run(`function loadNotes() { return Promise.resolve(); } function renderNetWorth() {} function showCategories() {}`);
     return p;
 }

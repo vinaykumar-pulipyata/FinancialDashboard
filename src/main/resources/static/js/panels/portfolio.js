@@ -6,7 +6,7 @@ import { glanceBar } from "./glance-bar.js";
 import { portfolioGlance } from "./glance-calc.js";
 import { refreshData } from "../core/refresh.js";
 import { accounts, portfolios, transactions } from "../core/state.js";
-import { api, el, iconMark, isoDay, markedLabel, rupees2 } from "../core/util.js";
+import { api, el, formatDate, iconMark, isoDay, markedLabel, rupees2 } from "../core/util.js";
 import { renderAccounts } from "./accounts.js";
 import { allocationSlices, drawAllocation } from "./allocation.js";
 import { cents, dlg, ledgerFail, num, numberInput, openLedgerDialog, runLedger } from "./ledger.js";
@@ -260,7 +260,7 @@ export function isInvestment(t) {
 
 export function investmentDelete(t) {
     const button = el("button", { className: "icon-btn", type: "button", title: "Delete this investment and return the money" }, iconMark("trash"));
-    button.setAttribute("aria-label", "Delete this investment and return the money to the account it came from");
+    button.setAttribute("aria-label", `Delete the ${rupees2(t.amount)} investment of ${formatDate(t.date)} and return the money to the account it came from`);
     button.setAttribute("data-hold-delete", "");
     button.addEventListener("click", () => {
         const kind = investedKind(t);

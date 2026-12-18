@@ -12,6 +12,7 @@ import { initIcons } from "./core/icons.js";
 import { initDialogs } from "./core/dialog.js";
 import { setRefreshHandler } from "./core/refresh.js";
 import { $, api } from "./core/util.js";
+import { showStartFailure } from "./core/start-failure.js";
 import { initAddAccount } from "./panels/add-account.js";
 import { initBackup, loadBackupStatus } from "./panels/backup.js";
 import { initExchangeRates } from "./panels/exchange-rates.js";
@@ -46,7 +47,7 @@ import { renderHealth } from "./panels/health.js";
 import { initScrubbers, renderScrubbers } from "./panels/time-scrubber.js";
 import { initTransactionForm } from "./panels/transaction-form.js";
 import { initTransactionSearch } from "./panels/transactions.js";
-import { initWorkspace } from "./panels/workspace.js";
+import { initWorkspace, applyUrlView } from "./panels/workspace.js";
 
 /* Replaces every <div data-include="..."> with the HTML file it points at. A panel can include
    other panels, so keep going until no slots are left. */
@@ -186,11 +187,13 @@ async function startApp() {
     step(initImport);
     step(initExport);
     await loadDashboard();
+    applyUrlView();   // a bookmark or a reload opens the view the address names
     clientLog("INFO", "start.ready");
 }
 
 startApp().catch(e => {
     clientLog("ERROR", "start.failed", describeError(e));   // first, so it is logged even if the lines below throw too
     showDashboard();
-    $("dashboardDate").textContent = "Could not reach the server: " + e.message;
+    $("dashboardDate").textContent = "Could not load";   // the alert below says why; "Loading..." would otherwise stay on
+    showStartFailure(e);
 });

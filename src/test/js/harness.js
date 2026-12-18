@@ -51,6 +51,14 @@ class FakeNode {
     }
     append(...c) { this.adopt(c); this.children.push(...c); }
     prepend(...c) { this.adopt(c); this.children.unshift(...c); }
+    /** Like the DOM's before(): puts the elements in the parent, just ahead of this one. */
+    before(...c) {
+        if (!this.parent) return;
+        const parent = this.parent;
+        c.forEach(child => { if (typeof child !== "string" && child.parent) child.parent.children = child.parent.children.filter(x => x !== child); });
+        c.forEach(child => { if (typeof child !== "string") child.parent = parent; });
+        parent.children.splice(parent.children.indexOf(this), 0, ...c);
+    }
     replaceChildren(...c) { this.children = []; this.append(...c); }
     setAttribute(k, v) { this.attrs[k] = String(v); }
     getAttribute(k) { return this.attrs[k]; }
