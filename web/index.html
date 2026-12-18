@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financial Dashboard: personal finance that stays on your computer</title>
+<meta name="description" content="Your accounts, spending, budgets, loans, investments, notes and reminders in one dashboard, kept in a file on your own computer. One person, one password, no cloud.">
+<meta name="theme-color" content="#EEF1F6">
+<link rel="preload" href="assets/fonts/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/fx.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><span></span></div>
+
+<header class="top" data-theme="snow">
+  <a class="brand" href="#top" aria-label="Financial Dashboard, top of page">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v2"/><path d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>
+    <span>Financial Dashboard</span>
+  </a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-bars" aria-hidden="true"><i></i><i></i><i></i></span><span class="menu-label sr-only">Menu</span></button>
+  <nav id="nav" aria-label="Main">
+    <div class="nav-links">
+      <a href="#problem">Problem</a>
+      <a href="#solution">Why Us</a>
+      <a href="#tour">Features</a>
+      <a href="#tour" data-jump="look">Design Direction</a>
+      <a href="#concepts">How It Works</a>
+      <a href="#setup">Get Started</a>
+      <a href="#resources">Resources</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+
+<section class="hero scene" id="top" data-theme="snow" data-enter>
+  <canvas class="fx" aria-hidden="true"></canvas>
+  <div class="hero-in">
+    <div class="hero-copy">
+      <h1><span class="ln"><span>Personal finance</span></span> <span class="ln"><span>that <em>stays on</em></span></span> <span class="ln"><span><em>your computer.</em></span></span></h1>
+      <p class="lead">Accounts, spending, budgets, loans, investments, notes and reminders in one calendar-first dashboard. One person. One password. No cloud.</p>
+      <p class="cta"><a class="btn primary" href="#setup">Install it in one command</a> <a class="btn ghost" href="#problem">Read the story <svg class="arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></p>
+    </div>
+    <div class="stage">
+      <figure class="win win-b" aria-hidden="true"><img src="assets/posters/budgets.jpg" width="800" height="450" alt="" decoding="async"></figure>
+      <figure class="win win-c" aria-hidden="true"><img src="assets/posters/stats.jpg" width="800" height="450" alt="" decoding="async"></figure>
+      <figure class="win win-d" aria-hidden="true"><img src="assets/posters/networth.jpg" width="800" height="450" alt="" decoding="async"></figure>
+      <figure class="shot hero-shot win-a">
+        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+        <video class="clip" autoplay muted loop playsinline preload="auto" poster="assets/posters/themes.jpg" width="960" height="540" aria-label="The dashboard switching from the Snow theme to Night, then Fire, then back to Snow, each as a circle growing from the menu item that was clicked"><source src="assets/video/themes.webm" type="video/webm"><source src="assets/video/themes.mp4" type="video/mp4"></video>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="scene chapter" id="problem" data-theme="snow">
+  <canvas class="fx" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h2 class="display">Your money is everywhere <em>except one place you control.</em></h2>
+    <p class="intro">A salary lands in one bank, a card bills from another, a fund sits in its own app, and a friend still owes you for a dinner in March. Each shows you a slice. Nobody adds them up.</p>
+    <div class="problem">
+      <ol class="pains">
+        <li><span class="idx">01</span><p><b>Scattered.</b> Every bank, card and fund keeps its own view of you.</p></li>
+        <li><span class="idx">02</span><p><b>Borrowed.</b> Many apps keep your records on servers you do not run.</p></li>
+        <li><span class="idx">03</span><p><b>Forgotten.</b> Due dates and reminders live in different places, so one slips.</p></li>
+        <li><span class="idx">04</span><p><b>Fragile.</b> A spreadsheet breaks, and the loan to a friend never gets written down.</p></li>
+      </ol>
+      <div class="scatter" aria-label="Six separate apps and files, then merged into one dashboard" role="img">
+<figure class="mini m1"><div class="mini-bar"><i></i><i></i><i></i><span>Bank app</span></div><div class="mini-body"><div class="rows"><span class="row"><i style="--w:64%"></i><b></b></span><span class="row"><i style="--w:48%"></i><b></b></span><span class="row"><i style="--w:72%"></i><b></b></span><span class="row"><i style="--w:40%"></i><b></b></span><span class="row"><i style="--w:58%"></i><b></b></span></div></div></figure>
+<figure class="mini m2"><div class="mini-bar"><i></i><i></i><i></i><span>Card statement</span></div><div class="mini-body"><div class="hero-bar"></div><div class="rows"><span class="row"><i style="--w:52%"></i><b></b></span><span class="row"><i style="--w:66%"></i><b></b></span><span class="row"><i style="--w:44%"></i><b></b></span></div></div></figure>
+<figure class="mini m3"><div class="mini-bar"><i></i><i></i><i></i><span>Spreadsheet</span></div><div class="mini-body"><div class="grid-sheet"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></figure>
+<figure class="mini m4"><div class="mini-bar"><i></i><i></i><i></i><span>Notes app</span></div><div class="mini-body"><div class="lines"><i style="--w:90%"></i><i style="--w:76%"></i><i style="--w:84%"></i><i style="--w:52%"></i><i style="--w:80%"></i><i style="--w:38%"></i></div></div></figure>
+<figure class="mini m5"><div class="mini-bar"><i></i><i></i><i></i><span>Reminders app</span></div><div class="mini-body"><div class="checks-m"><span><u></u><i style="--w:70%"></i></span><span><u></u><i style="--w:54%"></i></span><span><u></u><i style="--w:62%"></i></span><span><u></u><i style="--w:40%"></i></span></div></div></figure>
+<figure class="mini m6"><div class="mini-bar"><i></i><i></i><i></i><span>Fund app</span></div><div class="mini-body"><div class="cols"><i style="--h:40%"></i><i style="--h:62%"></i><i style="--h:48%"></i><i style="--h:78%"></i><i style="--h:56%"></i><i style="--h:90%"></i><i style="--h:70%"></i></div></div></figure>
+        <figure class="mini final"><img src="assets/posters/calendar.jpg" width="800" height="450" alt="" decoding="async" loading="lazy"></figure>
+      </div>
+    </div>
+    <p class="turn">What you want is simple: <em>everything in one place that only you can open.</em></p>
+    <figure class="storm" data-storm>
+      <canvas class="storm-cv" role="img" aria-label="Loose pixels drift apart, gather into the layout of one dashboard, then resolve into the real Accounts view of the app."></canvas>
+      <img class="storm-shot" src="assets/posters/accounts-wall.jpg" width="1440" height="800" alt="" decoding="async" loading="lazy">
+      <figcaption>Loose figures from six places, gathered into one.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="scene chapter" id="solution" data-theme="night" style="--from:#EEF1F6">
+  <div class="beams" aria-hidden="true"><div class="beams-floor"><div class="beams-grid"></div></div><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i></div>
+  <canvas class="fx" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h2 class="display statement"><span>One dashboard.</span> <span>One password.</span> <span>One file <em>on your machine.</em></span></h2>
+    <p class="intro">Every account, transaction and plan on one calendar-first screen. Balances are worked out from your own history, so they always agree.</p>
+    <ol class="principles">
+      <li><h3>Local storage</h3><p>Your records live in one file database on your own disk. Nothing is sent to a server.</p></li>
+      <li><h3>One owner</h3><p>One user and one login. There are no accounts, roles or sharing.</p></li>
+      <li><h3>No cloud</h3><p>No sync, no sign-up and no third-party data collection. Once installed, it needs no internet.</p></li>
+      <li><h3>Password protected</h3><p>The server listens on 127.0.0.1 only, every request needs your password and wrong tries are slowed down. The screen lock is a cover, not encryption.</p></li>
+      <li><h3>Verified backups</h3><p>Automatic and compressed, each checked after it is written, with an optional second folder.</p></li>
+      <li><h3>Private records</h3><p>Logs record ids and dates, never amounts or note text. The daily diary is encrypted with a key wrapped by your password.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="scene chapter" id="tour" data-theme="night">
+  <canvas class="fx" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h2 class="display">The real app, <em>group by group.</em></h2>
+    <p class="intro">Turn the cards, or jump to a group. Everything you see is recorded from the dashboard on made-up demo data, and every feature of the group is listed beneath.</p>
+    <div class="explorer">
+    <div class="rolo" data-rolo>
+      <div class="rolo-groups" role="group" aria-label="Jump to a feature group"><button type="button" class="rg" data-group="accounts" data-first="0" aria-pressed="true">Accounts<span class="rg-n" aria-hidden="true">3</span></button><button type="button" class="rg" data-group="transactions" data-first="3" aria-pressed="false">Transactions<span class="rg-n" aria-hidden="true">3</span></button><button type="button" class="rg" data-group="planning" data-first="6" aria-pressed="false">Planning<span class="rg-n" aria-hidden="true">4</span></button><button type="button" class="rg" data-group="data" data-first="10" aria-pressed="false">Your data<span class="rg-n" aria-hidden="true">2</span></button><button type="button" class="rg" data-group="look" data-first="12" aria-pressed="false">Look and feel<span class="rg-n" aria-hidden="true">2</span></button></div>
+      <div class="rolo-viewport" role="region" aria-roledescription="carousel" aria-label="Product demonstrations, 14 clips from the real app" aria-describedby="rolo-help" tabindex="0">
+        <ol class="rolo-ring" role="presentation">
+<li class="rc" role="group" aria-roledescription="slide" aria-label="1 of 14: The wall of cards" data-i="0" data-group="accounts" data-clip="accounts">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/accounts.jpg" width="960" height="540" aria-label="The Accounts view: seven coloured level cards leaning toward the pointer, one card expanding into its list of accounts and then collapsing back"><source src="assets/video/accounts.webm" type="video/webm"><source src="assets/video/accounts.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">01</span><span class="rc-group">Accounts</span></span><h3 class="rc-title">The wall of cards</h3><p class="rc-text">Seven levels of cards that open into their accounts.</p></figcaption>
+  </figure>
+</li>
+<li class="rc" role="group" aria-roledescription="slide" aria-label="2 of 14: Funds, deposits, jewellery" data-i="1" data-group="accounts" data-clip="portfolio">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/portfolio.jpg" width="960" height="540" aria-label="Mutual Funds, Shares, Recurring Deposits and Jewellery cards on Level 3 of the Accounts view, scrolled through"><source src="assets/video/portfolio.webm" type="video/webm"><source src="assets/video/portfolio.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">02</span><span class="rc-group">Accounts</span></span><h3 class="rc-title">Funds, deposits, jewellery</h3><p class="rc-text">Mutual Funds, Shares, Recurring Deposits and Jewellery each have their own card.</p></figcaption>
+  </figure>
+</li>
+<li class="rc" role="group" aria-roledescription="slide" aria-label="3 of 14: Net worth" data-i="2" data-group="accounts" data-clip="networth">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/networth.jpg" width="960" height="540" aria-label="The Net worth view where the hidden figures are revealed with the eye button, showing assets, debt and net worth above a time scrubber"><source src="assets/video/networth.webm" type="video/webm"><source src="assets/video/networth.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">03</span><span class="rc-group">Accounts</span></span><h3 class="rc-title">Net worth</h3><p class="rc-text">Assets minus debt, hidden until you press the eye.</p></figcaption>
+  </figure>
+</li>
+<li class="rc" role="group" aria-roledescription="slide" aria-label="4 of 14: Search as you type" data-i="3" data-group="transactions" data-clip="transactions">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/transactions.jpg" width="960" height="540" aria-label="The Transactions list being searched for the word cab and then salary, the list narrowing instantly with a running balance under each row"><source src="assets/video/transactions.webm" type="video/webm"><source src="assets/video/transactions.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">04</span><span class="rc-group">Transactions</span></span><h3 class="rc-title">Search as you type</h3><p class="rc-text">The whole list narrows instantly, with a running balance on every row.</p></figcaption>
+  </figure>
+</li>
+<li class="rc" role="group" aria-roledescription="slide" aria-label="5 of 14: Income, expense, transfer" data-i="4" data-group="transactions" data-clip="txnform">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/txnform.jpg" width="960" height="540" aria-label="The New transaction form switching between Income, Expense and Transfer"><source src="assets/video/txnform.webm" type="video/webm"><source src="assets/video/txnform.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">05</span><span class="rc-group">Transactions</span></span><h3 class="rc-title">Income, expense, transfer</h3><p class="rc-text">One form that keeps the date and amount when you switch kind.</p></figcaption>
+  </figure>
+</li>
+<li class="rc" role="group" aria-roledescription="slide" aria-label="6 of 14: Where it went" data-i="5" data-group="transactions" data-clip="stats">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/stats.jpg" width="960" height="540" aria-label="The Stats view where two donut rings, income by category and expenses by category, draw themselves in with shares and amounts below"><source src="assets/video/stats.webm" type="video/webm"><source src="assets/video/stats.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">06</span><span class="rc-group">Transactions</span></span><h3 class="rc-title">Where it went</h3><p class="rc-text">Income and spending by category, for any week, month or year.</p></figcaption>
+  </figure>
+</li>
+<li class="rc" role="group" aria-roledescription="slide" aria-label="7 of 14: The calendar" data-i="6" data-group="planning" data-clip="calendar">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/calendar.jpg" width="960" height="540" aria-label="The Calendar view switching between the normal month, the Expenses heatmap and the Income heatmap, then opening a day to list its transactions"><source src="assets/video/calendar.webm" type="video/webm"><source src="assets/video/calendar.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">07</span><span class="rc-group">Planning</span></span><h3 class="rc-title">The calendar</h3><p class="rc-text">Each day's income, spending, bills and reminders, with heatmaps.</p></figcaption>
+  </figure>
+</li>
+<li class="rc" role="group" aria-roledescription="slide" aria-label="8 of 14: Budgets" data-i="7" data-group="planning" data-clip="budgets">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/budgets.jpg" width="960" height="540" aria-label="The Budgets view with progress bars for All spending, Food and its sub categories, Shopping and Transport, coloured by how close each is to its limit"><source src="assets/video/budgets.webm" type="video/webm"><source src="assets/video/budgets.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">08</span><span class="rc-group">Planning</span></span><h3 class="rc-title">Budgets</h3><p class="rc-text">Monthly limits whose bars turn amber, then red.</p></figcaption>
+  </figure>
+</li>
+<li class="rc" role="group" aria-roledescription="slide" aria-label="9 of 14: Spending Review" data-i="8" data-group="planning" data-clip="review">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/review.jpg" width="960" height="540" aria-label="The Spending Review view showing the biggest expense of the month, transaction statistics and spending observations"><source src="assets/video/review.webm" type="video/webm"><source src="assets/video/review.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">09</span><span class="rc-group">Planning</span></span><h3 class="rc-title">Spending Review</h3><p class="rc-text">Your biggest expense and how this month compares with last.</p></figcaption>
+  </figure>
+</li>
+<li class="rc" role="group" aria-roledescription="slide" aria-label="10 of 14: Reminders" data-i="9" data-group="planning" data-clip="reminderview">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/reminderview.jpg" width="960" height="540" aria-label="The Reminders view listing ticked reminders grouped by month, with counts at the top"><source src="assets/video/reminderview.webm" type="video/webm"><source src="assets/video/reminderview.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">10</span><span class="rc-group">Planning</span></span><h3 class="rc-title">Reminders</h3><p class="rc-text">Finished reminders, grouped by the day they were done.</p></figcaption>
+  </figure>
+</li>
+<li class="rc" role="group" aria-roledescription="slide" aria-label="11 of 14: Export and backups" data-i="10" data-group="data" data-clip="dataexport">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/dataexport.jpg" width="960" height="540" aria-label="The Export to Excel password dialog, then the Backups dialog"><source src="assets/video/dataexport.webm" type="video/webm"><source src="assets/video/dataexport.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">11</span><span class="rc-group">Your data</span></span><h3 class="rc-title">Export and backups</h3><p class="rc-text">Export asks for your password again; backups are verified copies.</p></figcaption>
+  </figure>
+</li>
+<li class="rc" role="group" aria-roledescription="slide" aria-label="12 of 14: Its own login" data-i="11" data-group="data" data-clip="login">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/login.jpg" width="960" height="540" aria-label="The login page in the Snow theme, a tendril reaching toward the pointer near the Sign in button, then a password typed and the Calendar opening"><source src="assets/video/login.webm" type="video/webm"><source src="assets/video/login.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">12</span><span class="rc-group">Your data</span></span><h3 class="rc-title">Its own login</h3><p class="rc-text">One password, on a login page shown in the theme you used last.</p></figcaption>
+  </figure>
+</li>
+<li class="rc" role="group" aria-roledescription="slide" aria-label="13 of 14: Snow, Night, Fire" data-i="12" data-group="look" data-clip="themes">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/themes.jpg" width="960" height="540" aria-label="The dashboard switching from the Snow theme to Night, then Fire, then back to Snow, each as a circle growing from the menu item that was clicked"><source src="assets/video/themes.webm" type="video/webm"><source src="assets/video/themes.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">13</span><span class="rc-group">Look and feel</span></span><h3 class="rc-title">Snow, Night, Fire</h3><p class="rc-text">Switched from the menu, each as a circle growing from the click.</p></figcaption>
+  </figure>
+</li>
+<li class="rc" role="group" aria-roledescription="slide" aria-label="14 of 14: Buttons that notice you" data-i="13" data-group="look" data-clip="venom">
+  <figure class="rc-face">
+    <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1:8080</span></div>
+    <div class="rc-media"><video class="clip" muted playsinline preload="none" poster="assets/posters/venom.jpg" width="960" height="540" aria-label="The Save button of the transaction form growing tendrils toward the pointer"><source src="assets/video/venom.webm" type="video/webm"><source src="assets/video/venom.mp4" type="video/mp4"></video><span class="rc-prog" aria-hidden="true"><i></i></span></div>
+    <figcaption class="rc-cap"><span class="rc-meta"><span class="rc-n">14</span><span class="rc-group">Look and feel</span></span><h3 class="rc-title">Buttons that notice you</h3><p class="rc-text">Primary buttons grow tendrils toward the cursor as it comes near.</p></figcaption>
+  </figure>
+</li>
+        </ol>
+        <button type="button" class="rolo-btn rolo-arrow rolo-prev" aria-label="Previous clip"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+        <button type="button" class="rolo-btn rolo-arrow rolo-next" aria-label="Next clip"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+      <div class="rolo-bar">
+        <div class="rolo-status"><p class="rolo-count"><b class="rolo-cur">01</b><span aria-hidden="true"> / 14</span><span class="sr-only"> of 14</span> <span class="rolo-name"></span></p><div class="rolo-ticks" aria-hidden="true"><span class="rt-g" data-group="accounts"><i data-i="0"></i><i data-i="1"></i><i data-i="2"></i></span><span class="rt-g" data-group="transactions"><i data-i="3"></i><i data-i="4"></i><i data-i="5"></i></span><span class="rt-g" data-group="planning"><i data-i="6"></i><i data-i="7"></i><i data-i="8"></i><i data-i="9"></i></span><span class="rt-g" data-group="data"><i data-i="10"></i><i data-i="11"></i></span><span class="rt-g" data-group="look"><i data-i="12"></i><i data-i="13"></i></span></div></div>
+      </div>
+      <p class="rolo-help" id="rolo-help">Drag, swipe, or use the arrow keys. Home and End jump to the first and last clip. The clips advance by themselves until you touch the carousel.</p>
+    </div>
+<div class="xpanel" role="group" id="xp-accounts" data-group="accounts" aria-label="Accounts: what it does">
+  <div class="xlist">
+    <h3>Accounts<em>Every account on one wall.</em></h3>
+    <dl class="flist">
+      <div><dt>Levels and types</dt><dd>Seven levels group accounts of type Cash, Bank, Wallet, Investment, Property, Vehicle, Debt, Credit Card, Receivable, Jewellery and Other. Unsafe type changes are refused.</dd></div>
+      <div><dt>Setup wizard</dt><dd>On a blank database a first-run wizard creates your password and your accounts.</dd></div>
+      <div><dt>Credit cards</dt><dd>A limit, a due day and an optional statement day, a usage bar and a fold of billing cycles. The bill in Coming up is the last statement less payments since.</dd></div>
+      <div><dt>Debts and loans</dt><dd>A loan can be fixed with a monthly EMI or custom. Rows show repayment progress, EMIs to go and a Pay button, and a loan at zero shows as Closed.</dd></div>
+      <div><dt>Emergency Fund</dt><dd>A goal fund with a target by months or by amount and a planned monthly contribution, with a progress bar.</dd></div>
+      <div><dt>Goal funds and ring-fencing</dt><dd>When a goal fund reaches its target it can be ring-fenced, which blocks new money going out of it.</dd></div>
+      <div><dt>Foreign currencies</dt><dd>Accounts can hold USD, EUR, GBP or VND with per-day exchange rates. Reports count foreign income and spending in rupees at that day's rate.</dd></div>
+      <div><dt>Future Expenses Ledger</dt><dd>One account split into buckets, one per planned bill plus a Buffer. Fund it, move money between buckets and pay bills from them; history is never deleted.</dd></div>
+      <div><dt>Mutual Funds and Shares</dt><dd>Portfolio accounts with holdings, invested amount, current value, gain or loss, profit from sales, dividends and value-history graphs.</dd></div>
+      <div><dt>Recurring Deposits</dt><dd>Deposits with a term, monthly amount and rate, showing progress and expected maturity. They are closed, never deleted.</dd></div>
+      <div><dt>Jewellery</dt><dd>An item account whose balance is the cost of its items, bought, already owned or sold.</dd></div>
+      <div><dt>Receivables</dt><dd>Money people owe you, worked out from loans given, shared expenses, loans collected and write-offs.</dd></div>
+      <div><dt>Deactivate and reset</dt><dd>A deactivated account allows nothing. Reset balance writes one dated adjustment for the whole balance, with a required note.</dd></div>
+    </dl>
+  </div>
+</div>
+<div class="xpanel" role="group" id="xp-transactions" data-group="transactions" aria-label="Transactions: what it does" hidden>
+  <div class="xlist">
+    <h3>Transactions<em>One form, searchable history.</em></h3>
+    <dl class="flist">
+      <div><dt>Income, Expense, Transfer</dt><dd>One form with three buttons that keep the date and amount you typed when you switch.</dd></div>
+      <div><dt>Tags</dt><dd>Up to ten per transaction, suggested from the note, sub category and category, or set by hand.</dd></div>
+      <div><dt>Split with people</dt><dd>Share an expense so others owe their part. The expense keeps its full amount while reports count only your share.</dd></div>
+      <div><dt>Paid by someone else</dt><dd>An expense somebody else paid moves no balance and counts at your share; what you owe is netted against what they owe you.</dd></div>
+      <div><dt>Settle by balance</dt><dd>One window sets off what you owe each other, then records the remaining payment in the right direction.</dd></div>
+      <div><dt>Loans given and collected</dt><dd>Fixed categories tied to a person, feeding Receivables, with editable write-offs.</dd></div>
+      <div><dt>Paying loans and cards</dt><dd>A Pay button saves a Liability Payment, so balances and net worth follow with no special case.</dd></div>
+      <div><dt>Running balance</dt><dd>Every row shows the remaining balance of each account it touches, or remaining owed for a debt.</dd></div>
+    </dl>
+  </div>
+</div>
+<div class="xpanel" role="group" id="xp-planning" data-group="planning" aria-label="Planning: what it does" hidden>
+  <div class="xlist">
+    <h3>Planning<em>See what is coming, and what slipped.</em></h3>
+    <dl class="flist">
+      <div><dt>Coming up bar</dt><dd>Bills, your reminders, recurring items, budget alerts and what you finished recently, right under the title.</dd></div>
+      <div><dt>Reminders</dt><dd>Dated, tickable, movable and draggable, and repeating weekly, monthly or yearly with each day tickable on its own. A small burst celebrates a tick.</dd></div>
+      <div><dt>Notes and folders</dt><dd>A diary note per day plus general notes in folders such as Recipes, with automatic tag suggestions and search.</dd></div>
+      <div><dt>Sealed diary</dt><dd>Diary notes are encrypted with AES-256-GCM and hidden until you press Show. After a password reset they stay locked until the old password is set again, so nothing is lost.</dd></div>
+    </dl>
+  </div>
+</div>
+<div class="xpanel" role="group" id="xp-data" data-group="data" aria-label="Your data: what it does" hidden>
+  <div class="xlist">
+    <h3>Your data<em>Yours to keep, export and restore.</em></h3>
+    <dl class="flist">
+      <div><dt>Excel export</dt><dd>One workbook with a sheet per area and native charts, protected by asking for your password again.</dd></div>
+      <div><dt>Excel import</dt><dd>Loads an exported workbook into a new, empty database, with a check run that saves nothing and a progress bar.</dd></div>
+      <div><dt>Money Manager import</dt><dd>A script plans and applies an import from a Money Manager export, with review files you can edit first.</dd></div>
+      <div><dt>Backups</dt><dd>Compressed automatic backups, each verified by loading it into a scratch database and comparing hashes, with an optional second folder.</dd></div>
+      <div><dt>Restore and reset</dt><dd><code>--restore=FILE</code> puts a backup back; <code>--reset-password</code> removes the password without touching data.</dd></div>
+      <div><dt>Demo data</dt><dd>A script fills an empty database with five years of realistic data so you can try everything safely.</dd></div>
+    </dl>
+  </div>
+</div>
+<div class="xpanel" role="group" id="xp-look" data-group="look" aria-label="Look and feel: what it does" hidden>
+  <div class="xlist">
+    <h3>Look and feel<em>Three themes, quiet motion.</em></h3>
+    <dl class="flist">
+      <div><dt>Snow, Night, Fire</dt><dd>A glass light theme, a dark theme and a warm Charmander-inspired one, each with its own background and drifting effect: snowflakes, a comet shower, flames.</dd></div>
+      <div><dt>Venom buttons</dt><dd>Primary buttons are glossy and grow spring-driven tendrils that reach for the cursor when it comes near.</dd></div>
+      <div><dt>Hold to delete</dt><dd>Every delete is a press-and-hold of 1.5 seconds with a pour-fill animation, replacing the "Are you sure?" question.</dd></div>
+      <div><dt>Motion with manners</dt><dd>Gliding tab pill, tilting level cards, a mouse spotlight, counting figures. All of it turns off for reduced motion.</dd></div>
+      <div><dt>Accessible</dt><dd>Every control is labelled, dialogs trap focus, there are no browser alert boxes, and touch tablets get 44 pixel targets.</dd></div>
+    </dl>
+  </div>
+</div>
+
+    </div>
+  </div>
+</section>
+
+<section class="scene chapter" id="concepts" data-theme="night">
+  <canvas class="fx" aria-hidden="true"></canvas>
+  <div class="wrap glossary-wrap">
+    <h2 class="display">Six words <em>the app is built on.</em></h2>
+    <figure class="nwrise" data-nwrise aria-labelledby="nw-cap">
+      <div class="nw-frame">
+        <div class="nw-bar"><span class="nw-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="nw-title">Net worth</span><span class="nw-badge">Illustrative demo data</span></div>
+        <div class="nw-body">
+          <dl class="nw-sum">
+            <div class="nw-line nw-arow"><dt><svg class="nw-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Assets</dt><dd><span class="nw-n" data-count="2486400">₹24,86,400.00</span></dd></div>
+            <div class="nw-kid nw-kid-a"><dt>Bank accounts</dt><dd><span class="nw-n" data-count="621600">₹6,21,600.00</span></dd></div><div class="nw-kid nw-kid-a"><dt>Mutual funds</dt><dd><span class="nw-n" data-count="745920">₹7,45,920.00</span></dd></div><div class="nw-kid nw-kid-a"><dt>Shares</dt><dd><span class="nw-n" data-count="497280">₹4,97,280.00</span></dd></div><div class="nw-kid nw-kid-a"><dt>Recurring deposits</dt><dd><span class="nw-n" data-count="248640">₹2,48,640.00</span></dd></div><div class="nw-kid nw-kid-a"><dt>Emergency fund</dt><dd><span class="nw-n" data-count="372960">₹3,72,960.00</span></dd></div>
+            <div class="nw-line nw-debt nw-drow"><dt><svg class="nw-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="m4 2 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span aria-hidden="true">− </span>Debt</dt><dd><span class="nw-n" data-count="612000">₹6,12,000.00</span></dd></div>
+            <div class="nw-kid nw-kid-d nw-debt"><dt>Home loan</dt><dd><span class="nw-n" data-count="480000">₹4,80,000.00</span></dd></div><div class="nw-kid nw-kid-d nw-debt"><dt>Credit card</dt><dd><span class="nw-n" data-count="132000">₹1,32,000.00</span></dd></div>
+            <div class="nw-rule" aria-hidden="true"></div>
+            <div class="nw-total"><dt>Net worth</dt><dd><span class="nw-n" data-count="1874400">₹18,74,400.00</span></dd></div>
+            <div class="nw-line nw-recv"><dt>Receivables <small>(not counted)</small></dt><dd>₹45,000.00</dd></div>
+          </dl>
+          <div class="nw-graph">
+            <svg viewBox="0 0 560 230" role="img" aria-label="Illustrative graph over 36 months. Net worth rises from about ₹12.9 lakh to ₹18.7 lakh with a dip during 2025. Assets rise to ₹24.9 lakh while debt falls from ₹9.2 lakh to ₹6.1 lakh.">
+              <g class="nw-grid"><line x1="52" x2="548" y1="200.0" y2="200.0"/><text x="44" y="204.0" text-anchor="end">₹5L</text><line x1="52" x2="548" y1="155.2" y2="155.2"/><text x="44" y="159.2" text-anchor="end">₹10L</text><line x1="52" x2="548" y1="110.5" y2="110.5"/><text x="44" y="114.5" text-anchor="end">₹15L</text><line x1="52" x2="548" y1="65.7" y2="65.7"/><text x="44" y="69.7" text-anchor="end">₹20L</text><line x1="52" x2="548" y1="21.0" y2="21.0"/><text x="44" y="25.0" text-anchor="end">₹25L</text><text x="52.0" y="222" text-anchor="start">Dec 2023</text><text x="217.3" y="222" text-anchor="middle">Dec 2024</text><text x="382.7" y="222" text-anchor="middle">Dec 2025</text><text x="548.0" y="222" text-anchor="end">Dec 2026</text></g>
+              <path class="nw-area" d="M52.0 129.3L65.8 124.5L79.6 123.0L93.3 123.6L107.1 123.0L120.9 120.6L134.7 119.0L148.4 120.2L162.2 121.8L176.0 120.3L189.8 115.8L203.6 112.0L217.3 110.8L231.1 110.2L244.9 109.3L258.7 108.5L272.4 109.0L286.2 108.9L300.0 108.3L313.8 104.8L327.6 101.4L341.3 99.4L355.1 99.1L368.9 97.6L382.7 93.2L396.4 88.7L410.2 87.5L424.0 89.0L437.8 89.7L451.6 87.8L465.3 85.7L479.1 85.8L492.9 86.7L506.7 84.8L520.4 79.8L534.2 75.4L548.0 77.0L548.0 200.0L52.0 200.0Z"/>
+              <path class="nw-assets" d="M52.0 46.9L65.8 42.9L79.6 42.1L93.3 43.5L107.1 43.7L120.9 42.0L134.7 41.2L148.4 43.2L162.2 45.6L176.0 44.8L189.8 41.1L203.6 38.0L217.3 37.6L231.1 37.8L244.9 37.6L258.7 37.6L272.4 38.9L286.2 39.5L300.0 39.7L313.8 37.0L327.6 34.4L341.3 33.1L355.1 33.6L368.9 32.9L382.7 29.3L396.4 25.5L410.2 25.0L424.0 27.3L437.8 28.8L451.6 27.6L465.3 26.3L479.1 27.2L492.9 28.8L506.7 27.7L520.4 23.5L534.2 19.8L548.0 22.2" pathLength="1"/>
+              <path class="nw-net" d="M52.0 129.3L65.8 124.5L79.6 123.0L93.3 123.6L107.1 123.0L120.9 120.6L134.7 119.0L148.4 120.2L162.2 121.8L176.0 120.3L189.8 115.8L203.6 112.0L217.3 110.8L231.1 110.2L244.9 109.3L258.7 108.5L272.4 109.0L286.2 108.9L300.0 108.3L313.8 104.8L327.6 101.4L341.3 99.4L355.1 99.1L368.9 97.6L382.7 93.2L396.4 88.7L410.2 87.5L424.0 89.0L437.8 89.7L451.6 87.8L465.3 85.7L479.1 85.8L492.9 86.7L506.7 84.8L520.4 79.8L534.2 75.4L548.0 77.0" pathLength="1"/>
+              <circle class="nw-dot" cx="548.0" cy="77.0" r="4.5"/>
+            </svg>
+            <p class="nw-key" aria-hidden="true"><span class="k-net">Net worth</span><span class="k-assets">Assets</span></p>
+          </div>
+          <div class="nw-alloc">
+            <svg class="nw-ring" viewBox="0 0 120 120" role="img" aria-label="Where the assets are: bank accounts 25%, mutual funds 30%, shares 20%, recurring deposits 10%, emergency fund 15%."><g transform="rotate(-90 60 60)"><circle class="nw-track" cx="60" cy="60" r="40"/><circle class="nw-seg s0" cx="60" cy="60" r="40" pathLength="251.33" stroke-dasharray="60.83 190.50" stroke-dashoffset="0.00"/><circle class="nw-seg s1" cx="60" cy="60" r="40" pathLength="251.33" stroke-dasharray="73.40 177.93" stroke-dashoffset="-62.83"/><circle class="nw-seg s2" cx="60" cy="60" r="40" pathLength="251.33" stroke-dasharray="48.27 203.06" stroke-dashoffset="-138.23"/><circle class="nw-seg s3" cx="60" cy="60" r="40" pathLength="251.33" stroke-dasharray="23.13 228.19" stroke-dashoffset="-188.50"/><circle class="nw-seg s4" cx="60" cy="60" r="40" pathLength="251.33" stroke-dasharray="35.70 215.63" stroke-dashoffset="-213.63"/></g><text x="60" y="57" text-anchor="middle" class="nw-ring-a">Assets</text><text x="60" y="71" text-anchor="middle" class="nw-ring-b">₹24,86,400</text></svg>
+            <ul class="nw-legend"><li><i class="sw s0"></i><span class="lg-n">Bank accounts</span><span class="lg-v">₹6,21,600</span><span class="lg-p">25%</span></li><li><i class="sw s1"></i><span class="lg-n">Mutual funds</span><span class="lg-v">₹7,45,920</span><span class="lg-p">30%</span></li><li><i class="sw s2"></i><span class="lg-n">Shares</span><span class="lg-v">₹4,97,280</span><span class="lg-p">20%</span></li><li><i class="sw s3"></i><span class="lg-n">Recurring deposits</span><span class="lg-v">₹2,48,640</span><span class="lg-p">10%</span></li><li><i class="sw s4"></i><span class="lg-n">Emergency fund</span><span class="lg-v">₹3,72,960</span><span class="lg-p">15%</span></li></ul>
+          </div>
+        </div>
+      </div>
+      <figcaption id="nw-cap">Net worth is assets minus debt, worked out from your own history and never stored. As on the real Net worth page, Assets and Debt open into their accounts, the graph is the month-end history and the ring shows where the assets are. The figures here are made up to show the layout; receivables are shown but not counted.</figcaption>
+    </figure>
+    <dl class="glossary">
+<div class="term"><dt>Account</dt><dd>A place where money sits or a debt is owed: cash, a bank account, a wallet, an investment, a loan, a card.</dd></div>
+<div class="term"><dt>Transaction</dt><dd>A dated record of money moving: an expense, an income or a transfer, with a category and optional tags, note and split.</dd></div>
+<div class="term"><dt>Calculated balance</dt><dd>Balances are never stored. A balance is the opening balance plus money in minus money out; for a debt it is the amount owed.</dd></div>
+<div class="term"><dt>Net worth</dt><dd>Assets minus debt. Receivables are shown but not counted.</dd></div>
+<div class="term"><dt>Category</dt><dd>The label on an income or expense, with sub categories. A few are fixed and protected, such as Loans Given and Liability Payments.</dd></div>
+<div class="term"><dt>Borrower</dt><dd>Someone on your shared people list, used for loans, split expenses and bills somebody else paid.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="scene chapter" id="setup" data-theme="fire" style="--from:#0A0D13">
+  <canvas class="fx" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h2 class="display">One command to install. <em>One icon to open.</em></h2>
+    <p class="intro">Pick your system. The installer downloads the right build from the latest release, checks its checksum and sets everything up. No Java and no build.</p>
+
+    <div class="os" data-os>
+      <div class="os-tabs" role="tablist" aria-label="Your system">
+        <button type="button" role="tab" id="tab-mac" aria-controls="os-mac" aria-selected="true" data-os="mac">macOS</button>
+        <button type="button" role="tab" id="tab-linux" aria-controls="os-linux" aria-selected="false" data-os="linux" tabindex="-1">Linux</button>
+        <button type="button" role="tab" id="tab-win" aria-controls="os-win" aria-selected="false" data-os="win" tabindex="-1">Windows</button>
+      </div>
+
+      <div class="os-panel" role="tabpanel" id="os-mac" aria-labelledby="tab-mac">
+        <ol class="steps">
+          <li><span class="step-n">1</span><div class="step-body"><h3>Install</h3>
+            <div class="code tty term-typed" data-os="mac"><div class="term-bar"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" aria-hidden="true">Terminal — zsh</span><button type="button" class="copy-btn">Copy</button></div><pre><code>curl -fsSL https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashboard/main/scripts/install.sh | sh</code></pre><div class="term-out" aria-hidden="true"><span class="to">Downloading ...</span><span class="to">Checksum OK.</span><span class="to"></span><span class="to">Installed. Start it with:  financial-dashboard</span><span class="to">It opens http://localhost:8080/ ; on the first run it asks you to set a password.</span></div></div>
+            <p>Open Terminal and paste it. It installs into <code>~/.financial-dashboard</code>, adds a <code>financial-dashboard</code> command, and puts a <b>Financial Dashboard</b> app with its icon on your Desktop. Apple silicon Macs only (M1 or newer).</p></div></li>
+          <li><span class="step-n">2</span><div class="step-body"><h3>Open it</h3>
+            <p class="plain">Double-click the <b>Financial Dashboard</b> icon on your Desktop. It opens Terminal, starts the app and opens your browser. Or, from any Terminal:</p>
+            <div class="code tty" data-os="mac"><div class="term-bar"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" aria-hidden="true">Terminal — zsh</span><button type="button" class="copy-btn">Copy</button></div><pre><code>financial-dashboard</code></pre></div></div></li>
+          <li><span class="step-n">3</span><div class="step-body"><h3>Make your password</h3>
+            <p class="plain">The first run asks you to choose a password and create your first accounts. The dashboard is at <code>http://localhost:8080/</code>.</p></div></li>
+        </ol>
+      </div>
+
+      <div class="os-panel" role="tabpanel" id="os-linux" aria-labelledby="tab-linux" hidden>
+        <ol class="steps">
+          <li><span class="step-n">1</span><div class="step-body"><h3>Install</h3>
+            <div class="code tty term-typed" data-os="linux"><div class="term-bar"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" aria-hidden="true">Terminal — sh</span><button type="button" class="copy-btn">Copy</button></div><pre><code>curl -fsSL https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashboard/main/scripts/install.sh | sh</code></pre><div class="term-out" aria-hidden="true"><span class="to">Downloading ...</span><span class="to">Checksum OK.</span><span class="to"></span><span class="to">Installed. Start it with:  financial-dashboard</span><span class="to">It opens http://localhost:8080/ ; on the first run it asks you to set a password.</span></div></div>
+            <p>Paste it into a terminal. It installs into <code>~/.financial-dashboard</code> and links a <code>financial-dashboard</code> command into <code>~/.local/bin</code>. Builds for Intel or AMD (x64) and ARM (arm64), such as a Raspberry Pi 4 or 5. There is no desktop icon on Linux.</p></div></li>
+          <li><span class="step-n">2</span><div class="step-body"><h3>Start it</h3>
+            <div class="code tty" data-os="linux"><div class="term-bar"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" aria-hidden="true">Terminal — sh</span><button type="button" class="copy-btn">Copy</button></div><pre><code>financial-dashboard</code></pre></div>
+            <p>If the command is not found, add <code>~/.local/bin</code> to your PATH and open a new terminal.</p></div></li>
+          <li><span class="step-n">3</span><div class="step-body"><h3>Make your password</h3>
+            <p class="plain">Open <code>http://localhost:8080/</code>. The first run asks you to choose a password and create your first accounts.</p></div></li>
+        </ol>
+      </div>
+
+      <div class="os-panel" role="tabpanel" id="os-win" aria-labelledby="tab-win" hidden>
+        <ol class="steps">
+          <li><span class="step-n">1</span><div class="step-body"><h3>Install</h3>
+            <div class="code tty term-typed" data-os="win"><div class="term-bar"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" aria-hidden="true">Windows PowerShell</span><button type="button" class="copy-btn">Copy</button></div><pre><code>irm https://raw.githubusercontent.com/vinaykumar-pulipyata/FinancialDashboard/main/scripts/install.ps1 | iex</code></pre><div class="term-out" aria-hidden="true"><span class="to">Downloading ...</span><span class="to">Checksum OK.</span><span class="to"></span><span class="to">Installed. Start it with:  financial-dashboard</span><span class="to">It opens http://localhost:8080/ ; on the first run it asks you to set a password.</span></div></div>
+            <p>Open PowerShell and paste it. It installs into <code>%LOCALAPPDATA%\FinancialDashboard</code>, adds the folder to your PATH, and puts a <b>Financial Dashboard</b> shortcut with its icon on your Desktop and in the Start menu. 64-bit Windows.</p></div></li>
+          <li><span class="step-n">2</span><div class="step-body"><h3>Open it</h3>
+            <p class="plain">Double-click the <b>Financial Dashboard</b> shortcut, or run this in a new PowerShell. If SmartScreen says "Windows protected your PC", choose More info, then Run anyway: the build is not signed.</p>
+            <div class="code tty" data-os="win"><div class="term-bar"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="term-title" aria-hidden="true">Windows PowerShell</span><button type="button" class="copy-btn">Copy</button></div><pre><code>financial-dashboard</code></pre></div></div></li>
+          <li><span class="step-n">3</span><div class="step-body"><h3>Make your password</h3>
+            <p class="plain">The first run asks you to choose a password and create your first accounts. The dashboard is at <code>http://localhost:8080/</code>.</p></div></li>
+        </ol>
+      </div>
+    </div>
+
+    <dl class="notes" aria-label="What the installer does">
+      <div><dt>Your data</dt><dd>Stays in the install folder: <code>data</code>, <code>backups</code>, <code>logs</code>.</dd></div>
+      <div><dt>Updating</dt><dd>Run the install command again. Your data is never replaced.</dd></div>
+      <div><dt>No desktop icon?</dt><dd>Set <code>FINANCIAL_DASHBOARD_NO_SHORTCUT=1</code> before installing.</dd></div>
+      <div><dt>Uninstall</dt><dd>Add <code>--uninstall</code> after <code>sh -s --</code>. Your data is kept.</dd></div>
+    </dl>
+
+
+    <details class="source">
+      <summary>Prefer to build from the source?</summary>
+      <div class="source-body">
+      <p class="section-lead">From the project folder. It needs Java 17 and the bundled Gradle wrapper, nothing else.</p>
+      <ol class="steps">
+    <li>
+      <span class="step-n">1</span>
+      <div class="step-body">
+        <h3>Check your tools</h3>
+        <div class="code"><pre><code>scripts/check-setup.sh</code></pre><button type="button" class="copy-btn">Copy</button></div>
+        <p>Read-only. It lists JDK 17, the Gradle wrapper and the optional Node, Python 3 and Caddy, with the Homebrew line for anything missing.</p>
+      </div>
+    </li>
+    <li>
+      <span class="step-n">2</span>
+      <div class="step-body">
+        <h3>Start the app</h3>
+        <div class="code"><pre><code>scripts/financial-dashboard.sh</code></pre><button type="button" class="copy-btn">Copy</button></div>
+        <p>Open <code>http://finance.localhost:8080/</code>. On a blank database a first-run wizard creates your password and your first accounts.</p>
+      </div>
+    </li>
+    <li>
+      <span class="step-n">3</span>
+      <div class="step-body">
+        <h3>Or look around with demo data</h3>
+        <div class="code"><pre><code>scripts/financial-dashboard.sh demo
+python3 scripts/load-demo-data.py</code></pre><button type="button" class="copy-btn">Copy</button></div>
+        <p>Run the second line in another terminal. The demo uses its own database, <code>./data/demo</code>, with backups in <code>./backups-demo</code>, so real data is never touched.</p>
+      </div>
+    </li>
+  </ol>
+
+  <div class="run-grid">
+    <figure><figcaption>Run the tests</figcaption><div class="code"><pre><code>./gradlew test
+node --test src/test/js/*.test.js</code></pre><button type="button" class="copy-btn">Copy</button></div><p>The Java and JavaScript suites, plus a coverage report.</p></figure>
+    <figure><figcaption>Restore a backup</figcaption><div class="code"><pre><code>scripts/financial-dashboard.sh --restore=FILE</code></pre><button type="button" class="copy-btn">Copy</button></div><p>Puts a backup back before the database opens. The old file is moved aside, never deleted.</p></figure>
+    <figure><figcaption>Forgot the password?</figcaption><div class="code"><pre><code>scripts/financial-dashboard.sh --reset-password</code></pre><button type="button" class="copy-btn">Copy</button></div><p>Removes the password only. Data and sealed notes stay as they are.</p></figure>
+  </div>
+    </div>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot scene" id="resources" data-theme="fire">
+  <div class="wrap">
+    <p class="philosophy">Your financial life belongs to you. <em>Your data stays with you.</em></p>
+    <div class="foot-row">
+      <p><b>Financial Dashboard</b> is a private personal finance app. Every screen on this page shows generated demo data, never real records.</p>
+      <p class="small links"><a href="https://github.com/vinaykumar-pulipyata/FinancialDashboard">Source</a> <a href="https://github.com/vinaykumar-pulipyata/FinancialDashboard/releases">Releases</a></p>
+      <p class="small">Type: Geist, Geist Mono and Instrument Serif, SIL Open Font License (<a href="assets/fonts/LICENSE-Geist.txt">Geist</a>, <a href="assets/fonts/LICENSE-InstrumentSerif.txt">Instrument Serif</a>).</p>
+    </div>
+  </div>
+</footer>
+
+<script src="js/site.js"></script>
+<script src="js/fx.js"></script>
+</body>
+</html>

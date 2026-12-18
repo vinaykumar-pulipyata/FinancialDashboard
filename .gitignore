@@ -65,6 +65,7 @@ __pycache__/
 
 # Installed AI skills (impeccable, ui-ux-pro-max, frontend-design, ...)
 .claude/skills/
+.agents/
 skills-lock.json
 .github/hooks/impeccable.json
 
@@ -87,3 +88,8 @@ CLAUDE.md
 CLAUDE.md
 !src/main/resources/static/fonts/LICENSE.txt
 !src/main/resources/static/icons/LICENSE.txt
+
+# Website (web/): generated or working files that do not belong in the repository
+web/brag-output/
+web/tools/.shots/
+web/tools/.tmp/
