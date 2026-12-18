@@ -230,9 +230,11 @@ function dayLabel(iso, money, extras) {
 }
 
 /* A heatmap day: an accessible label with its figures and level (colour is never the only sign), and the tooltip on hover, focus and tap. */
-function describeHeatDay(cell, heatDay, iso) {
+/* The spoken label and the tooltip of one day's cell, from the words the mode on show worked out for it (`wordsFor(dateLabel)` gives
+   { title, lines }). The same for every mode, so the cell behaves the same whatever it is showing. */
+function describeDay(cell, iso, wordsFor) {
     const label = new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
-    const text = heatText(heatDay, calMode, label);
+    const text = wordsFor(label);
     const tip = { value: text.lines[0], name: text.title, notes: text.lines.slice(1) };
     cell.setAttribute("aria-label", `${text.title}. ${text.lines.join(". ")}`);
     cell.addEventListener("pointermove", e => showTooltip(tip, e.clientX, e.clientY));
@@ -240,6 +242,10 @@ function describeHeatDay(cell, heatDay, iso) {
     cell.addEventListener("focus", () => showTooltipAt(cell, tip));
     cell.addEventListener("blur", hideTooltip);
     cell.addEventListener("click", () => showTooltipAt(cell, tip));   // a tap has no hover
+}
+
+function describeHeatDay(cell, heatDay, iso) {
+    describeDay(cell, iso, label => heatText(heatDay, calMode, label));
 }
 
 /* A row of small dots, one per account the day used (the most used first), then "+n" for the rest. */
@@ -252,15 +258,7 @@ function accountDots(day) {
 
 /* An accounts-heatmap day: the accessible label and the tooltip name the accounts and their transaction counts. */
 function describeAccountsDay(cell, day, iso) {
-    const label = new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
-    const text = accountsText(day, label);
-    const tip = { value: text.lines[0], name: text.title, notes: text.lines.slice(1) };
-    cell.setAttribute("aria-label", `${text.title}. ${text.lines.join(". ")}`);
-    cell.addEventListener("pointermove", e => showTooltip(tip, e.clientX, e.clientY));
-    cell.addEventListener("pointerleave", hideTooltip);
-    cell.addEventListener("focus", () => showTooltipAt(cell, tip));
-    cell.addEventListener("blur", hideTooltip);
-    cell.addEventListener("click", () => showTooltipAt(cell, tip));
+    describeDay(cell, iso, label => accountsText(day, label));
 }
 
 /* The figures above the grid for the mode on show, and what each level is called (the legend). Hidden in the plain calendar. */

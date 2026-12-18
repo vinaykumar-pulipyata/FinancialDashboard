@@ -15,7 +15,7 @@ export function clientLog(level, event, detail = "") {
     clientLogsSent++;
     try {
         api("/api/client-log", { method: "POST", body: { level, event, detail: String(detail) } }).catch(() => {});   // a failed log line is not worth a message
-    } catch (e) { /* logging must never break the page */ }
+    } catch { /* logging must never break the page */ }
 }
 
 /* What may be logged about an error: its kind, where it happened (function and line, never data), and its message only

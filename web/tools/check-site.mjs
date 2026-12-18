@@ -18,7 +18,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), ".."), shots = res
 mkdirSync(shots, { recursive: true });
 const [mode = "layout", arg = "1440x900"] = process.argv.slice(2);
 const watchdog = setTimeout(() => { console.log("FAIL timeout: this part took more than 90 seconds"); process.exit(2); }, 90000);
-const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mp4": "video/mp4", ".webm": "video/webm", ".jpg": "image/jpeg", ".woff2": "font/woff2", ".txt": "text/plain" };
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".mp4": "video/mp4", ".webm": "video/webm", ".webp": "image/webp", ".woff2": "font/woff2", ".txt": "text/plain" };
 const url = "http://site.test/";
 let failures = 0; const fail = msg => { failures++; console.log("  FAIL " + msg); }; const ok = msg => console.log("  ok   " + msg);
 const finish = async browser => { if (browser) await browser.close(); clearTimeout(watchdog); console.log(failures ? `${failures} FAIL` : "PASS"); process.exit(failures ? 1 : 0); };
@@ -46,7 +46,7 @@ if (mode === "files") {
     let bytes = 0;
     for (const c of clips) {
         for (const ext of [".webm", ".mp4"]) { if (!existsSync(resolve(root, c + ext))) fail("missing " + c + ext); else { const size = statSync(resolve(root, c + ext)).size; bytes += size; if (size > 1.5 * 1048576) fail(`${c}${ext} is ${(size / 1048576).toFixed(1)} MB`); } }
-        const poster = c.replace("video/", "posters/") + ".jpg"; if (!existsSync(resolve(root, poster))) fail("no poster for " + c);
+        const poster = c.replace("video/", "posters/") + ".webp"; if (!existsSync(resolve(root, poster))) fail("no poster for " + c);
     }
     ok(`${refs.length} references, ${clips.length} clips, ${(bytes / 1048576).toFixed(1)} MB of video (both formats)`);
     await finish();

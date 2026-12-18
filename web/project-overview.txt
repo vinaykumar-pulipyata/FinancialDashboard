@@ -1,0 +1,573 @@
+==============================================================================
+FINANCIAL DASHBOARD
+A private personal finance app that runs on your own computer
+==============================================================================
+
+
+1. WHAT THIS PROJECT IS
+------------------------------------------------------------------------------
+
+1.1 Definition
+    Financial Dashboard is a single-user personal finance application. It
+    tracks accounts, income, expenses, loans, investments, budgets, notes and
+    reminders in one place, in Indian rupees (INR), with a few foreign
+    currencies supported on individual accounts.
+
+1.2 Who it is for
+    One person. There is one login (user name "admin") and one password. It
+    is not a multi-user or cloud product.
+
+1.3 Where your data lives
+    Everything is stored in a file database (H2) on your own computer, in
+    ./data/financialdb, with automatic backups in ./backups. Nothing is sent
+    to a cloud service. The server listens only on 127.0.0.1.
+
+1.4 How it is built
+    - Back end: Spring Boot 4.1.1 (Spring Framework 7) on Java 17, with JPA
+      (Hibernate) and Flyway database migrations.
+    - Front end: plain HTML, CSS and JavaScript (ES modules), with no build
+      step and no framework, served from src/main/resources/static.
+    - Database: file-based H2, schema created by Flyway migrations.
+    - Tests: about 560 Java tests and 750 JavaScript tests (JUnit 6 and
+      Node's built-in test runner), plus a JaCoCo coverage report.
+    - Releases: native executables (GraalVM) for Linux x64, Linux arm64,
+      macOS arm64 and Windows, built by GitHub Actions on a version tag.
+
+
+2. CORE CONCEPTS
+------------------------------------------------------------------------------
+
+2.1 Account
+    A place where money sits or a debt is owed: cash, a bank account, a
+    wallet, an investment, property, a vehicle, a loan, a credit card and so
+    on. Accounts are grouped into seven levels (Liquid money, Goals,
+    Investments, Fixed assets, Money owed to you, Liabilities, Other).
+
+2.2 Transaction
+    A dated record of money moving: an Expense, an Income, or a Transfer
+    between two accounts. Every transaction has a category, optional note,
+    optional tags and optional split with other people.
+
+2.3 Calculated balance
+    Balances are never stored. A balance is always worked out as the opening
+    balance plus money in minus money out. For a debt or credit card the
+    balance is the amount owed.
+
+2.4 Net worth
+    Assets minus Debt. Receivables (money people owe you) are shown but not
+    counted in net worth.
+
+2.5 Category and sub category
+    The label on an income or expense (for example Food > Dining out).
+    Some categories are fixed and protected, such as Loans Given, Loans
+    Collected, Liability Payments and Balance Adjustment.
+
+2.6 Borrower (person)
+    Someone on the shared people list. Used for loans you give, expenses
+    you split, and bills somebody else paid for you.
+
+2.7 Wallet-style special accounts
+    Some accounts are managed by their own feature and are walled off from
+    ordinary transactions: the Future Expenses Ledger, Mutual Funds, Shares,
+    Recurring Deposits, Jewellery and the Receivables account.
+
+
+3. VIEWS (THE MAIN SCREENS)
+------------------------------------------------------------------------------
+The dashboard is one page with a "view card" that flips between faces. Seven
+tabs choose the view, and two more live in the side menu.
+
+3.1 Calendar
+    A month grid showing each day's income, expenses, bills due, reminders
+    and notes. Clicking a day lists its transactions. Four display modes
+    recolour the grid: Calendar (normal), Expenses heatmap, Income heatmap
+    and Accounts. Reminders can be dragged from one day to another.
+
+3.2 Transactions
+    The full list with search (words, category, account, minimum and maximum
+    amount), kind filters, a tag bar, paging, a running balance under each
+    row, and CSV export. Search runs entirely in the browser.
+
+3.3 Budgets
+    Monthly spending limits per category (or on all spending). Shows how
+    much of each limit is used, with states ok, close (80 percent and up)
+    and over (above 100 percent). Categories with their sub categories fold
+    together.
+
+3.4 Spending Review
+    A monthly read-out: your biggest expense, statistics for the month, and
+    observations such as "spending increased", "spending decreased" and
+    frequent small expenses. Worked out in the browser.
+
+3.5 Stats
+    Charts of spending and income: donut rings by category with drill-down,
+    and a category line graph. It has its own period buttons: Weekly,
+    Monthly, Annually and Period.
+
+3.6 Accounts
+    A wall of coloured level tiles, one per level, with total and account
+    count. Clicking a tile expands it into the cards and rows of that
+    level. The tiles lean towards the mouse and expand rather than flip.
+
+3.7 Net worth
+    A graph of net worth over time (1 year, 3 years, 5 years or all), the
+    sum Assets minus Debt, a fold-out of assets by kind, and a "Where your
+    assets are" allocation ring on the back of the graph. Figures start
+    hidden and are shown with an eye button.
+
+3.8 Reminders (side menu, Organiser)
+    All your own reminders, with ticked ones grouped by the day they were
+    done.
+
+3.9 Notes (side menu, Organiser)
+    A diary and general notes with folders, tags and search.
+
+3.10 Categories (side menu)
+    Add, rename, deactivate and delete categories, with a count of how many
+    transactions use each one.
+
+
+4. ACCOUNT FEATURES
+------------------------------------------------------------------------------
+
+4.1 Account levels and types
+    Seven levels group accounts. Types include Cash, Bank, Wallet,
+    Investment, Property, Vehicle, Debt, Credit Card, Receivable, Jewellery
+    and Other. Rules stop unsafe changes, for example switching between an
+    asset and a liability.
+
+4.2 First-run setup wizard
+    On a blank database a wizard creates the first password and accounts.
+    The same batch endpoint serves the per-level "Add account" popup.
+
+4.3 Credit cards
+    A card has a limit, a due day and an optional statement day. Its row
+    shows a usage bar and a fold with billing cycles you can page through.
+    The bill shown in Coming up is the amount owed on the last statement
+    less payments since.
+
+4.4 Debts and loans
+    A debt can be a fixed loan with a monthly EMI or a custom one. Its row
+    shows a repayment bar, EMIs to go and a Transactions fold. A loan at
+    zero is shown as Closed. A Pay button saves a Liability Payment.
+
+4.5 Vehicles
+    A vehicle account records a value and when the value was last set.
+
+4.6 Emergency Fund
+    A goal fund with a target by months or by amount, monthly essential
+    expenses and a planned monthly contribution, with a progress bar.
+
+4.7 Goal funds and ring-fencing
+    A goal fund has a target. Once the target is reached it can be
+    ring-fenced, which blocks new outflows from it.
+
+4.8 Foreign currency accounts
+    INR is the base. Bank, cash, wallet, investment, property, vehicle and
+    other accounts can hold USD, EUR, GBP or VND. Exchange rates are saved
+    per day. Transfers between currencies carry the received amount.
+    Reports count foreign income and expenses in rupees at that day's rate.
+
+4.9 Deactivate, activate and reset balance
+    A deactivated account allows nothing until activated. Reset balance
+    writes one dated Balance Adjustment transaction for the whole balance,
+    with a required note.
+
+4.10 Future Expenses Ledger
+    A walled-off account split into buckets, one per planned bill, plus a
+    default Buffer. You fund the Ledger, move money between buckets and pay
+    bills from them. Buckets are made from history entries so nothing is
+    ever deleted, and they always add up to the Ledger balance.
+
+4.11 Mutual Funds and Shares
+    A portfolio account per kind holding individual holdings. It tracks
+    invested amount, current value, gain or loss in percent, profit from
+    sales and dividends. Invest and Withdraw are dated transfers. Value
+    history feeds Stats line graphs and an Allocation view.
+
+4.12 Recurring Deposits
+    A card of deposits with start date, term, monthly amount and yearly
+    rate. Shows progress, months elapsed, maturity date and expected
+    maturity. A deposit is closed, never deleted, so history stays.
+
+4.13 Jewellery
+    A walled-off account whose balance is the cost of its items. Items can
+    be bought from a bank or cash account or already owned, and sold.
+
+4.14 Receivables
+    Money people owe you. The balance is derived: opening total plus loans
+    given plus shared expenses, less loans collected and write-offs.
+
+
+5. TRANSACTION FEATURES
+------------------------------------------------------------------------------
+
+5.1 Income, Expense and Transfer form
+    One form with Income, Expense and Transfer buttons that keep the date
+    and amount typed when you switch.
+
+5.2 Tags
+    Up to ten tags per transaction, suggested automatically from the note,
+    description, sub category and category, or set by hand.
+
+5.3 Split expenses with people
+    An expense can be split so other people owe their share. The expense
+    keeps its full amount, reports count only your own share, and the
+    shares add to what the person owes you. Settling saves a Loans
+    Collected income and marks the shares cleared.
+
+5.4 Expenses paid by somebody else
+    An expense a person paid for you moves no balance and counts at your
+    share. What you owe them is netted against what they owe you in the
+    Receivables balance.
+
+5.5 Settle by balance
+    One Settle window sets off what you owe each other, then records the
+    remaining payment in the right direction.
+
+5.6 Loans given and collected
+    Fixed categories that need a person. They feed Receivables and write-
+    offs, which can be edited or removed.
+
+5.7 Paying loans and cards
+    An expense into a liability account in the Liability Payments category.
+    Balances and net worth follow with no special case.
+
+5.8 Running balance
+    Each transaction row shows the remaining balance of every account it
+    touches, or remaining owed for debts.
+
+
+6. PLANNING AND REMINDING FEATURES
+------------------------------------------------------------------------------
+
+6.1 Coming up bar
+    Panels at the top: Bills (cards and Ledger), Reminders, Recurring,
+    Budgets alerts and Done recently.
+
+6.2 Reminders
+    Dated reminders you can tick, move or drag. A reminder can repeat
+    weekly, monthly or yearly, and each repeated day can be ticked on its
+    own. A small particle burst celebrates a ticked reminder.
+
+6.3 Notes
+    A diary note per day, and general notes in folders such as Recipes.
+    Tags are suggested automatically. Notes are searchable and shown on the
+    Calendar.
+
+6.4 Sealed diary
+    Diary notes are encrypted with AES-256-GCM using a data key wrapped by
+    your password. They are hidden on screen until you press Show. After a
+    password reset they stay locked until the old password is set again,
+    so nothing is ever deleted.
+
+
+7. DATA FEATURES
+------------------------------------------------------------------------------
+
+7.1 Excel export
+    One workbook with a sheet per area (accounts, transactions, loans,
+    categories, budgets, notes, reminders, Ledger, portfolios and more) and
+    native charts. It asks for your password again.
+
+7.2 Excel import
+    Loads an exported workbook into a new, empty database. A check run can
+    be done first that saves nothing, and a progress bar shows the real
+    run.
+
+7.3 Money Manager import
+    A Python script that plans and applies an import from a Money Manager
+    app export, with review files you can edit before applying.
+
+7.4 Backups
+    Automatic compressed backups verified by loading them into a scratch
+    database and comparing per-table hashes. A second folder (iCloud,
+    Dropbox, USB) can be set. A warning bar shows while backups are only on
+    this computer.
+
+7.5 Restore and password reset
+    Start-up flags: --restore=FILE puts a backup back, and --reset-password
+    removes the saved password without touching data.
+
+7.6 Demo data
+    A script that fills an empty database with five years of realistic demo
+    data through the API, so the app can be tried safely.
+
+
+8. SECURITY FEATURES
+------------------------------------------------------------------------------
+
+8.1 One login
+    HTTP Basic over the API with the dashboard's own login page, shown in
+    the theme you used last. A login throttle slows repeated wrong tries.
+
+8.2 Cross-site protection
+    Changes need an X-Requested-With header, so other sites cannot send
+    them.
+
+8.3 Localhost only
+    The server binds to 127.0.0.1.
+
+8.4 Screen lock
+    The page covers itself after 15 minutes idle or on demand and asks for
+    the password again. It is a screen cover only.
+
+8.5 Logging without secrets
+    Logs record ids, kinds and dates but never amounts, note text, category
+    names or passwords. A test enforces this.
+
+
+9. LOOK AND FEEL FEATURES
+------------------------------------------------------------------------------
+
+9.1 Three themes
+    Snow (light, Crystal Glass, the default), Night (dark) and Fire (warm,
+    Charmander colours). Switching reveals the new theme as a circle from
+    where you clicked.
+
+9.2 Backgrounds and effects
+    Each theme has an ambient background and a drifting effect: snowflakes,
+    a comet shower and flames. They pause when the tab is hidden and are off
+    for reduced motion.
+
+9.3 Venom buttons
+    Primary buttons have a glossy look and spring-driven tendrils that
+    reach for the cursor when it comes near.
+
+9.4 Hold to delete
+    Every delete button must be held for 1.5 seconds, with a pour-fill
+    animation, replacing the "Are you sure" question.
+
+9.5 Motion details
+    A gliding pill under the tabs, level cards that lean towards the mouse,
+    a mouse spotlight, count-up figures, a loading skeleton and a calendar
+    slide. All respect reduced motion.
+
+9.6 Accessibility and screens
+    Labelled controls, focus trapping in dialogs, no browser alert popups,
+    44 pixel targets on touch tablets. Supported screens are desktop,
+    laptop and tablet browsers from 768 pixels wide.
+
+
+10. RUNNING AND SHIPPING
+------------------------------------------------------------------------------
+
+10.1 Run
+    scripts/financial-dashboard.sh starts the app (and an optional Caddy
+    proxy). "demo" uses a separate demo database. The address is
+    http://finance.localhost:8080/.
+
+10.2 Test
+    ./gradlew test runs the Java and JavaScript tests. ./gradlew slowTest
+    runs the long demo-data and import tests.
+
+10.3 Release
+    A v* tag builds native executables for four platforms and attaches
+    them to a GitHub Release, after tests and a smoke test. Pull requests
+    must pass the "Test and build" check before merging to main.
+
+10.4 Documentation
+    docs/SPEC.md (the living specification and change log),
+    docs/features/*.md (one page per feature area), docs/SETUP.md,
+    docs/OPERATIONS.md and docs/DEVELOPMENT.md.
+
+
+11. THE WEBSITE (web/)
+------------------------------------------------------------------------------
+
+11.1 Definition
+    A static, informational site about the app, in the web/ folder. It has no
+    build step and no framework: index.html, css/site.css and js/site.js.
+    Open index.html in a browser, or serve the folder with
+    "python3 -m http.server -d web 8000".
+
+11.2 The story, in scroll order
+    The page is a journey from the problem to the setup, and it changes
+    theme as you scroll. Each fact is said once.
+    - Hero (Snow): "Personal finance that stays on your computer."
+    - 1. The problem (Snow): money is scattered, borrowed, forgotten and
+      fragile, shown as four short lines and six mock windows.
+    - 2. The answer (Night): one dashboard, one password, one file on your
+      machine, followed by six principles.
+    - 3. See it work (Night): a feature explorer with five tabs (Accounts,
+      Transactions, Planning, Your data, Look and feel). Each tab has a
+      player, a short list of its clips and the full list of its features.
+    - 4. Ideas to know (Night): the six terms the app is built on.
+    - 5. Set it up (Fire): the install command for macOS, Linux or Windows,
+      with the desktop icon on macOS and Windows, and building from source
+      in a collapsed section.
+
+11.3 The feature explorer
+    One player per tab shows the selected clip (a short muted looping video
+    of the real app) in a window frame with a Pause button and a thin
+    progress line. Beside it, a list of the tab's clips: the selected one
+    opens to show a one-line description. Below, the tab's features, each
+    in a line. Only one clip plays at a time, only while the player is on
+    screen; leaving the tab or scrolling away stops it. Arrow keys move
+    between the tabs. Under reduced motion nothing plays until you press
+    Play. (An earlier version used flip cards; they repeated the feature
+    text and were replaced.)
+
+11.4 Clips and size
+    14 short clips, recorded from the real dashboard on demo data, each as
+    WebM and MP4 (about 5.6 MB for all of them, instead of 41.5 MB as GIFs),
+    plus a still image of each in assets/posters/. The type is Geist (text), Geist Mono (commands and figures) and
+    Instrument Serif (an italic accent), self-hosted.
+
+11.5 Behaviour and accessibility
+    - Responsive from 320 to 1920 pixels wide, with a full-screen menu on
+      phones and 44 pixel tap targets.
+    - The header and a thin progress line follow the chapter on screen.
+    - A drifting effect behind each chapter: snowflakes, a comet shower,
+      embers. They draw only while on screen and are off for reduced motion.
+    - Copy buttons on every command.
+
+11.6 Tools (web/tools/)
+    - record-clips.mjs re-records the clips from the real app.
+    - check-site.mjs checks the page in a real browser, one part at a time:
+      layout (one size per run), menu, story, explorer, motion, os, keyboard
+      and files.
+
+
+12. DESIGN SKILLS INSTALLED
+------------------------------------------------------------------------------
+Skills for website and interface design, from the project (.claude/skills and
+.agents/skills) and the global (~/.claude/skills) folders. The project ones
+are kept out of git by .gitignore.
+
+12.1 Website design
+    design-taste-frontend    The Taste Skill: rules for company and landing
+                             sites, a build checklist and a finish gate.
+                             (Applied by hand to the website.)
+    impeccable (global)      Design and polish guidance, with a hook that
+                             flags generic patterns. (Used through its hook.)
+    ui-ux-pro-max            A library of styles, palettes, font pairings
+                             and chart types.
+    web-design-guidelines    Reviews UI code against web interface and
+                             accessibility guidelines.
+    apple-design             Apple-style fluid motion, materials and
+                             typography for the web.
+    emil-design-eng          Interaction polish: hover and press states,
+                             transitions, popovers.
+    break-ui                 Stress-tests a screen with worst-case data.
+    fix-layout-shift         Finds and fixes content that jumps as the page
+                             loads.
+    learn-taste, prototype   Installed with the Taste Skill; not opened.
+
+12.2 Motion and animation
+    animate                  Builds an animation from scratch.
+    animation-performance    Keeps animations inside the frame budget.
+    animation-vocabulary     Names an effect from a description.
+    choreograph              Coordinates several elements animating together.
+    gestures                 Drag, swipe and hold interactions.
+    find-animation-opportunities   Finds places that should animate.
+    improve-animations       Audits a codebase's motion.
+    review-animations        Reviews existing motion.
+    remove-animations        Strips out motion that is not needed.
+
+12.3 Video
+    brag                     Makes a launch video. It needs Hyperframes and
+                             ffprobe, so the project's video is a screen
+                             recording with music.
+
+12.4 Other installed skills (not for design)
+    latest-git-pull, find-skills, ad-serving-monitor, takeover-monitor.
+
+
+13. HOW THE WEBSITE LOOKS AND IS DISPLAYED
+------------------------------------------------------------------------------
+A description of the current page, top to bottom. It is one long page of six
+chapters in an editorial, ledger-like style: hairline rules, one accountant's
+double rule above every chapter heading, figures in a monospaced face, and a
+serif italic voice for the key phrase of each heading. Each chapter wears one
+of the app's three looks, and the page changes look as you scroll.
+
+13.1 Type
+    - Geist: headlines, body, navigation and buttons. Headlines are medium
+      weight with tight letter spacing; sizes are fluid (clamp).
+    - Instrument Serif (italic): the emphasised half of a heading, such as
+      "stays on your computer", "except one place you control", and the
+      closing line. It is used for emphasis only.
+    - Geist Mono: install commands, the card numbers and labels, and the
+      small facts under the hero.
+    - The fonts are self-hosted, with matching fallback metrics so the page
+      does not jump when they load.
+
+13.2 The page frame
+    - Header: a thin bar fixed at the top with a small wallet icon and
+      "Financial Dashboard" on the left and five chapter links on the right
+      (The problem, The answer, See it work, Ideas, Set it up). The
+      link for the chapter on screen is underlined, and the header takes on
+      that chapter's colours.
+    - Progress line: a 2 pixel line at the very top that grows as you scroll.
+    - Width: content sits in a column up to 1380 pixels wide.
+    - Entrances: the hero headline rises line by line, then the paragraph,
+      buttons and the picture; later blocks fade up once as they come into
+      view. Nothing hides for people who ask for less motion.
+
+13.3 The three looks
+    - Snow: a cool grey-blue ground, deep navy text and one controlled blue.
+      Slow snowflakes drift behind the content.
+    - Night: near-black navy with slightly lighter panels and a soft blue
+      accent. Comets streak across the background.
+    - Fire: warm cream and peach, deep brown text and a restrained burnt
+      orange. Embers rise from the bottom.
+    The change between chapters is a gradient, not a hard edge.
+
+13.4 Chapter by chapter
+    Hero (Snow)
+      The headline on three lines ("Personal finance / that stays on / your
+      computer.", the last two in the serif italic and blue), a paragraph,
+      a filled button "Install it in one command" and an outlined button
+      "Read the story". To the right, a stack of
+      real dashboard windows: the playing clip of the three themes in front,
+      with two stills (Budgets and Stats) behind it, running off the edge of
+      the screen. On phones the stack sits under the buttons.
+    1. The problem (Snow)
+      A large heading, a lead paragraph, then four ruled rows (Scattered,
+      Borrowed, Forgotten, Fragile) beside six small mock windows (Bank app,
+      Card statement, Spreadsheet, Notes app, Reminders app, Fund app) built
+      from plain shapes. When the closing line ("What you want is simple:
+      everything in one place that only you can open.") comes into view, the
+      six windows fold into one real dashboard screenshot.
+    2. The answer (Night)
+      The page turns dark. The statement "One dashboard. One password. One
+      file on your machine." is set on three lines, then six principles in
+      three columns separated by hairlines: Local storage, One owner, No
+      cloud, Password protected, Verified backups, Private records.
+    3. See it work (Night)
+      A row of five large tab names (Accounts, Transactions, Planning, Your
+      data, Look and feel) with an underline on the open one. Under it, on
+      the left, the player in a dark window frame; on the right, the list of
+      the group's clips (the chosen one in blue, with a one-line
+      description). Below, the group's name with its serif tagline and its
+      features in three ruled columns.
+    4. Ideas to know (Night)
+      An editorial glossary: six ruled rows with each term in large serif
+      type on the left and its definition on the right.
+    5. Set it up (Fire)
+      The page turns warm. A heading ("One command to install. One icon to
+      open."), three tabs (macOS, Linux, Windows; yours is selected for you)
+      and three large-numbered steps with dark command boxes and Copy
+      buttons, then a row of four notes (your data, updating, skipping the
+      desktop icon, uninstalling) and a collapsed "Prefer to build from the
+      source?" panel.
+    Footer (Fire)
+      A closing line in large type ("Your financial life belongs to you.
+      Your data stays with you."), then a note that every screen shows demo
+      data, links to the source and releases, and the font credits.
+
+13.5 How it adapts to the screen
+    - Desktop (1100 pixels and wider): the layouts above.
+    - Tablet (760 to 1100): the hero stacks, grids drop to one or two
+      columns, the explorer stacks as heading, clip, features.
+    - Phone (under 760): one column; the chapter links turn into a "Menu"
+      button that opens a full-screen list (the page behind is inert, Tab
+      stays inside, Escape closes it); buttons run full width; command boxes
+      put the Copy button underneath.
+    - Every button and link is at least 44 pixels tall, and no page scrolls
+      sideways at any width from 320 to 1920 pixels.
+
+13.6 What is shown from the real app
+    Every picture on the page is a recording or still of the real dashboard
+    running on made-up demo data. Nothing on the site shows real records.

@@ -58,7 +58,7 @@ let login = null;   // the Authorization header value, "" for none; null until i
 
 function loginHeader() {
     if (login === null) {
-        try { login = sessionStorage.getItem(LOGIN_KEY) || ""; } catch (e) { login = ""; }
+        try { login = sessionStorage.getItem(LOGIN_KEY) || ""; } catch { login = ""; }
     }
     return login;
 }
@@ -67,12 +67,12 @@ function loginHeader() {
 export function setLogin(password) {
     const bytes = new TextEncoder().encode(USERNAME + ":" + password);
     login = "Basic " + btoa(Array.from(bytes, b => String.fromCharCode(b)).join(""));
-    try { sessionStorage.setItem(LOGIN_KEY, login); } catch (e) { /* storage blocked: the login lasts until the page is reloaded */ }
+    try { sessionStorage.setItem(LOGIN_KEY, login); } catch { /* storage blocked: the login lasts until the page is reloaded */ }
 }
 
 export function clearLogin() {
     login = "";
-    try { sessionStorage.removeItem(LOGIN_KEY); } catch (e) { /* nothing was kept */ }
+    try { sessionStorage.removeItem(LOGIN_KEY); } catch { /* nothing was kept */ }
 }
 
 /* The headers of a call to /api with this tab's login added (when there is one). */

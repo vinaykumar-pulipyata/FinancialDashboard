@@ -3,7 +3,7 @@
    glass at the strongest point of the ambient field. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { css, block, variables, own, light, dark, colour, contrast } = require("./theme-vars");
+const { css, block, variables, own, light, dark, contrast } = require("./theme-vars");
 
 const THEME_DEPENDENT = ["--color-accent-2", "--color-accent-2-fill", "--color-accent-2-soft", "--color-gold", "--color-gold-fill", "--color-gold-soft", "--color-glass",
     "--color-glass-strong", "--color-hairline", "--edge-rim", "--edge-hi", "--shadow-glass", "--glow-accent", "--glow-focal", "--color-surface-stage", "--color-surface-cell"];

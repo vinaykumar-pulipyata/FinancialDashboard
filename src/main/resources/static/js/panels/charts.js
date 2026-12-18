@@ -215,7 +215,7 @@ function multiplesBlock(kind, slices, onPick) {
     const grid = el("div", { className: "multiples" });
     for (const s of slices) {
         const matches = inSlice(kind, s.key);
-        const amounts = months.map(m => 0);
+        const amounts = months.map(() => 0);
         const index = new Map(months.map((m, i) => [m.key, i]));
         for (const tx of rupeeTransactions()) {
             if (!everything(tx) || !matches(tx)) continue;

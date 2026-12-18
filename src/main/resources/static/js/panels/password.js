@@ -52,11 +52,11 @@ let lastActivity = Date.now();
 /* Whether this tab was unlocked when the page was last used. sessionStorage lives as long as the tab. */
 export function rememberUnlocked(on) {
     try { if (on) sessionStorage.setItem(UNLOCKED_KEY, "1"); else sessionStorage.removeItem(UNLOCKED_KEY); }
-    catch (e) { /* storage blocked: the page simply opens locked every time */ }
+    catch { /* storage blocked: the page simply opens locked every time */ }
 }
 
 function wasUnlocked() {
-    try { return sessionStorage.getItem(UNLOCKED_KEY) === "1"; } catch (e) { return false; }
+    try { return sessionStorage.getItem(UNLOCKED_KEY) === "1"; } catch { return false; }
 }
 
 function isScreenLocked() {

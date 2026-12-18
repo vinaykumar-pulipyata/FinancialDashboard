@@ -161,4 +161,4 @@ function createPage({ fetch, darkSystem = false, savedTheme = null, storageBlock
     return page;
 }
 
-module.exports = { createPage, FakeNode, STATIC, toClassicScript };
+module.exports = { createPage, STATIC, toClassicScript };

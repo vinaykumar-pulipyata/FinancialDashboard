@@ -21,7 +21,7 @@ export async function initAppVersion() {
             dateButton.title = published;
             dateButton.hidden = false;
         }
-    } catch (e) {
+    } catch {
         clientLog("WARN", "version.load-failed", "");
     }
 }

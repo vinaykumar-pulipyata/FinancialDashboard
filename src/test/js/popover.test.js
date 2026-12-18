@@ -9,7 +9,7 @@ function page() {
     p.load("core/util.js", "core/popover.js");
     return p;
 }
-const ev = (key, extra) => `{ key: ${JSON.stringify(key)}, preventDefault() {}, stopPropagation() { stopped++; } }`;
+const ev = key => `{ key: ${JSON.stringify(key)}, preventDefault() {}, stopPropagation() { stopped++; } }`;
 
 test("the trigger becomes a button that says whether it is open and points at its note", () => {
     const p = page();

@@ -84,8 +84,6 @@ dashboard-audit.txt
 *.txt
 CLAUDE.md
 *.md
-*.md
-CLAUDE.md
 !src/main/resources/static/fonts/LICENSE.txt
 !src/main/resources/static/icons/LICENSE.txt
 
@@ -93,3 +91,8 @@ CLAUDE.md
 web/brag-output/
 web/tools/.shots/
 web/tools/.tmp/
+
+# the website's own documentation and the font licences it links to are part of it (the *.md and *.txt rules above would hide them)
+!web/README.md
+!web/project-overview.txt
+!web/assets/fonts/LICENSE-*.txt

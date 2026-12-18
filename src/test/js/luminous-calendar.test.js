@@ -9,7 +9,7 @@ const { css, own, light, dark, contrast } = require("./theme-vars");
 
 const { stripColorTwins } = require("./css-dark-light");
 const read = f => { const text = fs.readFileSync(path.join(STATIC, f), "utf8"); return f.endsWith(".css") ? stripColorTwins(text) : text; };
-const cal = css("calendar.css"), rem = css("reminders.css"), rail = css("header-menu.css"), ws = css("workspace.css"), base = css("base.css");
+const cal = css("calendar.css"), rem = css("reminders.css"), rail = css("header-menu.css"), base = css("base.css");
 const p14 = {
     calendar: cal.slice(cal.indexOf(':root[data-theme="dark"] .cal-band, :root[data-theme="light"] .cal-band {')),
     reminders: rem.slice(rem.indexOf(':root[data-theme="dark"] .reminder-bar, :root[data-theme="light"] .reminder-bar { gap: 8px')),

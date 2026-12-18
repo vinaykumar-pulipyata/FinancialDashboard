@@ -103,7 +103,7 @@ test("with no animation frames, or when less motion is asked for, a figure takes
 
 test("the timeline is the scale under the slider, always there: the track holds the slider and the timeline, no ruler, and a bubble", () => {
     const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "panels/time-calc.js", "panels/time-scrubber.js");
-    const months = ["2025-11", "2025-12", "2026-01", "2026-02"].map((m, i) => ({ month: m, label: m, netWorth: 1, assets: 1, liabilities: 0 }));
+    const months = ["2025-11", "2025-12", "2026-01", "2026-02"].map(m => ({ month: m, label: m, netWorth: 1, assets: 1, liabilities: 0 }));
     p.run(`function renderSummary() {} function renderNetWorth() {} function renderAccounts() {} function moveScrubMarker() { return true; } function paintTilesAt() { return true; }
            netWorthSeries = ${JSON.stringify(months)}; initScrubbers()`);
     const box = p.node("nwScrub");
