@@ -7,7 +7,7 @@
 import { accountSelect, field } from "./transaction-form.js";
 import { splitSettlements, transactions, writeOffs } from "../core/state.js";
 import { ledgerBalance, personLedger, personOffset, personPayments } from "../core/split-calc.js";
-import { $, api, el, iconMark, formatDate, isoDay, rupees } from "../core/util.js";
+import { api, el, iconMark, formatDate, isoDay, rupees } from "../core/util.js";
 import { refreshData } from "../core/refresh.js";
 import { dlg, ledgerFail, openLedgerDialog, runLedger } from "./ledger.js";
 import { toastError } from "../core/toast.js";

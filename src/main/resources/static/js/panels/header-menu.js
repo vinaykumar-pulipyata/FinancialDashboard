@@ -13,7 +13,7 @@ function savedSidebar() {
     try {
         const saved = localStorage.getItem(SIDEBAR_KEY);
         return saved === "open" || saved === "collapsed" ? saved : null;
-    } catch (e) {
+    } catch {
         return null;   // storage can be blocked; the bar then simply starts by the window's width
     }
 }
@@ -62,7 +62,7 @@ export function initHeaderMenu() {
         if (!remember) return;
         try {
             localStorage.setItem(SIDEBAR_KEY, collapsed ? "collapsed" : "open");
-        } catch (e) {
+        } catch {
             // not saved: it lasts until the page is reloaded
         }
     };

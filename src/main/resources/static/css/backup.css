@@ -5,7 +5,7 @@
 .backup-banner.warning { background: color-mix(in srgb, var(--yellow) 18%, var(--surface)); color: var(--text); border: 1px solid var(--yellow); }
 .backup-banner.hidden { display: none; }
 .backup-banner.warning { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.backup-dismiss { flex: none; background: none; border: none; padding: 2px 6px; border-radius: 6px; font: inherit; font-size: 14px; line-height: 1;
+.backup-dismiss { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 28px; min-height: 28px; background: none; border: none; padding: 2px 6px; border-radius: 6px; font: inherit; font-size: 14px; line-height: 1;
     color: var(--muted); cursor: pointer; }
 .backup-dismiss:hover, .backup-dismiss:focus-visible { color: var(--text); background: color-mix(in srgb, var(--yellow) 25%, transparent); outline: none; }
 
@@ -24,3 +24,8 @@
 :root[data-theme="dark"] .backup-banner.warning, :root[data-theme="light"] .backup-banner.warning, :root[data-theme="color"] .backup-banner.warning {
     background: linear-gradient(180deg, color-mix(in srgb, var(--yellow) 22%, transparent), color-mix(in srgb, var(--yellow) 10%, transparent)), color-mix(in srgb, var(--color-glass) 60%, transparent);
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-text) 14%, transparent), 0 14px 26px -20px color-mix(in srgb, var(--yellow) 70%, transparent); }
+
+/* the load-failure alert (js/app.js): the error banner with a button on it */
+.backup-banner.start-failure { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: default; }
+.backup-banner.start-failure .btn { flex: none; background: transparent; color: inherit; border: 1px solid currentColor; }
+@media (pointer: coarse) { .backup-dismiss { min-width: 44px; min-height: 44px; } }

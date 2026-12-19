@@ -13,7 +13,6 @@ function page() {
     return p;
 }
 const show = (p, list) => { p.run(`budgets = ${JSON.stringify(list)}; renderBudgets()`); return p.node("bgBody"); };
-const classes = body => body.find(n => n.className && n.className.includes("bg-")).map(n => n.className);
 
 test("a main category and its sub category budgets are one group; the sub budgets sit in a folded block under the main one", () => {
     const p = page();

@@ -10,7 +10,6 @@ function page() {
         const row = a => accountRow(Object.assign({ level: 3, parentId: null, active: true, balance: 100, openingBalance: 100, ringFenced: false }, a), new Map());`);
     return p;
 }
-const buttons = (p, expr) => p.raw(expr).find(n => n.tag === "button");
 
 test("an Index Fund (investment) row and a Gold row have an (i) that opens how to record a sale", () => {
     for (const [id, name, type] of [[2, "Index Fund", "INVESTMENT"], [3, "Gold", "GOLD"]]) {

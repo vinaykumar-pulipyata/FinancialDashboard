@@ -22,7 +22,7 @@ function showProgress(on, verb) {
     progressTimer = setInterval(async () => {
         try {
             paintProgress(verb, await api("/api/import/progress"));
-        } catch (e) {
+        } catch {
             // the answer to the import itself will say what went wrong
         }
     }, 500);

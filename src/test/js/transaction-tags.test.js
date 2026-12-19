@@ -58,7 +58,6 @@ test("the CSV has a Tags column", () => {
 function fieldPage() {
     return createPage().load("core/util.js", "panels/transaction-tags.js");
 }
-const pills = field => field.node.find(n => n.className === "tag-pill").map(n => n.textContent.replace("×", ""));
 
 test("the tag box shows its tags, adds typed ones (several with commas), refuses bad ones and removes with the ×", () => {
     const p = fieldPage();

@@ -21,10 +21,10 @@
 .cal-cell.today .cal-num { background: var(--accent-fill); color: var(--color-on-accent); }
 .cal-cell.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .cal-num { font-size: 12px; font-weight: var(--fw-semibold); align-self: flex-start; min-width: 20px; text-align: center; border-radius: 999px; padding: 1px 4px; }
-.cal-amt { font-size: 11px; font-weight: var(--fw-semibold); white-space: nowrap; }
+.cal-amt { font-size: var(--t-micro); font-weight: var(--fw-semibold); white-space: nowrap; }
 .cal-amt.income { color: var(--green); }
 .cal-amt.expense { color: var(--red); }
-.cal-due { font-size: 10px; font-weight: var(--fw-semibold); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
+.cal-due { font-size: var(--t-micro); font-weight: var(--fw-semibold); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent);
     border-radius: 4px; padding: 1px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .cal-day { margin-top: 14px; }
@@ -35,7 +35,11 @@
 .cal-chip { display: block; margin-top: 2px; padding: 0 6px; border: 1px solid color-mix(in srgb, var(--yellow) 55%, var(--border)); border-radius: 4px; background: color-mix(in srgb, var(--yellow) 12%, var(--tint));
     font-size: 11px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: grab; }
 .cal-chip.dragging { opacity: 0.5; }
-.cal-more { display: block; margin-top: 2px; font-size: 10px; color: var(--muted); text-align: left; }
+.cal-more { display: block; margin-top: 2px; font-size: var(--t-micro); color: var(--muted); text-align: left; }
+/* In narrower cells (a tablet or a laptop) a reminder or a bill may take two lines instead of being cut to a few letters; the full text is still the title and the day's list. */
+@media (max-width: 1440px) {
+    .cal-chip, .cal-due { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+}
 
 /* The mode selector (Calendar | Expenses | Income) and the heatmaps: the same grid, each day filled by its level. */
 .cal-modes { margin: 0 0 10px; }

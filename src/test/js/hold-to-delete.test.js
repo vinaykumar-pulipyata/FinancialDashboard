@@ -49,7 +49,7 @@ test("holding a Delete button for 1.5 seconds runs its action once, as a click; 
 });
 
 test("letting go early, moving off the button or tabbing away stops it and runs nothing", () => {
-    for (const stop of [h => h.pointerup({}), h => h.pointercancel({}), (h, b) => h.pointerout({ relatedTarget: null }), h => h.focusout({}), h => h.visibilitychange({})]) {
+    for (const stop of [h => h.pointerup({}), h => h.pointercancel({}), h => h.pointerout({ relatedTarget: null }), h => h.focusout({}), h => h.visibilitychange({})]) {
         const { p, button, h } = pageHold();
         let acted = 0;
         button.addEventListener("click", () => acted++);

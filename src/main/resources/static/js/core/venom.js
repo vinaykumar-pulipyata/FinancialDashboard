@@ -32,7 +32,7 @@ export function initVenom() {
     const symbiotes = new Map();   // button -> { sym, parts }: only the buttons that are awake or still drawing back in
     let layer = null, defs = null, gradients = 0;
     let cursor = null, velocity = { x: 0, y: 0 }, previous = null, touch = null;
-    let running = false, last = 0, frame = 0;
+    let running = false, last = 0;
 
     const ensureLayer = () => {
         if (layer) return;
@@ -86,7 +86,6 @@ export function initVenom() {
     }
 
     function tick(now) {
-        frame = 0;
         const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
         last = now;
         const at = touch && now < touch.until ? { x: touch.x, y: touch.y } : cursor;
@@ -117,10 +116,10 @@ export function initVenom() {
             }
         }
         running = symbiotes.size > 0;
-        if (running) frame = requestAnimationFrame(tick);
+        if (running) requestAnimationFrame(tick);
     }
 
-    const start = () => { if (!running) { running = true; last = 0; frame = requestAnimationFrame(tick); } };
+    const start = () => { if (!running) { running = true; last = 0; requestAnimationFrame(tick); } };
 
     /* Any usable button the cursor is within range of gets a symbiote (and keeps it until it has drawn all the way back in). */
     function wake(at) {

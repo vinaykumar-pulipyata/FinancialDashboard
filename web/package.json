@@ -1,0 +1,10 @@
+{
+  "name": "financial-dashboard-site",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The story site. No build step and no dependencies: this file only gives the checks a place to run from.",
+  "scripts": {
+    "knip": "npx --yes knip",
+    "check": "node tools/check-site.mjs"
+  }
+}

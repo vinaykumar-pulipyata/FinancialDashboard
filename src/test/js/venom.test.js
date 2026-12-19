@@ -307,7 +307,6 @@ function pagePointer() {
     return { p, button };
 }
 const frames = (p, n) => { for (let i = 0; i < n; i++) { const fns = p.raw("frames").splice(0); p.run(`clock += 16.7`); fns.forEach(fn => fn(p.run("clock"))); } };
-const layerPaths = p => p.run(`document.body.children.flatMap(c => c.children || []).length`);
 
 test("the script wakes a symbiote when the cursor comes near, draws its tendrils in one shared layer, and removes them once they have drawn back in", () => {
     const { p, button } = pagePointer();

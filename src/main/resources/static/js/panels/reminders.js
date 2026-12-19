@@ -201,6 +201,7 @@ function reminderRow(item) {
     const line = el("div", { className: "reminder-line" }, reminderCheckbox({ id: item.id, title: item.name, done: false }, item.repeating ? item.date : null), row);
     if (item.days < 0) {
         const move = el("button", { className: "reminder-move", type: "button", textContent: "Tomorrow", title: "Move this reminder to tomorrow" });
+        move.setAttribute("aria-label", `Move "${item.name}" to tomorrow`);   // six of them stand in a row: each says which reminder
         move.addEventListener("click", () => moveReminder(item.id, tomorrowIso()).catch(e => toastError(e.message)));
         line.append(move);
     }

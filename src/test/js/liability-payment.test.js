@@ -22,7 +22,6 @@ function page() {
         debtEmis = new Map([[3, 23072]]);`);
     return p;
 }
-const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
 test("an expense that names a To account is a payment towards a liability", () => {
     const p = page();

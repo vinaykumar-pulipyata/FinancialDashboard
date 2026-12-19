@@ -10,6 +10,7 @@ import { showCategories } from "./categories.js";
 import { showImport } from "./import.js";
 import { loadNotes } from "./notes.js";
 import { toastError } from "../core/toast.js";
+import { canUseUrl, recordViewInUrl, viewOfUrl } from "../core/view-url.js";
 
 const WS_VIEW_IDS = { import: "importView", calendar: "calendarView", transactions: "txnView", stats: "statsView", insights: "insightsView", budgets: "budgetsView", accounts: "accountsView", level: "levelView", networth: "networthView", notes: "notesView", reminders: "remindersView", categories: "categoriesView" };
 const WS_NO_RANGE = new Set(["accounts", "level", "notes", "reminders", "stats", "insights", "budgets", "categories", "import"]);   // views that hide the Today / From / To row
@@ -26,7 +27,7 @@ function wsSettle() {
     hiddenFace.classList.add("collapsed");
 }
 
-export function showWorkspaceView(view, { turn = true } = {}) {
+export function showWorkspaceView(view, { turn = true, url = true } = {}) {
     if (view === wsView) return;
     wsSettle();   // finish any turn still under way
     const flip = $("wsFlip");
@@ -37,6 +38,7 @@ export function showWorkspaceView(view, { turn = true } = {}) {
     flip.classList.toggle("flipped");
     if (!turn) void flip.offsetWidth;   // let the style settle with the turn switched off, so the switch is instant
     wsView = view;
+    if (url) recordViewInUrl(view);
     $("wsCard")?.classList.toggle("tier-solid-lit", view === "calendar");   // the Calendar is the lit stage; the other views keep the plain card
     if (view === "categories") showCategories();   // a clean list each time the page is opened
     if (view === "import") showImport();   // a clean page each time
@@ -61,6 +63,13 @@ export function showWorkspaceView(view, { turn = true } = {}) {
     }
 }
 
+/* Opens the view the address names, once the data is in (a bookmark or a reload). Nothing is pushed: the address is already right. */
+export function applyUrlView() {
+    if (!canUseUrl()) return;
+    const want = viewOfUrl();
+    if (want !== wsView) showWorkspaceView(want, { turn: false, url: false });
+}
+
 let tabIndicator = null;   // the sliding pill under the view tabs (core/tab-indicator.js)
 
 export function initWorkspace() {
@@ -72,4 +81,5 @@ export function initWorkspace() {
     for (const tab of [...document.querySelectorAll(".ws-tab"), ...document.querySelectorAll(".menu-view")]) {
         tab.addEventListener("click", () => showWorkspaceView(tab.dataset.view));
     }
+    if (canUseUrl()) window.addEventListener("popstate", () => { const want = viewOfUrl(); if (want !== wsView) showWorkspaceView(want, { url: false }); });   // Back and Forward
 }

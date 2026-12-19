@@ -1,0 +1,6 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["js/site.js", "js/fx.js", "tools/*.mjs"],
+  "project": ["js/**/*.js", "tools/**/*.{js,mjs}"],
+  "ignoreDependencies": ["playwright-core"]
+}
