@@ -10,9 +10,9 @@ const playClip = v => { const p = v.play(); if (p && p.catch) p.catch(() => {});
 
 // ---- blocks come in as they scroll into view (a short fade and lift; nothing hides for reduced motion)
 (() => {
-    const blocks = $$(".pains li, .principles li, .term, .xstage, .xlist, .notes > div, .turn, .step-body, .scatter, .run-grid figure");
+    const blocks = $$(".pains li, .principles li, .xstage, .xlist, .notes > div, .turn, .step-body, .scatter, .run-grid figure");
     blocks.forEach(b => { b.classList.add("reveal"); });
-    $$(".principles, .glossary").forEach(list => [...list.children].forEach((c, i) => c.style.transitionDelay = Math.min(i, 5) * 45 + "ms"));
+    $$(".principles").forEach(list => [...list.children].forEach((c, i) => c.style.transitionDelay = Math.min(i, 5) * 45 + "ms"));   // (not the six-word deck: a delay on its panels would hold each one back by a different amount)
     if (!("IntersectionObserver" in window)) { blocks.forEach(b => b.classList.add("in")); return; }
     const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { rootMargin: "0px 0px -6% 0px" });
     blocks.forEach(b => seen.observe(b));

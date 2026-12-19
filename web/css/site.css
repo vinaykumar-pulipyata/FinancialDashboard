@@ -217,11 +217,7 @@ h1 .ln > span { display: inline-block; }
 .flist dt { font-size: var(--t-h4); letter-spacing: -.01em; color: var(--text); }
 .flist dd { margin-top: var(--s-1); color: var(--text-2); font-size: var(--t-small); line-height: 1.55; }
 
-/* ---------------------------------------------------------------- chapter 4: an editorial glossary */
-.glossary { margin-top: var(--s-8); border-top: 1px solid var(--line); }
-.term { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr); gap: var(--s-6); align-items: start; padding: var(--s-6) 0; border-bottom: 1px solid var(--line); }
-.term dt { font: 400 clamp(2rem, 1.2rem + 2.6vw, 3.4rem)/1 var(--font-serif); letter-spacing: -.02em; color: var(--text); }
-.term dd { padding-top: .7em; color: var(--text-2); font-size: var(--t-lead); line-height: 1.5; max-width: 34em; }
+/* ---------------------------------------------------------------- chapter 4: the six words are a deck of panels (css/fx.css, "the deck") */
 
 /* ---------------------------------------------------------------- chapter 6: set it up */
 .os { margin-top: var(--s-8); }
@@ -333,7 +329,6 @@ pre code { background: none; padding: 0; color: inherit; font: inherit; overflow
     .chapter { padding: var(--s-8) 0 var(--s-8); }
     .cta { flex-direction: column; }
     .btn { width: 100%; justify-content: center; }
-        .term { grid-template-columns: 1fr; gap: var(--s-3); }
     .principles { grid-template-columns: 1fr; }
     .principles li, .principles li:nth-child(odd), .principles li:nth-child(even) { border-right: 0; padding-left: 0; padding-right: 0; }
     .flist { grid-template-columns: 1fr; }

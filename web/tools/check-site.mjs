@@ -7,6 +7,7 @@
 //   node web/tools/check-site.mjs files              every GIF has its still, every picture in the page exists
 //   node web/tools/check-site.mjs story              the header takes each chapter's theme (Snow, Night, Fire) as you scroll
 //   node web/tools/check-site.mjs carousel           the 3D clip carousel: 14 cards, one clip playing at a time, buttons, keys, drag, groups, phone layout, reduced motion
+//   node web/tools/check-site.mjs deck               the six words as a deck: stacked, unfolding, final, reverse, fast jump, keyboard, tablet, phone, reduced motion, no script
 //   node web/tools/check-site.mjs fx                 the other effects: storm, beams, net worth rise, terminal and Copy, kinetic type, nav line, reduced motion, no script
 // Layout runs answer the .gif files with their still (same size), so a 30 MB page does not slow a layout check down; "files" and "motion" check the real GIFs.
 import { chromium } from "../../tools/visual/node_modules/playwright-core/index.mjs";
@@ -302,6 +303,86 @@ if (mode === "fx") {
     const p2 = await ctx.newPage(); await p2.goto(url, { waitUntil: "load" });
     const nj = await p2.evaluate(() => ({ cards: [...document.querySelectorAll(".rc")].every(c => c.getBoundingClientRect().width > 200 && getComputedStyle(c).visibility === "visible"), panels: [...document.querySelectorAll(".xpanel")].every(p => getComputedStyle(p).display !== "none"), cmd: document.querySelector(".tty code").textContent.length > 20, ctl: getComputedStyle(document.querySelector(".rolo-bar")).display }));
     nj.cards && nj.panels && nj.cmd && nj.ctl === "none" ? ok("no script: every clip card, every feature list and every command is visible and readable") : fail("no-script page " + JSON.stringify(nj));
+    await ctx.close(); await finish(browser);
+}
+
+if (mode === "deck") {
+    console.log("deck");
+    const panels = page => page.evaluate(() => [...document.querySelectorAll("[data-deck] .term")].map(t => { const r = t.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), z: Number(getComputedStyle(t).zIndex) || 0 }; }));
+    const info = page => page.evaluate(() => { const d = document.querySelector("[data-deck]"), st = document.querySelector(".dk-stage"); return { on: d.classList.contains("dk-on"), pin: d.classList.contains("dk-pin"), top: d.getBoundingClientRect().top + scrollY, h: d.getBoundingClientRect().height, stageH: st.getBoundingClientRect().height, pinTop: parseFloat(st.style.top) || 0, vh: innerHeight }; });
+    // the panels glide toward the scroll position; wait until they have arrived (the deck says so)
+    const settled = async page => { await page.waitForTimeout(80); await page.waitForFunction(() => document.querySelector("[data-deck]").dataset.dk === "rest", null, { timeout: 8000 }); };
+    const toP = async (page, P) => { const i = await info(page); const y = i.pin ? i.top - i.pinTop + P * (i.h - i.stageH) : i.top - i.vh * (.74 - P * (.74 - Math.min(.1 * i.vh, .74 * i.vh - .2 * i.vh) / i.vh)); await page.evaluate(y => { document.documentElement.style.scrollBehavior = "auto"; scrollTo(0, Math.max(0, y)); }, Math.round(y)); await settled(page); return i; };
+    // ---- desktop: pinned
+    let { context, page, errors } = await open(browser, { viewport: { width: 1440, height: 900 } });
+    const d0 = await info(page);
+    d0.on && d0.pin ? ok("1440x900: the six panels fit the window, so the stage pins while the deck unfolds") : fail("mode " + JSON.stringify(d0));
+    await page.evaluate(() => { window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await toP(page, 0); const a = await panels(page);
+    const steps = a.slice(1).map((p, i) => p.top - a[i].top);
+    steps.every(s => s > 6 && s < 24) && new Set(steps).size === 1 ? ok(`initial: first panel in front, the others stacked under it, each ${steps[0]}px lower (their lower edges show)`) : fail("initial stack " + JSON.stringify(a));
+    a.every((p, i) => i === 0 || p.z < a[i - 1].z) ? ok("initial: layering is right, the first panel on top and each next one underneath") : fail("z order " + JSON.stringify(a.map(p => p.z)));
+    a.every((p, i) => i === 0 || (p.left > a[i - 1].left && p.right < a[i - 1].right)) ? ok("initial: each lower panel is a little narrower, so the deck's edges read as layers") : fail("no stepped edges");
+    await toP(page, .16); const b = await panels(page);
+    b[0].top === a[0].top && b[1].top > a[1].top + 20 && b[1].top < 204 && b[2].top === a[2].top ? ok("stage 2: the second panel slides down from under the first; the first stays still and the third has not moved") : fail("second panel " + JSON.stringify([a.slice(0, 3), b.slice(0, 3)]));
+    await toP(page, .42); const c = await panels(page);
+    c[1].top === 204 && c[2].top > a[2].top + 20 && c[2].top < 334 ? ok("stage 3: the third follows while the second has settled") : fail("third panel " + JSON.stringify(c));
+    await toP(page, 1); const z = await panels(page);
+    const gaps = z.slice(1).map((p, i) => p.top - z[i].bottom), hs = z.map(p => p.bottom - p.top);
+    gaps.every(g => g === gaps[0]) && new Set(hs).size === 1 && z.every(p => p.bottom < 900) ? ok(`final: six panels in a column, all inside the window, equal height (${hs[0]}px) and an even ${gaps[0]}px between them`) : fail("final " + JSON.stringify(z));
+    // smoothness: a big jump of the scroll is not a jump of the picture; the panels glide there over several frames, one way, without overshoot
+    await toP(page, 0);
+    const glide = await page.evaluate(async () => {
+        const d = document.querySelector("[data-deck]"), st = document.querySelector(".dk-stage"), p3 = document.querySelectorAll("[data-deck] .term")[2];
+        const y = d.getBoundingClientRect().top + scrollY - parseFloat(st.style.top) + .5 * (d.getBoundingClientRect().height - st.getBoundingClientRect().height);
+        const seen = []; scrollTo(0, Math.round(y));
+        const start = performance.now(); while (performance.now() - start < 1400) { await new Promise(r => requestAnimationFrame(r)); seen.push(Math.round(p3.getBoundingClientRect().top * 10) / 10); }
+        return seen;
+    });
+    const moving = glide.filter((v, i) => i === 0 || v !== glide[i - 1]), mono = moving.every((v, i) => i === 0 || v >= moving[i - 1]), final = glide[glide.length - 1];
+    moving.length >= 8 && mono && Math.max(...glide) <= final + .5 ? ok(`smooth: one big scroll jump glides the third panel through ${moving.length} positions, steadily down, with no overshoot`) : fail("not smooth " + JSON.stringify({ n: moving.length, mono, first: moving.slice(0, 6), final }));
+    // slow, fast and reverse: the picture is a function of the scroll position only
+    const track = []; for (let s = 0; s <= 10; s++) { await toP(page, s / 10); track.push((await panels(page)).map(p => p.top).join(",")); }
+    const back = []; for (let s = 10; s >= 0; s--) { await toP(page, s / 10); back.push((await panels(page)).map(p => p.top).join(",")); }
+    JSON.stringify(track) === JSON.stringify(back.reverse()) ? ok("scrolling slowly forward and then backward passes through exactly the same pictures") : fail("not reversible");
+    await toP(page, 1); await toP(page, 0); const jump0 = (await panels(page)).map(p => p.top).join(",");
+    await toP(page, 0); const jump0b = (await panels(page)).map(p => p.top).join(",");
+    jump0 === jump0b && jump0 === track[0] ? ok("jumping from the end straight back to the start folds the deck up completely") : fail("fast jump " + jump0);
+    // keyboard: Tab into the last link while it is still in the stack
+    await toP(page, 0); await page.focus('.term:last-child .dk-link'); await settled(page);
+    const kf = await panels(page), onTop = await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight && document.activeElement.classList.contains("dk-link"); });
+    kf[5].top > 600 && onTop ? ok("keyboard: focusing a link in a stacked panel brings that panel out first, so focus is never on something hidden") : fail("keyboard reveal " + JSON.stringify(kf[5]));
+    await page.click('.term:nth-child(2) .dk-link'); await page.waitForTimeout(900);
+    (await page.evaluate(() => document.querySelector('.rg[aria-pressed="true"]').dataset.group)) === "transactions" ? ok("the links work: See Transactions opens the carousel on its Transactions group") : fail("deck link did not jump");
+    const cls = await page.evaluate(() => window.__cls); cls < .01 ? ok(`layout stability: ${cls.toFixed(4)} layout shift while scrolling the whole deck`) : fail("layout shift " + cls);
+    const clipped = await page.evaluate(() => [...document.querySelectorAll("[data-deck] .term")].filter(t => t.scrollHeight > t.clientHeight + 1).length);
+    clipped === 0 ? ok("no panel clips its own text") : fail(clipped + " panels clip their text");
+    errors.length ? fail("console errors: " + errors.join(" | ")) : ok("no console errors");
+    await context.close();
+    // ---- 1920: pinned too, with the longer scroll of a taller window
+    ({ context, page } = await open(browser, { viewport: { width: 1920, height: 1080 } })); const w0 = await info(page);
+    await toP(page, 1); const wz = await panels(page);
+    w0.pin && wz.every(p => p.bottom < 1080) && wz.length === 6 ? ok("1920x1080: pinned, and the final column fits") : fail("1920 " + JSON.stringify([w0, wz]));
+    await context.close();
+    // ---- tablet portrait and phone: the deck cannot be pinned, so it unfolds as it moves up the page
+    for (const [w, h, name] of [[768, 1024, "tablet"], [390, 844, "phone"], [1024, 768, "short laptop"]]) {
+        ({ context, page, errors } = await open(browser, { viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: w < 500 }));
+        const m = await info(page); await toP(page, 0); const m0 = await panels(page); await toP(page, 1); const m1 = await panels(page);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+        !m.pin && m.on && m0.every((p, i) => i === 0 || p.top > m0[i - 1].top) && m1.slice(1).every((p, i) => p.top - m1[i].bottom === m1[1].top - m1[0].bottom) && over <= 0 && m1.every(p => p.left >= 0 && p.right <= w + 1) ? ok(`${name} ${w}x${h}: flow mode, stacked then unfolded, even spacing, nothing past the edge`) : fail(`${name}: ` + JSON.stringify({ m, over, m0, m1 }));
+        errors.length ? fail(name + " errors: " + errors.join(" | ")) : ok(`${name}: no console errors`);
+        await context.close();
+    }
+    // ---- reduced motion: the finished list, nothing moves
+    ({ context, page } = await open(browser, { viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" }));
+    const r = await page.evaluate(() => ({ on: document.querySelector("[data-deck]").classList.contains("dk-on"), anyTransform: [...document.querySelectorAll("[data-deck] .term")].some(t => getComputedStyle(t).transform !== "none"), veils: document.querySelectorAll(".dk-veil").length, tops: [...document.querySelectorAll("[data-deck] .term")].map(t => Math.round(t.getBoundingClientRect().height)) }));
+    !r.on && !r.anyTransform && r.veils === 0 && r.tops.every(h => h > 60) ? ok("reduced motion: a plain list of six panels, no stack, no movement, nothing hidden") : fail("reduced motion " + JSON.stringify(r));
+    await context.close();
+    // ---- no script: the same list
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, javaScriptEnabled: false }); await serve(ctx);
+    const p2 = await ctx.newPage(); await p2.goto(url, { waitUntil: "load" });
+    const ns = await p2.evaluate(() => [...document.querySelectorAll("[data-deck] .term")].map(t => { const r = t.getBoundingClientRect(); return { w: r.width, h: r.height, vis: getComputedStyle(t).visibility, tr: getComputedStyle(t).transform }; }));
+    ns.length === 6 && ns.every(n => n.w > 600 && n.h > 60 && n.vis === "visible" && n.tr === "none") ? ok("no script: the six panels are simply there, readable, one under another") : fail("no script " + JSON.stringify(ns));
     await ctx.close(); await finish(browser);
 }
 

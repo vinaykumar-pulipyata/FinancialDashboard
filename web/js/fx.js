@@ -458,15 +458,15 @@ safe("magnetic", () => {
     field.addEventListener("pointerenter", () => document.addEventListener("pointermove", near, { passive: true }), { passive: true });
     field.addEventListener("pointerleave", () => { document.removeEventListener("pointermove", near); away(); }, { passive: true });
 });
-safe("nav-jump", () => {
-    const nav = $(".top .nav-links"); if (!nav) return;
-    // "Design Direction" opens the carousel on its Look and feel group (Snow, Night, Fire), then brings the carousel into view
-    const jump = $("[data-jump]", nav);
-    if (jump) jump.addEventListener("click", e => {
-        const chip = $(`.rg[data-group="${jump.dataset.jump}"]`), rolo = $(".rolo"); if (!chip || !rolo || !rolo.classList.contains("is-live")) return;
+safe("jump-links", () => {
+    // A link with data-jump="<group>" (the menu's Design Direction, the "See ..." links of the six words) opens the carousel on that group and brings it into view
+    document.addEventListener("click", e => {
+        const link = e.target.closest && e.target.closest("a[data-jump]"); if (!link) return;
+        const chip = $(`.rg[data-group="${link.dataset.jump}"]`), rolo = $(".rolo"); if (!chip || !rolo || !rolo.classList.contains("is-live")) return;
         e.preventDefault(); chip.click(); history.replaceState(null, "", "#tour"); $(".rolo-groups", rolo).scrollIntoView({ block: "start" });
     });
 });
+
 
 // =====================================================================================================================
 // 17.9  chapter entrances: a soft bloom of the new theme's light where the look changes, and the heading rule drawing in
@@ -480,5 +480,88 @@ safe("entrances", () => {
     if (reduced.matches || !("IntersectionObserver" in window)) { scenes.forEach(s => s.classList.add("entered")); return; }
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("entered"); io.unobserve(e.target); } }), { threshold: .12 });
     scenes.forEach(s => io.observe(s));
+});
+// =====================================================================================================================
+// the deck: the six words are a stack of wide panels, and scrolling pulls them out one by one, each from underneath the one above, downward.
+// One engine, two modes. PIN, when the six panels fit the window: the stage sticks while the deck unfolds, then lets go (about 1.6 screens of scroll).
+// FLOW, when they do not (a phone, a short window): no pin and no extra scroll; the same unfolding follows the deck as it moves up the page.
+// The position of every panel is a function of one number, the scroll progress, so scrolling back folds it up again exactly. Transform and
+// opacity only. Without the script, and for reduced motion, the six panels are simply a list.
+// =====================================================================================================================
+safe("deck", () => {
+    const root = $("[data-deck]"); if (!root || reduced.matches) return;
+    const stage = $(".dk-stage", root), deck = $(".dk-deck", root), header = $(".top"), panels = $$(".term", deck), N = panels.length;
+    const canPin = typeof CSS !== "undefined" && CSS.supports && CSS.supports("overflow", "clip") && CSS.supports("position", "sticky");
+    if (N < 2) return;
+    const OV = .62, R = (N - 2) * OV + 1;   // the next panel starts when the one before is at 62%: R panel-lengths of progress in all
+    const TAU = .24;   // seconds: how closely the panels follow the scroll (a wheel notch becomes a short glide, not a jump)
+    let H = 0, ys = [], deckH = 0, mode = "flow", pinTop = 0, scrollLen = 0, peek = 12, shown = 0, lastShown = -1, live = false, raf = 0, prev = 0;
+    const veils = panels.map(() => { const e = document.createElement("span"); e.className = "dk-veil"; e.setAttribute("aria-hidden", "true"); return e; });
+    const lifts = panels.map(() => { const e = document.createElement("span"); e.className = "dk-lift"; e.setAttribute("aria-hidden", "true"); return e; });
+    panels.forEach((p, i) => p.prepend(veils[i], lifts[i]));
+
+    const place = P => {
+        const raw = P * R;
+        panels.forEach((el, i) => {
+            const t = i === 0 ? 1 : ease(clamp(raw - (i - 1) * OV, 0, 1));
+            const y = i * peek + (ys[i] - i * peek) * t, s = 1 - (1 - t) * i * .016;
+            el.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+            // a panel under the others is a shadowed slab, so no copy shows in the gaps; its face clears as it comes out from under the panel above it (how far below that one's top it is)
+            veils[i].style.opacity = (i === 0 ? 0 : (1 - ease(clamp((y - ys[i - 1] - .15 * H) / (.55 * H), 0, 1)))).toFixed(3);
+            lifts[i].style.opacity = (4 * t * (1 - t)).toFixed(3);                    // lifted only while it travels
+        });
+    };
+    const flowRange = () => { const vh = innerHeight, A = vh * .74; return [A, Math.min(deckH + 24 < vh ? vh - deckH - 24 : vh * .1, A - vh * .2)]; };
+    const progress = () => {
+        const top = root.getBoundingClientRect().top;
+        if (mode === "pin") return clamp((pinTop - top) / scrollLen, 0, 1);
+        const [A, B] = flowRange(); return clamp((A - top) / (A - B), 0, 1);
+    };
+    // The scroll sets a target; the panels ease toward it and the loop stops by itself once they have arrived.
+    const settle = now => {
+        raf = 0;
+        const dt = prev ? Math.min(.05, (now - prev) / 1000) : .016; prev = now;
+        const target = progress(), d = target - shown;
+        shown = Math.abs(d) < .0004 ? target : shown + d * (1 - Math.exp(-dt / TAU));
+        if (shown !== lastShown) { lastShown = shown; place(shown); }
+        if (shown !== target) { raf = requestAnimationFrame(settle); root.dataset.dk = "moving"; }
+        else { prev = 0; root.dataset.dk = "rest"; }
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(settle); };
+
+    const measure = () => {
+        root.classList.remove("dk-on", "dk-pin"); root.style.height = ""; stage.style.top = stage.style.height = ""; deck.style.height = "";
+        panels.forEach(p => { p.style.height = ""; p.style.transform = ""; });
+        H = Math.ceil(Math.max(...panels.map(p => p.offsetHeight)));   // every panel as tall as the tallest, so the rhythm is even
+        const gap = parseFloat(getComputedStyle(deck).rowGap) || 10;
+        deckH = N * H + (N - 1) * gap; ys = panels.map((_, i) => i * (H + gap));
+        peek = innerWidth < 700 ? 9 : 13;
+        pinTop = header.offsetHeight + 12;
+        mode = canPin && deckH + pinTop + 16 <= innerHeight ? "pin" : "flow";
+        root.classList.add("dk-on"); deck.style.height = deckH + "px";
+        panels.forEach((p, i) => { p.style.height = H + "px"; p.style.zIndex = String(N - i); });
+        if (mode === "pin") { scrollLen = Math.round((N - 1) * innerHeight * .50); root.classList.add("dk-pin"); stage.style.top = pinTop + "px"; stage.style.height = deckH + "px"; root.style.height = deckH + scrollLen + "px"; }
+        else { scrollLen = 0; root.style.height = deckH + "px"; }
+        shown = progress(); lastShown = shown; place(shown); root.dataset.dk = "rest";
+    };
+
+    // Tab into a panel that is still in the stack: bring it out first, so focus is never on something hidden under another panel
+    const scrollForP = P => { const top = root.getBoundingClientRect().top; if (mode === "pin") return scrollY + top - pinTop + P * scrollLen; const [A, B] = flowRange(); return scrollY + top - (A - P * (A - B)); };
+    deck.addEventListener("focusin", e => {
+        const i = panels.indexOf(e.target.closest(".term")); if (i < 1) return;
+        const P = ((i - 1) * OV + 1) / R; if (progress() >= P - .001) return;
+        scrollTo({ top: scrollForP(P), behavior: "auto" });
+    });
+
+    // the scroll listener exists only while the deck is near the window
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+        if (e.isIntersecting && !live) { live = true; addEventListener("scroll", kick, { passive: true }); kick(); }
+        else if (!e.isIntersecting && live) { live = false; removeEventListener("scroll", kick); kick(); }
+    }), { rootMargin: "100% 0px 100% 0px" }) : null;
+    if (io) io.observe(root); else { live = true; addEventListener("scroll", kick, { passive: true }); }
+    let timer = 0; const remeasure = () => { clearTimeout(timer); timer = setTimeout(measure, 120); };
+    addEventListener("resize", remeasure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    measure();
 });
 })();

@@ -276,3 +276,36 @@ html:not(.js) .explorer .xpanel[hidden] { display: block; }
 .rolo-viewport::before, .rolo-viewport::after { content: ""; position: absolute; top: 0; bottom: 0; width: 70px; z-index: 150; pointer-events: none; }
 .rolo-viewport::before { left: 0; background: linear-gradient(90deg, var(--bg), transparent); }
 .rolo-viewport::after { right: 0; background: linear-gradient(270deg, var(--bg), transparent); }
+
+/* ================================================================ the deck: the six words as wide panels in a stack, pulled open as you scroll (js/fx.js, "deck")
+   Without the script, and for reduced motion, this is just the finished arrangement: six panels, one under the other. */
+#concepts { overflow: clip; }   /* hidden would make the chapter the scroll container and stop the stage from pinning; clip does not */
+.dk { margin-top: var(--s-8); }
+.dk-deck { position: relative; display: grid; gap: 10px; margin: 0; padding: 0; }
+.term { position: relative; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.5fr); align-items: center; column-gap: var(--s-6); min-height: 120px; padding: var(--s-4) var(--s-6) var(--s-4) var(--s-5);
+    border: 1px solid var(--line); border-radius: var(--r-3); transform-origin: 50% 0;
+    background: color-mix(in srgb, var(--accent) calc(var(--i, 0) * 1.1%), var(--raised));   /* each panel a shade further from the front, so the stack's edges read */
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 10px 22px -16px rgba(0, 0, 0, .75); }
+.term dt { display: flex; align-items: baseline; gap: var(--s-4); font: 400 clamp(1.8rem, 1.1rem + 1.7vw, 2.5rem)/1.05 var(--font-serif); letter-spacing: -.02em; color: var(--text); }
+.dk-n { flex: none; min-width: 1ch; font: 400 italic clamp(1.2rem, 1rem + .6vw, 1.5rem)/1 var(--font-serif); font-variant-numeric: lining-nums; color: var(--accent); }
+.term dd { margin: 0; }
+.dk-desc { margin: 0; max-width: 40em; color: var(--text-2); font-size: var(--t-body); line-height: 1.5; }
+.dk-more { margin: var(--s-2) 0 0; }
+.dk-link { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; color: var(--accent); font-size: var(--t-small); font-weight: var(--w-semibold); text-decoration: none; }
+.dk-link:hover { text-decoration: underline; text-underline-offset: .22em; }
+.dk-arrow { transition: transform var(--dur-ui) var(--ease-out); }
+.dk-link:hover .dk-arrow, .dk-link:focus-visible .dk-arrow { transform: translateX(3px); }
+
+/* the two layers the script adds to each panel: a shade that darkens the panels still in the stack, and a bigger shadow that is there only while a panel is travelling */
+.dk-veil, .dk-lift { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; }
+.dk-veil { background: #05080C; }
+.dk-lift { box-shadow: 0 30px 46px -20px rgba(0, 0, 0, .8); }
+
+/* stacked: the script positions every panel (transform only), the first on top, each next one underneath */
+.dk-on .dk-deck { display: block; }
+.dk-on .term { position: absolute; top: 0; left: 0; right: 0; margin: 0; transition: none; }   /* the script already eases the motion: nothing may delay or smear it a second time */
+.dk-pin .dk-stage { position: sticky; }
+
+@media (max-width: 899px) {
+    .term { grid-template-columns: 1fr; row-gap: var(--s-2); min-height: 0; padding: var(--s-4); }
+}
