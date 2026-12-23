@@ -20,7 +20,7 @@ export function changeText(summary, points) {
     if (summary.change === null) return { text: "First month on record", tone: "flat" };
     const before = statMonth(points[points.length - 2].key);
     if (summary.change === 0) return { text: `Same as ${before}`, tone: "flat" };
-    const amount = summary.changePct === null ? rupees(Math.abs(summary.change)) : `${Math.abs(summary.changePct)}%`;
+    const amount = !summary.changePct ? rupees(Math.abs(summary.change)) : `${Math.abs(summary.changePct)}%`;
     return summary.change > 0 ? { text: `▲ ${amount} more than ${before}`, tone: "up" } : { text: `▼ ${amount} less than ${before}`, tone: "down" };
 }
 

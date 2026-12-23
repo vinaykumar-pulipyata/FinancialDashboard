@@ -44,3 +44,17 @@ test("the latest month against the one before: the change, and its percentage wh
     const one = p.run(`cardSpendSummary([{key:"2026-10",spent:150}])`);
     assert.deepEqual([one.change, one.changePct], [null, null], "a single month has nothing to compare with");
 });
+
+test("the month-on-month line: first month, same, up and down by a percentage, and an amount when the percentage rounds to 0 or is unknown", () => {
+    const p = createPage().load("core/util.js", "panels/card-stats.js");
+    p.run(`var monthShort = key => key.slice(5);`);
+    const pts = [{ key: "2026-10", spent: 0 }, { key: "2026-11", spent: 0 }];
+    const say = (change, changePct, points = pts) => p.run(`changeText(${JSON.stringify({ change, changePct })}, ${JSON.stringify(points)})`);
+    assert.deepEqual(say(null, null, [pts[0]]), { text: "First month on record", tone: "flat" });
+    assert.equal(say(0, 0).text, "Same as 10 26");
+    assert.equal(say(50, 25).text, "▲ 25% more than 10 26");
+    assert.equal(say(-50, -25).text, "▼ 25% less than 10 26");
+    assert.match(say(3, 0).text, /^▲ .*3.* more than/, "a change that rounds to 0% shows the amount, not 0%");
+    assert.doesNotMatch(say(3, 0).text, /0%/);
+    assert.match(say(100, null).text, /^▲ .*100/, "last month 0: the amount");
+});

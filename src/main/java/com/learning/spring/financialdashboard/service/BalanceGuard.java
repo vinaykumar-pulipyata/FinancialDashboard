@@ -35,12 +35,12 @@ public class BalanceGuard {
      * alreadyOut is what an edited transaction already takes out of this account: it is given back before the check,
      * because the edit replaces it.
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public void requireFunds(Long accountId, BigDecimal needed, BigDecimal alreadyOut) {
         if (accountId == null || needed == null) {
             return;
         }
-        Account account = accounts.findById(accountId).orElse(null);
+        Account account = accounts.findByIdForUpdate(accountId).orElse(null);   // the lock holds until the caller's transaction ends, so a second spend waits and sees this one
         if (account == null || account.getType().isLiability() || account.getType() == AccountType.RECEIVABLE) {
             return;
         }
