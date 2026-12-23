@@ -5,8 +5,10 @@
    The Transactions list itself is not touched. */
 
 import { cardDueDays, cardStatementDays, transactions } from "../core/state.js";
-import { el, isoDay, rupees } from "../core/util.js";
+import { createTabIndicator } from "../core/tab-indicator.js";
+import { el, isoDay, replay, rupees } from "../core/util.js";
 import { cardCycles } from "./card-cycles-calc.js";
+import { cardStatsFace } from "./card-stats.js";
 import { liabilityOpen } from "./liability-fold.js";
 import { txnRowElement } from "./transactions.js";
 
@@ -105,13 +107,41 @@ function cycleBlock(card, cycles, index, redraw) {
     return box;
 }
 
-/* The cycles of one credit card, shown under its row while its name is opened (liability-fold.js); null while it is closed. */
+const statsFace = new Set();   // card ids shown on Monthly spending instead of the statement cycles; kept until reload, so a redraw keeps the side
+
+/* One credit card's block, shown under its row while its name is opened (liability-fold.js). Two views of the card, one at a time: the
+   statement cycles and the monthly spending. The buttons above swap them in place (no redraw): the pill glides to the chosen button and
+   the view that arrives fades in and settles up a few pixels (the CSS class cc-in); the other is hidden. null while the card is closed. */
 export function cardCyclesBlock(card, redraw) {
     if (!liabilityOpen(card.id)) return null;
-    const block = el("div", { className: "cc-block" }, el("div", { className: "cc-heading", textContent: "Statement cycles" }));
     const { grouped, cycles } = cardCycles({ card, statementDay: cardStatementDays.get(card.id), dueDay: cardDueDays.get(card.id), transactions, today: isoDay(new Date()) });
-    if (!grouped) block.append(el("div", { className: "cc-note", textContent: "No statement day is set for this card, so the cycles are calendar months. Set one with the Edit (pencil) button." }));
+    const front = el("div", { className: "cc-view" });
+    if (!grouped) front.append(el("div", { className: "cc-note", textContent: "No statement day is set for this card, so the cycles are calendar months. Set one with the Edit (pencil) button." }));
     const index = Math.min(Math.max(cyclePage.get(card.id) || 0, 0), cycles.length - 1);   // new transactions can change how many there are
-    block.append(cycleBlock(card, cycles, index, redraw));
-    return block;
+    front.append(cycleBlock(card, cycles, index, redraw));
+    const back = el("div", { className: "cc-view" }, cardStatsFace(card));
+
+    const faces = el("div", { className: "chips cc-faces" });
+    const buttons = [["cycles", "Statement cycles"], ["stats", "Monthly spending"]].map(([face, label]) => {
+        const b = el("button", { className: "chip cc-face-btn", type: "button", textContent: label });
+        b.dataset.face = face;
+        return b;
+    });
+    faces.append(...buttons);
+    const indicator = createTabIndicator(faces, ".cc-face-btn", "chip-indicator");
+    const show = (stats, animate) => {
+        front.classList.toggle("hidden", stats);
+        back.classList.toggle("hidden", !stats);
+        buttons.forEach(b => { const on = (b.dataset.face === "stats") === stats; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+        if (indicator) indicator.move(animate);
+        if (animate) replay(stats ? back : front, "cc-in");
+    };
+    buttons.forEach(b => b.addEventListener("click", () => {
+        const stats = b.dataset.face === "stats";
+        if (stats === statsFace.has(card.id)) return;
+        stats ? statsFace.add(card.id) : statsFace.delete(card.id);
+        show(stats, true);
+    }));
+    show(statsFace.has(card.id), false);
+    return el("div", { className: "cc-block" }, faces, front, back);
 }

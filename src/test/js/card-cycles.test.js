@@ -62,10 +62,12 @@ test("with no statement day the cycles are calendar months, and the result says 
 
 /* The fold under the card's row */
 function view() {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/card-cycles-calc.js", "panels/liability-fold.js", "panels/card-cycles.js");
+    const p = createPage().load("core/constants.js", "core/util.js", "core/tab-indicator.js", "core/tooltip.js", "core/state.js", "core/currency.js", "panels/card-cycles-calc.js", "panels/card-stats-calc.js", "panels/card-stats.js", "panels/liability-fold.js", "panels/card-cycles.js");
     p.run(`var redraws = 0; var redraw = () => { redraws++; };
         function txnRowElement(t) { return el("div", { className: "txn-row" }, "row " + t.id); }
         var today = isoDay(new Date());
+        var svgEl = (tag, attrs, text) => el(tag, { className: attrs.class || "", textContent: text || "" });   // the graph's helpers are tested elsewhere
+        var niceTicks = () => ({ ticks: [0, 100], min: 0, max: 100 }), compactRupees = n => String(n), monthShort = key => key.slice(5);
         cardStatementDays = new Map([[1, 15]]); cardDueDays = new Map([[1, 5]]);
         transactions = [{ id: 1, date: "2020-01-20", fromAccountId: 1, toAccountId: null, amount: 500 }];
         var card = { id: 1, name: "Travel Card", openingBalance: 0 };`);
@@ -81,7 +83,7 @@ test("the fold is closed at first; opening it shows the cycle running now, with 
     assert.equal(p.run("redraws"), 1, "a click asks for the Accounts view to be drawn again");
 
     const open = p.raw("cardCyclesBlock(card, redraw)");
-    assert.equal(open.find(n => n.className === "cc-heading")[0].textContent, "Statement cycles", "the sub heading stays once open");
+    assert.deepEqual(open.find(n => n.className.includes("cc-face-btn")).map(n => n.textContent), ["Statement cycles", "Monthly spending"], "the two faces of the card have a button each");
     const blocks = open.find(n => n.className.startsWith("cc-cycle"));
     assert.equal(blocks.length, 1, "one cycle at a time");
     assert.ok(blocks[0].className.includes("current"), "it opens on the one running");
@@ -184,4 +186,31 @@ test("cycle labels and statuses read plainly", () => {
     assert.equal(status({ open: false, dueDate: "2026-11-05", bill: { amount: 1805, paid: 800, left: 1005, state: "part" } }).text, "Part paid ₹800 of ₹1,805 · due 5 Nov");
     assert.equal(status({ open: false, dueDate: "2026-11-05", bill: { amount: 1805, paid: 0, left: 1805, state: "overdue" } }).text, "Overdue ₹1,805 · was due 5 Nov");
     assert.equal(status({ open: false, dueDate: null, bill: { amount: 0, paid: 0, left: 0, state: "none" } }).text, "Nothing to pay");
+});
+
+test("two buttons swap the statement cycles and the monthly spending in place: no redraw, one view at a time, and a redraw keeps the side", () => {
+    const p = view();
+    p.run(`transactions = [{ id: 1, date: today.slice(0, 7) + "-01", fromAccountId: 1, toAccountId: null, amount: 500 }];`);
+    p.raw("liabilityToggle(card, redraw)").fire("click");
+    const draw = () => p.raw("cardCyclesBlock(card, redraw)");
+    const views = block => block.find(n => n.className.startsWith("cc-view"));
+    const first = draw();
+    const [cycles, stats] = first.find(n => n.className.includes("cc-face-btn"));
+    const [front, back] = views(first);
+    assert.ok(cycles.className.includes("active") && cycles.getAttribute("aria-pressed") === "true", "it opens on the statement cycles");
+    assert.ok(!front.className.includes("hidden") && back.className.includes("hidden"), "only the cycles are showing");
+    const before = p.run("redraws");
+    stats.fire("click");
+    assert.equal(p.run("redraws"), before, "swapping does not redraw the Accounts view");
+    assert.ok(front.className.includes("hidden") && !back.className.includes("hidden"), "now only the spending shows");
+    assert.ok(back.className.includes("cc-in"), "the view that arrives is the one that animates");
+    assert.equal(stats.getAttribute("aria-pressed"), "true");
+    assert.equal(cycles.getAttribute("aria-pressed"), "false");
+    assert.equal(first.find(n => n.className === "cs-graph").length, 1, "the spending view has the graph");
+    assert.equal(first.find(n => n.className.startsWith("cs-col")).length, 1, "a focusable column for the month");
+
+    const [, againBack] = views(draw());   // a redraw (a new transaction, a page change) is drawn on the same side
+    assert.ok(!againBack.className.includes("hidden"));
+    draw().find(n => n.className.includes("cc-face-btn"))[0].fire("click");
+    assert.ok(views(draw())[1].className.includes("hidden"), "and back to the cycles");
 });
