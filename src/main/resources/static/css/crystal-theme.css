@@ -161,6 +161,8 @@
 :root[data-skin="crystal"] .modal-overlay.lock-screen { background: var(--crystal-waves), var(--field-light), var(--color-bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
 :root[data-skin="crystal"] .toast, :root[data-skin="crystal"] .chart-tip, :root[data-skin="crystal"] .info-tooltip {
     background: var(--chart-tooltip-bg); border: 1px solid var(--chart-tooltip-border); border-radius: var(--radius-control); box-shadow: var(--shadow-1); }
+/* the (i) notes: summary.css gives them light text (var(--surface)) for its dark bubble, so on Snow's pale bubble they need the dark text colour */
+:root[data-skin="crystal"] .info-tooltip { color: var(--color-text); }
 :root[data-skin="crystal"] .menu-sub { background: var(--glass-frost); -webkit-backdrop-filter: blur(var(--glass-blur)); backdrop-filter: blur(var(--glass-blur)); border: 1px solid rgba(255, 255, 255, 0.75); box-shadow: var(--shadow-1); }
 :root[data-skin="crystal"] table { background: var(--glass-clear); }
 :root[data-skin="crystal"] th { color: var(--color-muted); }

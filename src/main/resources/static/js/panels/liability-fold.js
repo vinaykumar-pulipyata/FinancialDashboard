@@ -7,6 +7,9 @@ const liabilitiesOpen = new Set();   // account ids whose details are showing
 
 export const liabilityOpen = id => liabilitiesOpen.has(id);
 
+/* Opens or closes what sits under a card without its toggle (the credit card wallet does it when a card is chosen). */
+export const setLiabilityOpen = (id, open) => { open ? liabilitiesOpen.add(id) : liabilitiesOpen.delete(id); };
+
 /* The toggle button for one loan or card. redraw() draws the Accounts view again after a click. */
 export function liabilityToggle(account, redraw) {
     const open = liabilityOpen(account.id);

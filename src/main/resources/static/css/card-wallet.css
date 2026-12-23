@@ -1,0 +1,79 @@
+/* The credit card wallet (Accounts > Liabilities): one summary of all the cards, then every active card drawn as a card. The colours of a
+   card come from five numbers per theme (its hue list, saturation and two lightnesses), so Snow, Night and Fire each get their own cards
+   from the same rules; the text is the theme's own text colour, which is what the tints are chosen to carry. The surface is a plain gradient
+   with a faint sheen and arcs (no blur: the card is not glass). */
+
+:root { --wc-h-0: 205; --wc-h-1: 230; --wc-h-2: 255; --wc-h-3: 175; --wc-h-4: 280; --wc-h-5: 195; --wc-chip-a: hsl(47 62% 77%); --wc-chip-b: hsl(44 44% 52%); --wc-chip-c: hsl(46 58% 70%); --wc-s: 70%; --wc-l1: 93%; --wc-l2: 84%; --wc-edge: rgb(0 0 0 / .10); --wc-sheen: rgb(255 255 255 / .55); --wc-arc: rgb(255 255 255 / .35); --wc-shadow: 0 14px 28px -18px rgb(30 50 90 / .45); }
+:root[data-theme="dark"] { --wc-h-0: 195; --wc-h-1: 258; --wc-h-2: 218; --wc-h-3: 280; --wc-h-4: 168; --wc-h-5: 236; --wc-s: 38%; --wc-l1: 23%; --wc-l2: 12%; --wc-edge: rgb(255 255 255 / .12); --wc-sheen: rgb(255 255 255 / .07); --wc-arc: rgb(255 255 255 / .06); --wc-shadow: 0 16px 30px -18px rgb(0 0 0 / .85); }
+:root[data-theme="color"] { --wc-h-0: 14; --wc-h-1: 30; --wc-h-2: 42; --wc-h-3: 6; --wc-h-4: 350; --wc-h-5: 24; --wc-s: 88%; --wc-l1: 94%; --wc-l2: 84%; --wc-edge: rgb(120 60 20 / .16); --wc-sheen: rgb(255 255 255 / .6); --wc-arc: rgb(255 255 255 / .4); --wc-shadow: 0 14px 28px -18px rgb(140 70 20 / .45); }
+
+.wc-section { margin: 4px 0 18px; }
+.wc-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; }
+.wc-title { margin: 0; font-size: 16px; }
+.wc-title.wc-other { margin: 22px 0 8px; }
+.wc-count { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* The summary of all the cards. */
+.wc-summary { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px 28px; align-items: center; margin: 0 0 16px; padding: 16px 20px; border: 1px solid var(--border); border-radius: var(--radius-card, 14px); background: var(--surface); }
+.wc-hero-label, .wc-fact-label { font-size: 12px; color: var(--muted); }
+.wc-hero-figure { margin-top: 2px; font-family: var(--font-serif); font-size: 32px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.wc-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.wc-fact-value { margin-top: 2px; font-size: 16px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.wc-overall { grid-column: 1 / -1; display: grid; gap: 6px; }
+.wc-overall-row { display: flex; align-items: center; gap: 12px; }
+.wc-overall-row .wc-bar { flex: 1; }
+.wc-upcoming { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wc-upcoming.overdue { color: var(--red); font-weight: var(--fw-semibold); }
+.wc-use { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wc-bar { display: block; height: 8px; }
+
+/* The cards: three to a row when there is room (two or one when a third of the width is under 270px), each no wider than 400px. The tracks
+   fill the whole width, so the panel that opens under a row (grid-column: 1 / -1) is as wide as the section, not as wide as the cards. */
+.wc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(270px, calc((100% - 36px) / 3)), 1fr)); gap: 18px; align-items: start; }
+.wc-card { max-width: 400px; --wc-h: var(--wc-h-0); --wc-text-2: color-mix(in srgb, var(--color-text-2) 55%, var(--color-text)); position: relative; isolation: isolate; display: grid; gap: 3px; align-content: start; width: 100%; min-height: 214px; padding: 16px 18px 14px; overflow: hidden; text-align: left; font: inherit; color: var(--color-text);
+    border: 1px solid var(--wc-edge); border-radius: 16px; cursor: pointer; box-shadow: var(--wc-shadow);
+    background: linear-gradient(135deg, hsl(var(--wc-h) var(--wc-s) var(--wc-l1)), hsl(var(--wc-h) var(--wc-s) var(--wc-l2))); }
+.wc-card::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(155deg, var(--wc-sheen), transparent 38%); }
+.wc-card::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; z-index: -1; pointer-events: none; border-radius: 50%;
+    background: repeating-radial-gradient(circle at center, transparent 0 18px, var(--wc-arc) 18px 19px); }
+.wc-tone-1 { --wc-h: var(--wc-h-1); } .wc-tone-2 { --wc-h: var(--wc-h-2); } .wc-tone-3 { --wc-h: var(--wc-h-3); } .wc-tone-4 { --wc-h: var(--wc-h-4); } .wc-tone-5 { --wc-h: var(--wc-h-5); }
+.wc-card:focus-visible { outline: 2px solid var(--color-accent, var(--accent)); outline-offset: 3px; }
+.wc-card.selected { box-shadow: 0 0 0 2px var(--color-accent, var(--accent)), var(--wc-shadow); }
+
+.wc-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.wc-name { font-weight: var(--fw-semibold); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-kind { flex: none; font-size: 11px; letter-spacing: .02em; color: var(--wc-text-2); }
+.wc-flag { flex: none; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: var(--fw-semibold); color: var(--color-text);
+    border: 1px solid color-mix(in srgb, var(--red) 60%, transparent); background: color-mix(in srgb, var(--red) 16%, transparent); }
+.wc-card.soon .wc-flag, .wc-card.high .wc-flag { border-color: color-mix(in srgb, var(--yellow) 70%, transparent); background: color-mix(in srgb, var(--yellow) 18%, transparent); }
+.wc-body { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 8px 0 6px; }
+.wc-left { display: grid; gap: 8px; justify-items: start; }
+.wc-owed-block { display: grid; justify-items: end; min-width: 0; text-align: right; }
+.wc-chip { flex: none; width: 38px; height: 28px; margin: 0; border-radius: 6px; border: 1px solid rgb(0 0 0 / .22);
+    background: linear-gradient(135deg, var(--wc-chip-a), var(--wc-chip-b) 55%, var(--wc-chip-c)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .35); position: relative; }
+.wc-chip::before { content: ""; position: absolute; inset: 5px 8px; border-radius: 3px; border: 1px solid rgb(0 0 0 / .28); }
+.wc-owed-label { font-size: 11px; color: var(--wc-text-2); }
+.wc-owed { font-size: 24px; line-height: 1.15; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.wc-line, .wc-days { text-align: right; }
+.wc-line, .wc-days { font-size: 12px; color: var(--wc-text-2); font-variant-numeric: tabular-nums; }
+.wc-ring { line-height: 0; }   /* the ring at the left, the details at the right, both ending on the same line */
+.wc-card .use-ring .pct { fill: var(--color-text); font-size: 10.5px; }
+/* on a tint the ring's colours move towards the text colour, so the arc keeps its contrast with the card */
+.wc-card .use-ring.low .arc { stroke: color-mix(in srgb, var(--green) 70%, var(--color-text)); }
+.wc-card .use-ring.mid .arc { stroke: color-mix(in srgb, var(--yellow) 70%, var(--color-text)); }
+.wc-card .use-ring.high .arc { stroke: color-mix(in srgb, var(--red) 75%, var(--color-text)); }
+.wc-card .wc-bar { margin-top: 4px; height: 6px; }
+
+/* A chosen card opens its row, its cycles and its spending in one panel under the row of cards it is in. */
+.wc-detail { grid-column: 1 / -1; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-card, 14px); background: var(--surface); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .wc-card { transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
+    .wc-card:active { transform: scale(.985); }
+    .wc-detail.wc-swap { animation: wc-swap var(--dur-base) var(--ease-out) both; }
+    @keyframes wc-swap { from { opacity: 0; transform: translateY(6px); } }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .wc-card:hover { transform: translateY(-2px); }
+}
+@media (max-width: 900px) { .wc-summary { grid-template-columns: minmax(0, 1fr); } }

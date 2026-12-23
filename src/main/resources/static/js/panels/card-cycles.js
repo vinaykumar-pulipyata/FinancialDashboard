@@ -83,21 +83,37 @@ function transactionsOf(card, cycle, redraw) {
     return part;
 }
 
+/* One chip per cycle, oldest at the left: its statement day, its bill (what is owed so far for the running one) and the state in words
+   (Paid, Part, Due, Overdue, Open). The chosen cycle is marked and scrolled into view; clicking another shows it. */
+function cycleStrip(card, cycles, index, redraw) {
+    const strip = el("div", { className: "cc-strip" });
+    strip.setAttribute("role", "group");
+    strip.setAttribute("aria-label", "Statement cycles");
+    let chosen = null;
+    for (let i = cycles.length - 1; i >= 0; i--) {
+        const c = cycles[i], status = cycleStatus(c);
+        const word = c.open ? "Open" : { paid: "Paid", part: "Part paid", due: "Due", overdue: "Overdue", none: "Nothing due" }[c.bill.state];
+        const chip = el("button", { className: `cc-chip ${c.open ? "open" : c.bill.state}`, type: "button" },
+            el("span", { className: "cc-chip-when", textContent: c.open ? "Now" : cycleDay(c.end) }),
+            el("span", { className: "cc-chip-amt", textContent: rupees(c.open ? c.owed : c.bill.amount) }),
+            el("span", { className: "cc-chip-state", textContent: word }));
+        chip.setAttribute("aria-label", `${cycleLabel(c)}: ${status.text}`);
+        chip.setAttribute("aria-pressed", String(i === index));
+        chip.addEventListener("click", () => { cyclePage.set(card.id, i); redraw(); });
+        if (i === index) chosen = chip;
+        strip.append(chip);
+    }
+    if (chosen && typeof requestAnimationFrame === "function") requestAnimationFrame(() => { strip.scrollLeft = chosen.offsetLeft - (strip.clientWidth - chosen.offsetWidth) / 2; });
+    return strip;
+}
+
 /* The cycle on show: ‹ dates › with the place in the list, its bill status and totals, then its transactions. */
 function cycleBlock(card, cycles, index, redraw) {
     const cycle = cycles[index];
-    const go = step => { cyclePage.set(card.id, index + step); redraw(); };
-    const older = el("button", { className: "cc-nav", type: "button", textContent: "‹", disabled: index >= cycles.length - 1,
-        title: "The cycle before this one" });
-    const newer = el("button", { className: "cc-nav", type: "button", textContent: "›", disabled: index <= 0, title: "The next cycle" });
-    older.setAttribute("aria-label", "Previous statement cycle");
-    newer.setAttribute("aria-label", "Next statement cycle");
-    older.addEventListener("click", () => go(1));
-    newer.addEventListener("click", () => go(-1));
     const status = cycleStatus(cycle);
     const box = el("div", { className: "cc-cycle" + (cycle.open ? " current" : "") },
-        el("div", { className: "cc-pager" }, older, el("strong", { className: "cc-dates", textContent: cycleLabel(cycle) }), newer,
-            el("span", { className: "cc-place", textContent: `${cycles.length - index} of ${cycles.length}` }),
+        cycleStrip(card, cycles, index, redraw),
+        el("div", { className: "cc-pager" }, el("strong", { className: "cc-dates", textContent: cycleLabel(cycle) }),
             el("span", { className: "cc-status " + status.state, textContent: status.text })));
     box.append(el("div", { className: "cc-summary", textContent:
         `Carried in ${rupees(cycle.carriedIn)} · Spent ${rupees(cycle.spent)} · Paid ${rupees(cycle.paid)} · ` +

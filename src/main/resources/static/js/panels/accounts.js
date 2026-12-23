@@ -10,6 +10,8 @@ import { $, addMonthsClamped, balanceInr, cancelGlide, countTo, el, iconMark, gl
 import { LEVEL_GUIDE, openAddAccount } from "./add-account.js";
 import { openEditAccount, openWriteOffDebt } from "./edit-account.js";
 import { efTile, emergencyCard, monthYear } from "./emergency-fund.js";
+import { cardBillLine, usageRing } from "./card-header.js";
+import { creditCardWallet } from "./card-wallet.js";
 import { cardCyclesBlock } from "./card-cycles.js";
 import { loanTransactionsBlock } from "./loan-block.js";
 import { liabilityToggle } from "./liability-fold.js";
@@ -196,8 +198,13 @@ function renderLevelBody(display, byId) {
     if (inLevel.length === 0 && level !== 2 && level !== 3 && LEVEL_GUIDE[level]) {
         group.append(el("div", { className: "level-empty", textContent: `Nothing here yet. ${LEVEL_GUIDE[level].blurb}` }));
     }
+    const wallet = inLevel.filter(a => a.type === "CREDIT_CARD" && a.active !== false && a.id != null);   // the active cards are drawn as cards, together, first
+    if (wallet.length) {
+        group.append(creditCardWallet(wallet, card => accountRow(card, byId, true)));
+        if (inLevel.length > wallet.length) group.append(el("h3", { className: "wc-title wc-other", textContent: "Loans and other liabilities" }));
+    }
     let offShown = false;
-    for (const a of inLevel) {
+    for (const a of inLevel.filter(x => !wallet.includes(x))) {
         if (a.active === false && !offShown) {   // a heading before the first switched-off account
             offShown = true;
             group.append(el("div", { className: "level-off", textContent: `Deactivated (${inLevel.filter(x => x.active === false).length}) · nothing can be done with these until you activate them` }));
@@ -226,8 +233,8 @@ const SELL_ROW_HELP = "Sold some or all of this? Record it as a transfer from th
     + "If it sold for a different price than the value shown, change the value with the \u270F\uFE0F first.";
 
 /* An account's row, with an Edit button at its end, and the ring-fence message under a goal fund that needs one. */
-function accountRow(a, byId) {
-    const row = buildAccountRow(a, byId);
+function accountRow(a, byId, inWallet = false) {
+    const row = buildAccountRow(a, byId, inWallet);
     let sellTip = null;
     if (a.id != null) {
         const edit = document.createElement("button");
@@ -269,7 +276,7 @@ function accountRow(a, byId) {
         toggle.addEventListener("click", () => { receivablesExpanded = !receivablesExpanded; renderAccounts(); });
         row.querySelector(".name").prepend(toggle);
     }
-    if (a.id != null && (a.type === "CREDIT_CARD" || a.type === "DEBT")) row.querySelector(".name").prepend(liabilityToggle(a, renderAccounts));   // opens the cycles / transactions below
+    if (a.id != null && (a.type === "DEBT" || (a.type === "CREDIT_CARD" && a.active === false))) row.querySelector(".name").prepend(liabilityToggle(a, renderAccounts));   // an active card is opened from the wallet
     const banner = a.id != null && a.type === "GOAL_FUND"
         ? fenceBanner({ id: a.id, name: a.name, reached: goalTargetReached(a), fenced: a.ringFenced }) : null;
     const stats = goalStats(a);
@@ -350,7 +357,9 @@ function loanClosed(a) {
     return a.type === "DEBT" && a.id != null && loanProgress(a, transactions, null).finished;
 }
 
-function buildAccountRow(a, byId) {
+/* inWallet: the row of a credit card opened from the wallet. The card above already shows its name, what is outstanding, its limit and its use, so the
+   row keeps only what the card does not say: the buttons (Pay, Write off, Edit, transactions) and the next bill. */
+function buildAccountRow(a, byId, inWallet = false) {
     const row = document.createElement("div");
     row.className = "account-row" + (a.parentId && byId.has(a.parentId) ? " child" : "") + (a.active ? "" : " inactive") + (loanClosed(a) ? " closed" : "");
     if (a.id != null) riseOnce(row, "account-row-" + a.id);
@@ -369,7 +378,7 @@ function buildAccountRow(a, byId) {
         + (loanClosed(a) ? " · closed" : a.type === "DEBT" && a.id != null ? (debtEmis.has(a.id) ? ` · EMI ${rupees(debtEmis.get(a.id))} a month` : " · pay any amount") : "")
         + (parent ? " · under " + parent.name : "");
     if (!a.active) name.append(" ", el("span", { className: "off-badge", textContent: "Deactivated" }));
-    left.append(name, type);
+    if (inWallet) { name.textContent = ""; left.append(name); } else left.append(name, type);   // the card above has the name; the buttons are added to `name` below
     const amount = document.createElement("span");
     const liability = LIABILITIES.has(a.type);
     amount.className = "amount" + (liability ? " liability" : "");
@@ -379,23 +388,24 @@ function buildAccountRow(a, byId) {
         amount.textContent = loanClosed(a) ? "Closed" : inCurrency(a.balance, a.currency) + (a.type === "CREDIT_CARD" ? " withdrawal" : liability ? " owed" : "")
             + (a.currency && a.currency !== "INR" ? ` · about ${rupees(a.balanceInr)}` : "");
     }
+    if (a.type === "CREDIT_CARD" && a.id != null && inWallet) {
+        const right = document.createElement("div");
+        right.className = "card-usage";
+        right.append(...[cardBillLine(a)].filter(Boolean));
+        row.append(left, right);
+        return row;
+    }
     if (a.type === "CREDIT_CARD" && a.id != null) {
         const limit = creditLimits.get(a.id);
         const right = document.createElement("div");
         right.className = "card-usage";
         const summary = document.createElement("div");
         summary.className = "usage-text";
-        right.append(amount);
+        right.append(amount, ...[cardBillLine(a)].filter(Boolean));   // what to pay next and by when
         if (limit > 0) {
             const used = Number(a.balance) / limit * 100;
             summary.textContent = `${used.toFixed(1)}% of ${rupees(limit)} limit used · ${rupees(Math.max(limit - Number(a.balance), 0))} available` + (cardStatementDays.has(a.id) ? ` · statement on the ${ordinal(cardStatementDays.get(a.id))}` : "") + (cardDueDays.has(a.id) ? ` · bill due on the ${ordinal(cardDueDays.get(a.id))}` : "");
-            const bar = document.createElement("div");
-            bar.className = "usage-bar";
-            const fill = document.createElement("div");
-            fill.className = "usage-fill " + (used >= 70 ? "high" : used >= 30 ? "mid" : "low") + (growsOnce("card-" + a.id) ? " grow" : "");
-            setBarWidth(fill, "card-" + a.id, Math.min(used, 100));
-            bar.appendChild(fill);
-            right.append(summary, bar);
+            right.append(el("div", { className: "usage-row" }, summary, usageRing(used, "card-" + a.id)));
         } else {
             summary.textContent = "No credit limit set. Use Edit to add one.";
             right.append(summary);
