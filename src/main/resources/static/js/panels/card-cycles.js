@@ -5,8 +5,11 @@
    The Transactions list itself is not touched. */
 
 import { cardDueDays, cardStatementDays, transactions } from "../core/state.js";
-import { el, isoDay, rupees } from "../core/util.js";
+import { createTabIndicator } from "../core/tab-indicator.js";
+import { el, isoDay, replay, rupees } from "../core/util.js";
 import { cardCycles } from "./card-cycles-calc.js";
+import { cardStatsFace } from "./card-stats.js";
+import { compactRupees } from "./net-worth.js";
 import { liabilityOpen } from "./liability-fold.js";
 import { txnRowElement } from "./transactions.js";
 
@@ -81,21 +84,50 @@ function transactionsOf(card, cycle, redraw) {
     return part;
 }
 
+/* One chip per cycle, oldest at the left: its statement day, its bill (what is owed so far for the running one) and the state in words
+   (Paid, Part, Due, Overdue, Open). The chosen cycle is marked and scrolled into view; clicking another shows it. */
+const STRIP_CYCLES = 12;       // a year of statements at a time; ‹ › move to the year before or after
+const stripWindow = new Map();  // card id -> which year of cycles the strip shows (0 = the newest), kept until reload
+
+function cycleStrip(card, cycles, index, redraw) {
+    const windows = Math.ceil(cycles.length / STRIP_CYCLES);
+    const win = Math.min(stripWindow.get(card.id) ?? Math.floor(index / STRIP_CYCLES), windows - 1);
+    const strip = el("div", { className: "cc-strip" });
+    strip.setAttribute("role", "group");
+    strip.setAttribute("aria-label", "Statement cycles");
+    let chosen = null;
+    for (let i = Math.min(cycles.length, (win + 1) * STRIP_CYCLES) - 1; i >= win * STRIP_CYCLES; i--) {
+        const c = cycles[i], status = cycleStatus(c);
+        const word = c.open ? "Open" : { paid: "Paid", part: "Part paid", due: "Due", overdue: "Overdue", none: "Nothing due" }[c.bill.state];
+        const chip = el("button", { className: `cc-chip ${c.open ? "open" : c.bill.state}`, type: "button" },
+            el("span", { className: "cc-chip-when", textContent: c.open ? "Now" : cycleDay(c.end) }),
+            el("span", { className: "cc-chip-amt", textContent: compactRupees(c.open ? c.owed : c.bill.amount) }),
+            el("span", { className: "cc-chip-state", textContent: word }));
+        chip.setAttribute("aria-label", `${cycleLabel(c)}: ${status.text}`);
+        chip.setAttribute("aria-pressed", String(i === index));
+        chip.addEventListener("click", () => { cyclePage.set(card.id, i); redraw(); });
+        if (i === index) chosen = chip;
+        strip.append(chip);
+    }
+    if (chosen && typeof requestAnimationFrame === "function") requestAnimationFrame(() => { strip.scrollLeft = chosen.offsetLeft - (strip.clientWidth - chosen.offsetWidth) / 2; });
+    if (windows < 2) return strip;
+    const move = (label, text, to) => {
+        const b = el("button", { className: "cc-strip-nav", type: "button", textContent: text });
+        b.setAttribute("aria-label", label);
+        b.disabled = to < 0 || to >= windows;
+        b.addEventListener("click", () => { stripWindow.set(card.id, to); redraw(); });
+        return b;
+    };
+    return el("div", { className: "cc-strip-row" }, move("Earlier year of statements", "‹", win + 1), strip, move("Later year of statements", "›", win - 1));
+}
+
 /* The cycle on show: ‹ dates › with the place in the list, its bill status and totals, then its transactions. */
 function cycleBlock(card, cycles, index, redraw) {
     const cycle = cycles[index];
-    const go = step => { cyclePage.set(card.id, index + step); redraw(); };
-    const older = el("button", { className: "cc-nav", type: "button", textContent: "‹", disabled: index >= cycles.length - 1,
-        title: "The cycle before this one" });
-    const newer = el("button", { className: "cc-nav", type: "button", textContent: "›", disabled: index <= 0, title: "The next cycle" });
-    older.setAttribute("aria-label", "Previous statement cycle");
-    newer.setAttribute("aria-label", "Next statement cycle");
-    older.addEventListener("click", () => go(1));
-    newer.addEventListener("click", () => go(-1));
     const status = cycleStatus(cycle);
     const box = el("div", { className: "cc-cycle" + (cycle.open ? " current" : "") },
-        el("div", { className: "cc-pager" }, older, el("strong", { className: "cc-dates", textContent: cycleLabel(cycle) }), newer,
-            el("span", { className: "cc-place", textContent: `${cycles.length - index} of ${cycles.length}` }),
+        cycleStrip(card, cycles, index, redraw),
+        el("div", { className: "cc-pager" }, el("strong", { className: "cc-dates", textContent: cycleLabel(cycle) }),
             el("span", { className: "cc-status " + status.state, textContent: status.text })));
     box.append(el("div", { className: "cc-summary", textContent:
         `Carried in ${rupees(cycle.carriedIn)} · Spent ${rupees(cycle.spent)} · Paid ${rupees(cycle.paid)} · ` +
@@ -105,13 +137,41 @@ function cycleBlock(card, cycles, index, redraw) {
     return box;
 }
 
-/* The cycles of one credit card, shown under its row while its name is opened (liability-fold.js); null while it is closed. */
+const statsFace = new Set();   // card ids shown on Monthly spending instead of the statement cycles; kept until reload, so a redraw keeps the side
+
+/* One credit card's block, shown under its row while its name is opened (liability-fold.js). Two views of the card, one at a time: the
+   statement cycles and the monthly spending. The buttons above swap them in place (no redraw): the pill glides to the chosen button and
+   the view that arrives fades in and settles up a few pixels (the CSS class cc-in); the other is hidden. null while the card is closed. */
 export function cardCyclesBlock(card, redraw) {
     if (!liabilityOpen(card.id)) return null;
-    const block = el("div", { className: "cc-block" }, el("div", { className: "cc-heading", textContent: "Statement cycles" }));
     const { grouped, cycles } = cardCycles({ card, statementDay: cardStatementDays.get(card.id), dueDay: cardDueDays.get(card.id), transactions, today: isoDay(new Date()) });
-    if (!grouped) block.append(el("div", { className: "cc-note", textContent: "No statement day is set for this card, so the cycles are calendar months. Set one with the Edit (pencil) button." }));
+    const front = el("div", { className: "cc-view" });
+    if (!grouped) front.append(el("div", { className: "cc-note", textContent: "No statement day is set for this card, so the cycles are calendar months. Set one with the Edit (pencil) button." }));
     const index = Math.min(Math.max(cyclePage.get(card.id) || 0, 0), cycles.length - 1);   // new transactions can change how many there are
-    block.append(cycleBlock(card, cycles, index, redraw));
-    return block;
+    front.append(cycleBlock(card, cycles, index, redraw));
+    const back = el("div", { className: "cc-view" }, cardStatsFace(card));
+
+    const faces = el("div", { className: "chips cc-faces" });
+    const buttons = [["cycles", "Statement cycles"], ["stats", "Monthly spending"]].map(([face, label]) => {
+        const b = el("button", { className: "chip cc-face-btn", type: "button", textContent: label });
+        b.dataset.face = face;
+        return b;
+    });
+    faces.append(...buttons);
+    const indicator = createTabIndicator(faces, ".cc-face-btn", "chip-indicator");
+    const show = (stats, animate) => {
+        front.classList.toggle("hidden", stats);
+        back.classList.toggle("hidden", !stats);
+        buttons.forEach(b => { const on = (b.dataset.face === "stats") === stats; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+        if (indicator) indicator.move(animate);
+        if (animate) replay(stats ? back : front, "cc-in");
+    };
+    buttons.forEach(b => b.addEventListener("click", () => {
+        const stats = b.dataset.face === "stats";
+        if (stats === statsFace.has(card.id)) return;
+        stats ? statsFace.add(card.id) : statsFace.delete(card.id);
+        show(stats, true);
+    }));
+    show(statsFace.has(card.id), false);
+    return el("div", { className: "cc-block" }, faces, front, back);
 }

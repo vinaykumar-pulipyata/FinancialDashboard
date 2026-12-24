@@ -241,10 +241,19 @@ def accounts_and_transactions():
         dict(name="Travel Card", type="CREDIT_CARD", level=None, parentName=None, openingBalance=0,
              targetAmount=None, creditLimit=150000, dueDay=(today + timedelta(days=5)).day,   # so "Coming up" has a bill to show
              statementDay=(today - timedelta(days=15)).day),   # the statement is generated 20 days before the bill is due
+        # two more cards, with other limits, due days and statement days, so the card wallet has several to show (due soon, later, and one nearly full)
+        dict(name="Shopping Card", type="CREDIT_CARD", level=None, parentName=None, openingBalance=0,
+             targetAmount=None, creditLimit=60000, dueDay=(today + timedelta(days=12)).day, statementDay=(today - timedelta(days=8)).day),
+        dict(name="Everyday Card", type="CREDIT_CARD", level=None, parentName=None, openingBalance=0,
+             targetAmount=None, creditLimit=225000, dueDay=(today + timedelta(days=20)).day, statementDay=(today - timedelta(days=10)).day),
     ])
     id_of = {a["name"]: a["id"] for a in created}
     bank, cash, fund, card, loan = (id_of[n] for n in ("Savings Bank", "Cash", "Index Fund", "Travel Card", "Car Loan"))
     wallets = {"phonepe": id_of["PhonePe Wallet"], "paytm": id_of["Paytm Wallet"], "amazon": id_of["Amazon Pay"]}
+    shop_card, everyday_card = id_of["Shopping Card"], id_of["Everyday Card"]
+    cards = (card, shop_card, everyday_card)
+    # the "card" rows of DAILY are shared out by category (no random numbers, so the rest of the data is unchanged)
+    card_for = {"Clothes": shop_card, "Electronics": shop_card, "Household": shop_card, "Cab": everyday_card, "Movies": everyday_card, "Subscriptions": everyday_card}
     where = {"bank": bank, "cash": cash, "card": card, **wallets}
     cat_id = categories()
     rnd = random.Random(7)
@@ -287,7 +296,8 @@ def accounts_and_transactions():
         tx(cat_id, on(back, 10), "EXPENSE", bank, loan, EMI, "Liability Payments", "Car loan EMI")   # what the loan's Pay button records
         tx(cat_id, on(back, 11), "TRANSFER", bank, fund, grown(20000, back, 0.05))            # monthly investing
         if back < MONTHS - 1:
-            tx(cat_id, on(back, 21), "TRANSFER", bank, card, round(spent[(card, previous.year, previous.month)]))   # card bill
+            for one in cards:                                                                                        # each card's bill
+                tx(cat_id, on(back, 21), "TRANSFER", bank, one, round(spent[(one, previous.year, previous.month)]))
             tx(cat_id, on(back, 1), "TRANSFER", bank, cash, round(spent[(cash, previous.year, previous.month)]))    # cash top-up
             for wallet in wallets.values():                                                                          # wallet top-ups, a bank transfer too
                 used = round(spent[(wallet, previous.year, previous.month)])
@@ -300,7 +310,7 @@ def accounts_and_transactions():
             for _ in range(rnd.choice([2, 2, 3])):
                 paid_from, category, low, high, note, _w = rnd.choices(DAILY, weights=[row[5] for row in DAILY])[0]
                 amount = round(rnd.randint(low, high) * 1.05 ** year)
-                pay(day, where[paid_from], amount, category, note)
+                pay(day, card_for.get(category, card) if paid_from == "card" else where[paid_from], amount, category, note)
             if rnd.random() < 0.1:
                 category, low, high, note = rnd.choice(SMALL_INCOME)
                 tx(cat_id, day, "INCOME", None, bank, rnd.randint(low, high), category, note)

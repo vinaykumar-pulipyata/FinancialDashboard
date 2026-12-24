@@ -270,11 +270,11 @@ public class AccountService {
         // Money lent and collected is not posted to the Receivables account itself: its balance is worked out here.
         Long receivablesId = all.stream().filter(a -> a.getType() == AccountType.RECEIVABLE && a.isActive())
                 .map(Account::getId).findFirst().orElse(null);
-        BigDecimal letGo = loanWriteOffs.sumAll() == null ? BigDecimal.ZERO : loanWriteOffs.sumAll();   // debts people owed you that you let go of
-        BigDecimal shared = splitSettlements.sumSharesAll() == null ? BigDecimal.ZERO : splitSettlements.sumSharesAll();   // what people owe of expenses split with them
-        BigDecimal paidBack = splitSettlements.sumRepaidAll() == null ? BigDecimal.ZERO : splitSettlements.sumRepaidAll();   // paying back what you owe is not lending
-        BigDecimal setOff = splitSettlements.sumOffsetAll() == null ? BigDecimal.ZERO : splitSettlements.sumOffsetAll();   // shares cancelled against bills: both sides come down
-        BigDecimal paidForYou = splitSettlements.sumPaidForYouAll() == null ? BigDecimal.ZERO : splitSettlements.sumPaidForYouAll();
+        BigDecimal letGo = orZero(loanWriteOffs.sumAll());   // debts people owed you that you let go of
+        BigDecimal shared = orZero(splitSettlements.sumSharesAll());   // what people owe of expenses split with them
+        BigDecimal paidBack = orZero(splitSettlements.sumRepaidAll());   // paying back what you owe is not lending
+        BigDecimal setOff = orZero(splitSettlements.sumOffsetAll());   // shares cancelled against bills: both sides come down
+        BigDecimal paidForYou = orZero(splitSettlements.sumPaidForYouAll());
         BigDecimal youOwe = paidForYou.subtract(paidBack).subtract(setOff);   // bills people paid for you that you have not paid back: Receivables is the balance, net of them
         BigDecimal loansNet = loanTotal(SystemCategories.LOANS_GIVEN).subtract(paidBack).add(shared).subtract(setOff).subtract(youOwe).subtract(loanTotal(SystemCategories.LOANS_COLLECTED)).subtract(letGo);
         // Mutual Funds and Shares accounts count at the sum of their holdings' invested amounts (what the holdings you have cost); the market value is
@@ -299,6 +299,10 @@ public class AccountService {
             BigDecimal balance = a.getOpeningBalance().add(net);
             return AccountSummary.of(a, balance, fenced.contains(a.getId()), rates.toRupees(balance, a.getCurrency(), today));
         }).toList();
+    }
+
+    private static BigDecimal orZero(BigDecimal sum) {   // a sum over no rows is null
+        return sum == null ? BigDecimal.ZERO : sum;
     }
 
     private BigDecimal loanTotal(String categoryKey) {

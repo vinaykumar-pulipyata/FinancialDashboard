@@ -154,3 +154,9 @@ test("the three theme buttons are named Snow, Night and Fire (the ids and data-t
         assert.match(html, new RegExp(`id="theme-${id}"[^>]*title="${name}"[\\s\\S]*?side-label">${name}<`), `${id} is ${name}`);
     }
 });
+
+test("the (i) notes are readable on Snow: their bubble is pale there, so their text must be the dark text colour, not the light one the base style gives them", () => {
+    const crystal = fs.readFileSync(path.join(STATIC, "css/crystal-theme.css"), "utf8");
+    assert.match(crystal, /:root\[data-skin="crystal"\] \.info-tooltip \{ color: var\(--color-text\); \}/);
+    assert.match(crystal, /\.info-tooltip \{\s*background: var\(--chart-tooltip-bg\)/, "the bubble is the pale glass (so white text on it is invisible)");
+});

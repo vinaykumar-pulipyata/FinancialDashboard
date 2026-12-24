@@ -1,0 +1,38 @@
+/* A credit card's row: the next bill line and the ring of the limit used. */
+
+.card-bill { display: inline-flex; align-items: center; gap: 6px; margin: 4px 0 2px; padding: 2px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 12px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.card-bill-mark { font-size: 10px; }
+.card-bill.due { color: var(--text); }
+.card-bill.soon { color: var(--yellow); border-color: var(--yellow); }
+.card-bill.overdue { color: var(--red); border-color: var(--red); }
+.card-bill.clear { color: var(--green); }
+
+.usage-row { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 4px; }
+.usage-row .usage-text { margin: 0; }
+.use-ring { flex: none; }
+.use-ring .track { fill: none; stroke: var(--track-to); stroke-width: 6; }
+.use-ring .arc { fill: none; stroke-width: 6; stroke-linecap: round; }
+.use-ring.low .arc { stroke: var(--green); }
+.use-ring.mid .arc { stroke: var(--yellow); }
+.use-ring.high .arc { stroke: var(--red); }
+.use-ring .pct { fill: var(--text); font-size: 13px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+    .use-ring .arc.grow { animation: use-arc var(--dur-enter) var(--ease-out) both; }
+    @keyframes use-arc { from { stroke-dasharray: 0 999; } }
+}
+
+/* The cycle strip of the statement cycles: one chip per cycle, oldest at the left, the chosen one marked. */
+.cc-strip { display: flex; gap: 4px; overflow-x: auto; padding: 6px 6px 4px; }
+.cc-strip-row { display: flex; align-items: center; min-width: 0; }
+.cc-strip-row .cc-strip { flex: 1; min-width: 0; }
+.cc-strip-nav { flex: none; width: 24px; height: 40px; border: 0; background: none; color: var(--text); font-size: 20px; cursor: pointer; }
+.cc-strip-nav:disabled { color: var(--muted); opacity: .4; cursor: default; }
+.cc-chip { flex: 1 1 0; display: grid; gap: 0; min-width: 52px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-size: 11px; line-height: 1.3; white-space: nowrap; text-align: left; cursor: pointer; }
+.cc-chip:hover { border-color: var(--accent); }
+.cc-chip[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.cc-chip-amt { font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.cc-chip-state { font-size: 10px; color: var(--muted); }
+.cc-chip.paid .cc-chip-state { color: var(--green); }
+.cc-chip.part .cc-chip-state, .cc-chip.due .cc-chip-state { color: var(--yellow); }
+.cc-chip.overdue .cc-chip-state { color: var(--red); }
+.cc-chip.open .cc-chip-state { color: var(--accent); }

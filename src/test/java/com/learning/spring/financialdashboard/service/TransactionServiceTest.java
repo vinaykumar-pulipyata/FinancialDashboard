@@ -198,6 +198,32 @@ class TransactionServiceTest {
     }
 
     @Test
+    void parallelExpensesCannotOverdrawAnAccount() throws Exception {
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(8);
+        var start = new java.util.concurrent.CountDownLatch(1);
+        var results = new java.util.ArrayList<java.util.concurrent.Future<Boolean>>();
+        for (int i = 0; i < 8; i++) {   // 8 x 400 from 1000: only two can fit
+            results.add(pool.submit(() -> {
+                start.await();
+                try {
+                    service.create(data(TransactionKind.EXPENSE, bank.getId(), null, "400"));
+                    return true;
+                } catch (ValidationException e) {
+                    return false;
+                }
+            }));
+        }
+        start.countDown();
+        long saved = 0;
+        for (var r : results) {
+            if (r.get()) saved++;
+        }
+        pool.shutdown();
+        assertEquals(2, saved);
+        assertEquals(0, new BigDecimal("200").compareTo(balance(bank)));
+    }
+
+    @Test
     void anExpenseOrTransferCannotTakeMoreThanTheAccountHolds() {
         var ex = org.junit.jupiter.api.Assertions.assertThrows(com.learning.spring.financialdashboard.exception.ValidationException.class,
                 () -> service.create(data(TransactionKind.EXPENSE, bank.getId(), null, "1000.01")));

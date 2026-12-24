@@ -62,10 +62,12 @@ test("with no statement day the cycles are calendar months, and the result says 
 
 /* The fold under the card's row */
 function view() {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/card-cycles-calc.js", "panels/liability-fold.js", "panels/card-cycles.js");
+    const p = createPage().load("core/constants.js", "core/util.js", "core/tab-indicator.js", "core/tooltip.js", "core/state.js", "core/currency.js", "panels/card-cycles-calc.js", "panels/card-bill-calc.js", "panels/card-header.js", "panels/card-stats-calc.js", "panels/card-stats.js", "panels/liability-fold.js", "panels/card-cycles.js");
     p.run(`var redraws = 0; var redraw = () => { redraws++; };
         function txnRowElement(t) { return el("div", { className: "txn-row" }, "row " + t.id); }
         var today = isoDay(new Date());
+        var svgEl = (tag, attrs, text) => el(tag, { className: attrs.class || "", textContent: text || "" });   // the graph's helpers are tested elsewhere
+        var niceTicks = () => ({ ticks: [0, 100], min: 0, max: 100 }), compactRupees = n => String(n), monthShort = key => key.slice(5);
         cardStatementDays = new Map([[1, 15]]); cardDueDays = new Map([[1, 5]]);
         transactions = [{ id: 1, date: "2020-01-20", fromAccountId: 1, toAccountId: null, amount: 500 }];
         var card = { id: 1, name: "Travel Card", openingBalance: 0 };`);
@@ -81,35 +83,31 @@ test("the fold is closed at first; opening it shows the cycle running now, with 
     assert.equal(p.run("redraws"), 1, "a click asks for the Accounts view to be drawn again");
 
     const open = p.raw("cardCyclesBlock(card, redraw)");
-    assert.equal(open.find(n => n.className === "cc-heading")[0].textContent, "Statement cycles", "the sub heading stays once open");
+    assert.deepEqual(open.find(n => n.className.includes("cc-face-btn")).map(n => n.textContent), ["Statement cycles", "Monthly spending"], "the two faces of the card have a button each");
     const blocks = open.find(n => n.className.startsWith("cc-cycle"));
     assert.equal(blocks.length, 1, "one cycle at a time");
     assert.ok(blocks[0].className.includes("current"), "it opens on the one running");
-    const [older, newer] = open.find(n => n.className === "cc-nav");
-    assert.equal(older.textContent, "‹");
-    assert.equal(older.disabled, false, "there are earlier cycles");
-    assert.equal(newer.disabled, true, "already on the newest");
-    assert.match(open.find(n => n.className === "cc-place")[0].textContent, /^(\d+) of \1$/, "the last page of the pages");
+    const chips = open.find(n => n.className.startsWith("cc-chip ") || n.className === "cc-chip");
+    assert.ok(chips.length > 2, "one chip for every cycle");
+    assert.equal(chips[chips.length - 1].getAttribute("aria-pressed"), "true", "the newest is the one on show, at the right");
+    assert.equal(chips[0].getAttribute("aria-pressed"), "false");
     assert.equal(open.find(n => n.className === "cc-summary").length, 1);
 });
 
-test("‹ shows the cycle before and › the next, the pager stops at both ends, and the page is kept across a redraw", () => {
+test("a chip shows its cycle, the choice is kept across a redraw, and the newest chip brings the running cycle back", () => {
     const p = view();
     p.raw("liabilityToggle(card, redraw)").fire("click");
     const label = () => p.raw("cardCyclesBlock(card, redraw)").find(n => n.className === "cc-dates")[0].textContent;
-    const nav = () => p.raw("cardCyclesBlock(card, redraw)").find(n => n.className === "cc-nav");
+    const chips = () => p.raw("cardCyclesBlock(card, redraw)").find(n => String(n.className).startsWith("cc-chip") && !String(n.className).startsWith("cc-chip-"));
     const newest = label();
-    nav()[0].fire("click");                        // ‹
-    const before = label();
-    assert.notEqual(before, newest);
+    chips()[0].fire("click");                      // the oldest
+    const oldest = label();
+    assert.notEqual(oldest, newest);
     assert.equal(p.raw("cardCyclesBlock(card, redraw)").find(n => n.className.startsWith("cc-cycle"))[0].className.includes("current"), false);
-    assert.equal(nav()[1].disabled, false, "› is available now");
-    nav()[1].fire("click");                        // ›
-    assert.equal(label(), newest, "back on the newest");
-
-    for (let i = 0; i < 200 && !nav()[0].disabled; i++) nav()[0].fire("click");   // page back to the oldest
-    assert.equal(nav()[0].disabled, true, "no cycle before the first");
-    assert.match(p.raw("cardCyclesBlock(card, redraw)").find(n => n.className === "cc-place")[0].textContent, /^1 of \d+$/);
+    assert.equal(label(), oldest, "the page is kept across a redraw");
+    const all = chips();
+    all[all.length - 1].fire("click");
+    assert.equal(label(), newest, "back on the running cycle");
 });
 
 /* A card with 25 purchases and 2 payments in the running cycle */
@@ -184,4 +182,79 @@ test("cycle labels and statuses read plainly", () => {
     assert.equal(status({ open: false, dueDate: "2026-11-05", bill: { amount: 1805, paid: 800, left: 1005, state: "part" } }).text, "Part paid ₹800 of ₹1,805 · due 5 Nov");
     assert.equal(status({ open: false, dueDate: "2026-11-05", bill: { amount: 1805, paid: 0, left: 1805, state: "overdue" } }).text, "Overdue ₹1,805 · was due 5 Nov");
     assert.equal(status({ open: false, dueDate: null, bill: { amount: 0, paid: 0, left: 0, state: "none" } }).text, "Nothing to pay");
+});
+
+test("two buttons swap the statement cycles and the monthly spending in place: no redraw, one view at a time, and a redraw keeps the side", () => {
+    const p = view();
+    p.run(`transactions = [{ id: 1, date: today.slice(0, 7) + "-01", fromAccountId: 1, toAccountId: null, amount: 500 }];`);
+    p.raw("liabilityToggle(card, redraw)").fire("click");
+    const draw = () => p.raw("cardCyclesBlock(card, redraw)");
+    const views = block => block.find(n => n.className.startsWith("cc-view"));
+    const first = draw();
+    const [cycles, stats] = first.find(n => n.className.includes("cc-face-btn"));
+    const [front, back] = views(first);
+    assert.ok(cycles.className.includes("active") && cycles.getAttribute("aria-pressed") === "true", "it opens on the statement cycles");
+    assert.ok(!front.className.includes("hidden") && back.className.includes("hidden"), "only the cycles are showing");
+    const before = p.run("redraws");
+    stats.fire("click");
+    assert.equal(p.run("redraws"), before, "swapping does not redraw the Accounts view");
+    assert.ok(front.className.includes("hidden") && !back.className.includes("hidden"), "now only the spending shows");
+    assert.ok(back.className.includes("cc-in"), "the view that arrives is the one that animates");
+    assert.equal(stats.getAttribute("aria-pressed"), "true");
+    assert.equal(cycles.getAttribute("aria-pressed"), "false");
+    assert.equal(first.find(n => n.className === "cs-graph").length, 1, "the spending view has the graph");
+    assert.equal(first.find(n => n.className.startsWith("cs-col")).length, 1, "a focusable column for the month");
+
+    const [, againBack] = views(draw());   // a redraw (a new transaction, a page change) is drawn on the same side
+    assert.ok(!againBack.className.includes("hidden"));
+    draw().find(n => n.className.includes("cc-face-btn"))[0].fire("click");
+    assert.ok(views(draw())[1].className.includes("hidden"), "and back to the cycles");
+});
+
+/* The next bill line of a card's row */
+test("the next bill is the oldest closed statement not settled, with its state by the days left; nothing owed says when the next statement comes", () => {
+    const p = createPage().load("panels/card-bill-calc.js");
+    const cyc = (end, state, left, due, open = false) => ({ end, open, dueDate: due, bill: open ? null : { state, left, amount: left } });
+    const run = (cycles, today, grouped = true) => p.run(`nextBill(${JSON.stringify({ grouped, cycles, today })})`);
+    assert.equal(run([], "2026-10-31", false), null, "no statement day, no bill line");
+    const newest = cyc("2026-11-15", "", 0, null, true);
+    assert.deepEqual(run([newest, cyc("2026-10-15", "paid", 0, "2026-11-05")], "2026-10-31"),
+        { state: "clear", amount: 0, dueDate: null, days: null, statementDate: "2026-11-15" });
+    assert.deepEqual(run([newest, cyc("2026-10-15", "due", 1805, "2026-11-05")], "2026-10-31"),
+        { state: "due", amount: 1805, dueDate: "2026-11-05", days: 5, statementDate: "2026-10-15" });
+    assert.equal(run([newest, cyc("2026-10-15", "due", 1805, "2026-11-05")], "2026-11-03").state, "soon", "3 days or less");
+    const part = run([newest, cyc("2026-10-15", "part", 400, "2026-11-05")], "2026-10-20");
+    assert.deepEqual([part.state, part.amount], ["due", 400], "a part paid bill asks for what is left");
+    const both = run([newest, cyc("2026-10-15", "due", 900, "2026-11-05"), cyc("2026-09-15", "overdue", 300, "2026-10-05")], "2026-10-31");
+    assert.deepEqual([both.state, both.amount], ["overdue", 300], "an older unpaid bill comes first");
+});
+
+test("the bill line words, and the ring of the limit used", () => {
+    const p = createPage().load("core/util.js", "panels/card-header.js");
+    const say = b => p.run(`billText(${JSON.stringify(b)})`);
+    assert.match(say({ state: "due", amount: 1805, dueDate: "2026-11-05", days: 5 }), /^Next bill .*1,805.* · due in 5 days \(5 Nov\)$/);
+    assert.match(say({ state: "soon", amount: 100, dueDate: "2026-11-05", days: 0 }), /due today/);
+    assert.match(say({ state: "soon", amount: 100, dueDate: "2026-11-05", days: 1 }), /due tomorrow/);
+    assert.match(say({ state: "overdue", amount: 300, dueDate: "2026-10-05", days: -26 }), /^Overdue .*300.* · was due 5 Oct$/);
+    assert.match(say({ state: "clear", statementDate: "2026-11-15" }), /^No bill due · next statement 15 Nov$/);
+    assert.match(say({ state: "due", amount: 50, dueDate: null, days: null }), /^Next bill .*50[^·]*$/, "no due day: no 'due' part");
+    assert.equal(p.raw("usageRing(12, 'k1')").className.baseVal ?? p.raw("usageRing(12, 'k2')").getAttribute("class"), "use-ring low");
+    assert.match(p.raw("usageRing(45, 'k3')").getAttribute("class"), /mid/);
+    assert.match(p.raw("usageRing(95, 'k4')").getAttribute("class"), /high/);
+});
+
+test("the strip shows a year (12 cycles) at a time, and ‹ › move to the year before or after", () => {
+    const p = view();
+    p.raw("liabilityToggle(card, redraw)").fire("click");
+    const block = () => p.raw("cardCyclesBlock(card, redraw)");
+    const chips = () => block().find(n => String(n.className).startsWith("cc-chip") && !String(n.className).startsWith("cc-chip-"));
+    const nav = label => block().find(n => n.tag === "button" && n.getAttribute("aria-label") === label)[0];
+    assert.equal(chips().length, 12, "at most a year of chips");
+    assert.equal(nav("Later year of statements").disabled, true, "already on the newest year");
+    nav("Earlier year of statements").fire("click");
+    assert.equal(chips().length, 12);
+    assert.equal(chips().some(c => c.getAttribute("aria-pressed") === "true"), false, "the running cycle is in the newer year");
+    assert.equal(nav("Later year of statements").disabled, false);
+    nav("Later year of statements").fire("click");
+    assert.equal(chips()[11].getAttribute("aria-pressed"), "true");
 });

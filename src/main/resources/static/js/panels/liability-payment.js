@@ -9,6 +9,8 @@ import { accounts, allCategories, debtEmis } from "../core/state.js";
 import { $, api, el, flashOnNext, rupees } from "../core/util.js";
 import { accountSelect, closeTransaction, EARN_INTO_TYPES, field, showTxnKinds, txn } from "./transaction-form.js";
 import { confirmDialog } from "../core/dialog.js";
+import { paintCard } from "./card-colors.js";
+import { swipeToPay } from "./swipe-to-pay.js";
 
 /* An expense that names a To account is a payment towards a liability. */
 export function isLiabilityPayment(t) {
@@ -43,6 +45,17 @@ export async function openLiabilityPayment(liability, existing = null) {
         field("Date", f.date), field("Amount (₹)", f.amount), field("Pay from", f.account),
         field("Note", f.note), field("Description", f.description));
 
+    // a new payment is confirmed by swiping instead of the Save button (editing one keeps Save)
+    $("txnSave").classList.toggle("hidden", !existing);
+    $("txnCancel").classList.add("hidden");   // the window's X closes it
+    txn.swipe = null;
+    if (!existing) {
+        txn.swipe = swipeToPay("Swipe to pay", saveLiabilityPayment, { name: liability.name, sub: liability.type === "DEBT" ? "Loan" : "Credit card", digits: String(liability.id).padStart(4, "0").slice(-4), amount: rupees(Number(f.amount.value) || 0) });
+        f.amount.addEventListener("input", () => txn.swipe.setAmount(rupees(Number(f.amount.value) || 0)));
+        paintCard(txn.swipe.card, liability.id);   // the colour chosen on the card in the wallet
+        body.append(txn.swipe.node);
+    }
+
     if (accounts.filter(a => a.active && !LIABILITIES.has(a.type)).length < 1) {
         $("txnError").textContent = "Add a bank or cash account to pay from.";
         $("txnSave").disabled = true;
@@ -60,16 +73,17 @@ async function confirmOverpayment(liability, amount) {
     return confirmDialog({ title: "Save anyway?", message: `${liability.name} only has ${rupees(Math.max(owed, 0))} owed. Save anyway?`, confirmLabel: "Save anyway" });
 }
 
+/* true when the payment was saved (the swipe waits on it) */
 export async function saveLiabilityPayment() {
     const f = txn.fields, liability = txn.liability;
     const error = $("txnError");
     const amount = Number(f.amount.value);
-    if (!amount || amount <= 0) { error.textContent = "Enter an amount greater than zero."; return; }
-    if (!f.date.value) { error.textContent = "Date is required."; return; }
-    if (!f.account.value) { error.textContent = "Choose the account you pay from."; return; }
+    if (!amount || amount <= 0) { error.textContent = "Enter an amount greater than zero."; return false; }
+    if (!f.date.value) { error.textContent = "Date is required."; return false; }
+    if (!f.account.value) { error.textContent = "Choose the account you pay from."; return false; }
     const category = allCategories.find(c => c.systemKey === LIABILITY_PAYMENT_KEY);
-    if (!category) { error.textContent = "The Liability Payments category is missing. Reload the page."; return; }
-    if (!(await confirmOverpayment(liability, amount))) return;
+    if (!category) { error.textContent = "The Liability Payments category is missing. Reload the page."; return false; }
+    if (!(await confirmOverpayment(liability, amount))) return false;
     const body = {
         date: f.date.value, kind: "EXPENSE", amount, fee: null, categoryId: category.id, borrowerId: null,
         fromAccountId: Number(f.account.value), toAccountId: liability.id,
@@ -82,10 +96,13 @@ export async function saveLiabilityPayment() {
         const saved = await api(editing ? `/api/transactions/${editing.id}` : "/api/transactions",
             { method: editing ? "PUT" : "POST", body });
         if (saved && saved.id != null) flashOnNext("txn-row-" + saved.id);
+        if (txn.swipe) await txn.swipe.paidFor(rupees(amount));
         closeTransaction();
         await refreshData();
+        return true;
     } catch (e) {
         error.textContent = e.message;
         save.disabled = false;
+        return false;
     }
 }

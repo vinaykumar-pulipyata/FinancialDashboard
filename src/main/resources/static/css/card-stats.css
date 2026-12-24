@@ -1,0 +1,71 @@
+/* A credit card's block under its row: two buttons swap the statement cycles and the monthly spending in place. The pill under the buttons
+   is the calendar's (workspace.css). The view that arrives fades in and settles up 6px (transform and opacity only, 200ms, the strong
+   ease-out); under reduced motion it only fades. Nothing leaves with an animation: the old view is hidden at once, so there is never a
+   moment with both on screen. */
+
+.cc-faces { margin: 2px 0 8px; }
+@media (prefers-reduced-motion: no-preference) {
+    .cc-view.cc-in { animation: cc-in var(--dur-base) var(--ease-out) both; }
+    @keyframes cc-in { from { opacity: 0; transform: translateY(6px); } }
+    .cs-line { stroke-dasharray: 1; stroke-dashoffset: 0; animation: cs-draw var(--dur-hero) var(--ease-out) both; }
+    @keyframes cs-draw { from { stroke-dashoffset: 1; } }
+    .cs-area { animation: cs-fade var(--dur-hero) var(--ease-out) both; }
+    @keyframes cs-fade { from { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cc-view.cc-in { animation: cc-fade var(--dur-base) ease both; }
+    @keyframes cc-fade { from { opacity: 0; } }
+}
+
+/* The whole width is used: the figures and the graph on the left, the month table beside them (one column under 1000px). */
+.cs-block { margin: 0 0 10px; display: grid; grid-template-columns: minmax(0, 3fr) minmax(220px, 1fr); gap: 8px 28px; align-items: start; }
+.cs-main, .cs-side { min-width: 0; }
+.cs-block > .cc-none { grid-column: 1 / -1; }
+@media (max-width: 1000px) { .cs-block { grid-template-columns: minmax(0, 1fr); } }
+
+/* Three figures and how this month compares. */
+.cs-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.cs-fig { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.cs-fig-label { font-size: 12px; color: var(--muted); }
+.cs-fig-value { margin-top: 2px; font-size: 18px; font-weight: var(--fw-semibold); color: var(--color-text, var(--text)); font-variant-numeric: tabular-nums; }
+.cs-fig-note { margin-top: 1px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cs-change { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 10px 2px 4px; font-size: 13px; }
+.cs-change span { color: var(--muted); }
+.cs-change.up span { color: var(--red); }
+.cs-change.down span { color: var(--green); }
+
+/* The graph. */
+.cs-chart { margin: 4px 0 6px; }
+.cs-graph { display: block; width: 100%; height: auto; overflow: visible; }
+.cs-grid { stroke: var(--border); stroke-width: 1; }
+.cs-tick { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.cs-line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.cs-area { fill: var(--series); opacity: .12; }
+.cs-avg { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+.cs-avg-label { fill: var(--muted); font-size: 11px; }
+.cs-value { fill: var(--color-text, var(--text)); font-size: 11px; font-weight: var(--fw-semibold); font-variant-numeric: tabular-nums; }
+.cs-col { outline: none; }
+.cs-hit { fill: transparent; }
+.cs-cross { stroke: var(--muted); stroke-width: 1; opacity: 0; }
+.cs-dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; opacity: 0; }
+.cs-dot.keep { opacity: 1; }
+.cs-col:focus-visible .cs-cross, .cs-col:focus-visible .cs-dot { opacity: 1; }
+.cs-col:focus-visible .cs-cross { opacity: .5; }
+@media (hover: hover) and (pointer: fine) {
+    .cs-col:hover .cs-cross { opacity: .5; }
+    .cs-col:hover .cs-dot { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .cs-cross, .cs-dot { transition: opacity var(--dur-fast) var(--ease-out); }
+}
+
+/* The table: the busiest month is marked, the change reads as an arrow and a figure. */
+.cs-table { width: 100%; margin: 0 0 4px; font-size: 12px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.cs-table th { padding: 4px 0; font-weight: var(--fw-semibold); color: var(--muted); text-align: left; border-bottom: 1px solid var(--border); }
+.cs-table td { padding: 4px 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent); }
+.cs-table th.num, .cs-table td.num { text-align: right; padding-left: 14px; }
+.cs-table tr.cs-top td:first-child { font-weight: var(--fw-semibold); }
+.cs-diff.up { color: var(--red); }
+.cs-diff.down { color: var(--green); }
+.cs-diff.flat { color: var(--muted); }
+@media (max-width: 900px) { .cs-figs { grid-template-columns: 1fr; } }
