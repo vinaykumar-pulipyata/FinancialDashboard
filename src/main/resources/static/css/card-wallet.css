@@ -66,7 +66,7 @@
 .wc-card .wc-bar { margin-top: 4px; height: 6px; }
 
 /* A chosen card opens its row, its cycles and its spending in one panel under the row of cards it is in. */
-.wc-detail { grid-column: 1 / -1; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-card, 14px); background: var(--surface); }
+.wc-detail { grid-column: 1 / -1; min-width: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-card, 14px); background: var(--surface); }
 
 @media (prefers-reduced-motion: no-preference) {
     .wc-card { transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-base) var(--ease-out); }
@@ -78,3 +78,22 @@
     .wc-card:hover { transform: translateY(-2px); }
 }
 @media (max-width: 900px) { .wc-summary { grid-template-columns: minmax(0, 1fr); } }
+
+/* A colour chosen by the user (js/panels/card-colors.js): --wc-c is the card, --wc-fg the white or dark text that reads on it. The arc and
+   bar take the text colour, so they stay readable on any colour; the flag and the words under the figure still say how much is used. */
+.wc-card.wc-custom { color: var(--wc-fg); --wc-text-2: color-mix(in srgb, var(--wc-fg) 78%, transparent); --wc-edge: color-mix(in srgb, var(--wc-c) 70%, black); --wc-sheen: color-mix(in srgb, var(--color-white) 32%, transparent); --wc-arc: color-mix(in srgb, var(--wc-fg) 16%, transparent);
+    background: linear-gradient(140deg, color-mix(in srgb, var(--wc-c) 82%, var(--color-white)), var(--wc-c) 50%, color-mix(in srgb, var(--wc-c) 78%, black)); }
+.wc-custom .wc-flag { color: var(--wc-fg); border-color: color-mix(in srgb, var(--wc-fg) 55%, transparent); background: color-mix(in srgb, var(--wc-fg) 14%, transparent); }
+.wc-custom .use-ring .pct { fill: var(--wc-fg); }
+.wc-custom .use-ring .arc, .wc-custom .use-ring.low .arc, .wc-custom .use-ring.mid .arc, .wc-custom .use-ring.high .arc { stroke: var(--wc-fg); }
+.wc-custom .use-ring .track { stroke: color-mix(in srgb, var(--wc-fg) 25%, transparent); }
+.wc-custom .usage-bar { background: color-mix(in srgb, var(--wc-fg) 25%, transparent); }
+.wc-custom .usage-fill, .wc-custom .usage-fill.low, .wc-custom .usage-fill.mid, .wc-custom .usage-fill.high { background: var(--wc-fg); }
+
+.wc-cell { position: relative; min-width: 0; }
+.wc-paint { position: absolute; left: 14px; bottom: 12px; display: flex; align-items: center; gap: 4px; }
+.wc-paint-input { width: 22px; height: 22px; padding: 0; border: 2px solid var(--surface); border-radius: 50%; box-shadow: 0 0 0 1px var(--border); cursor: pointer; overflow: hidden; background: none; -webkit-appearance: none; appearance: none; }
+.wc-paint-input::-webkit-color-swatch-wrapper { padding: 0; }
+.wc-paint-input::-webkit-color-swatch { border: 0; border-radius: 50%; }
+.wc-paint-input::-moz-color-swatch { border: 0; border-radius: 50%; }
+.wc-paint-input:focus-visible { outline: 2px solid var(--color-accent, var(--accent)); outline-offset: 2px; }

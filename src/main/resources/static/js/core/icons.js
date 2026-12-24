@@ -16,7 +16,7 @@ const ICON_NAMES = Object.freeze([
     // places
     "list", "calendar", "target", "bar-chart", "pie-chart", "lightbulb", "wallet", "trending-up", "notebook", "bell",
     // actions
-    "search", "x", "check-circle", "download", "upload", "chevron-down", "more", "eye", "eye-off", "lock", "unlock", "shield-check", "pencil", "trash", "repeat", "tag",
+    "search", "x", "arrow-right", "check", "check-circle", "download", "upload", "chevron-down", "more", "eye", "eye-off", "lock", "unlock", "shield-check", "pencil", "trash", "repeat", "tag",
     // look
     "palette", "moon", "snowflake", "flame", "log-out",
     // data and status

@@ -127,7 +127,7 @@ test("editing an existing transaction has no kind buttons", async () => {
 
 test("the Pay window has no kind buttons", async () => {
     const p = await formWithKinds();
-    p.load("panels/liability-payment.js");
+    p.load("core/icons.js", "panels/card-colors.js", "panels/swipe-to-pay.js", "panels/liability-payment.js");
     p.run(`debtEmis = new Map(); allCategories = []`);
     await p.raw(`openLiabilityPayment({ id: 3, name: "Car loan", type: "DEBT", active: true, balance: 100 })`);
     assert.equal(p.node("txnKinds").classList.contains("hidden"), true);

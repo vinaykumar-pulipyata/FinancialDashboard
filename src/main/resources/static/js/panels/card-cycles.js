@@ -9,6 +9,7 @@ import { createTabIndicator } from "../core/tab-indicator.js";
 import { el, isoDay, replay, rupees } from "../core/util.js";
 import { cardCycles } from "./card-cycles-calc.js";
 import { cardStatsFace } from "./card-stats.js";
+import { compactRupees } from "./net-worth.js";
 import { liabilityOpen } from "./liability-fold.js";
 import { txnRowElement } from "./transactions.js";
 
@@ -100,7 +101,7 @@ function cycleStrip(card, cycles, index, redraw) {
         const word = c.open ? "Open" : { paid: "Paid", part: "Part paid", due: "Due", overdue: "Overdue", none: "Nothing due" }[c.bill.state];
         const chip = el("button", { className: `cc-chip ${c.open ? "open" : c.bill.state}`, type: "button" },
             el("span", { className: "cc-chip-when", textContent: c.open ? "Now" : cycleDay(c.end) }),
-            el("span", { className: "cc-chip-amt", textContent: rupees(c.open ? c.owed : c.bill.amount) }),
+            el("span", { className: "cc-chip-amt", textContent: compactRupees(c.open ? c.owed : c.bill.amount) }),
             el("span", { className: "cc-chip-state", textContent: word }));
         chip.setAttribute("aria-label", `${cycleLabel(c)}: ${status.text}`);
         chip.setAttribute("aria-pressed", String(i === index));

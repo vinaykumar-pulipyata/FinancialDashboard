@@ -71,7 +71,7 @@ test("a card in another currency counts at its rupee value, not its own amount",
 /* The cards and the panel */
 function wallet() {
     const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/card-cycles-calc.js", "panels/card-bill-calc.js", "panels/card-header.js",
-        "panels/card-wallet-calc.js", "panels/liability-fold.js", "panels/card-wallet.js");
+        "panels/card-wallet-calc.js", "panels/liability-fold.js", "panels/card-colors.js", "panels/card-wallet.js");
     p.run(`transactions = [];
         creditLimits = new Map([[1, 100000], [2, 50000]]); cardStatementDays = new Map([[1, 15]]); cardDueDays = new Map([[1, 5]]);
         var cards = [{ id: 1, name: "Travel Card", balance: 25000, openingBalance: 0 }, { id: 2, name: "Daily Card", balance: 40000, openingBalance: 0 }, { id: 3, name: "No Limit Card", balance: 0, openingBalance: 0 }];
@@ -156,10 +156,10 @@ test("a redraw of Accounts keeps the open card open, and a card that is gone clo
 function level() {
     const p = createPage().load("core/constants.js", "core/util.js", "core/tilt.js", "core/expand.js", "core/state.js", "core/currency.js", "panels/transaction-tags.js", "core/split-calc.js", "panels/split-form.js", "panels/transaction-form.js",
         "panels/loan-calc.js", "panels/liability-fold.js", "panels/loan-block.js", "core/tab-indicator.js", "core/tooltip.js", "panels/card-cycles-calc.js", "panels/card-bill-calc.js", "panels/card-header.js", "panels/card-stats-calc.js", "panels/card-stats.js", "panels/card-cycles.js",
-        "panels/card-wallet-calc.js", "panels/card-wallet.js", "panels/level-trend-calc.js", "panels/level-spark.js", "panels/accounts.js");
+        "panels/card-wallet-calc.js", "panels/card-colors.js", "panels/card-wallet.js", "panels/level-trend-calc.js", "panels/level-spark.js", "panels/accounts.js");
     p.run(`function isPortfolioAccount() { return false; } function isJewelleryAccount() { return false; } function isRecurringDepositAccount() { return false; } function clientLog() {}
         function openEditAccount() {}  function showTransactionsFor() {}  function openLiabilityPayment() { return Promise.resolve(); } function openAddAccount() {}
-        var LEVEL_GUIDE = { 6: { blurb: "Debts." } };
+        var LEVEL_GUIDE = { 6: { blurb: "Debts." } };  var compactRupees = n => String(n);
         function txnRowElement(t) { return el("div", { className: "txn-row" }); }
         function emergencyCard() { return el("div"); } function ledgerCard() { return el("div"); }
         var redraws = 0; function renderAccounts() { redraws++; }
@@ -202,4 +202,22 @@ test("opening a card from the wallet shows its own row and its statement cycles,
     assert.ok(panel.find(n => String(n.className).includes("cc-faces")).length === 1, "Statement cycles and Monthly spending");
     assert.ok(panel.find(n => n.className === "icon-btn row-edit").length >= 1, "Edit and the transactions button");
     assert.ok(panel.find(n => String(n.className).includes("btn-small") || String(n.className).includes("pay")).length >= 1, "Pay");
+});
+
+test("a card colour is kept per card, the text on it is white or dark by contrast, and the card is painted with it", () => {
+    const p = wallet();
+    assert.equal(p.run(`cardColor(1)`), null, "none chosen: the theme's own tint");
+    assert.equal(p.run(`cardInk("#1c1f26")`), "hsl(0 0% 100%)", "white on black");
+    assert.equal(p.run(`cardInk("#aeb4bd")`), "hsl(220 25% 10%)", "dark on silver");
+    p.run(`setCardColor(1, "#14305F"); setCardColor(2, "not a colour")`);
+    assert.equal(p.run(`cardColor(1)`), "#14305f");
+    assert.equal(p.run(`cardColor(2)`), null, "only #rrggbb is kept");
+    const node = p.raw("creditCardWallet(cards, detail)");
+    const first = node.find(n => String(n.className).startsWith("wc-card "))[0];
+    assert.ok(first.className.includes("wc-custom"));
+    const inputs = node.find(n => n.className === "wc-paint-input");
+    assert.equal(inputs.length, 3, "every card has its own colour swatch");
+    inputs[1].value = "#b3262e"; inputs[1].fire("input");
+    assert.equal(p.run(`cardColor(2)`), "#b3262e", "a chosen colour is kept");
+    assert.ok(node.find(n => String(n.className).startsWith("wc-card "))[1].className.includes("wc-custom"), "the card changes at once");
 });

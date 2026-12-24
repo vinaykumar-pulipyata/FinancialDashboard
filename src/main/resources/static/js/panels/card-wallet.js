@@ -3,6 +3,7 @@
    panel directly under the row of cards it is in; choosing it again closes it, choosing another switches the panel. Only one panel is open.
    The grouping is only how the cards are drawn: every card stays its own account. The sums are in card-wallet-calc.js. */
 
+import { cardPaintControl, paintCard } from "./card-colors.js";
 import { creditLimits, cardDueDays, cardStatementDays } from "../core/state.js";
 import { balanceInr, el, replay, rupees, setBarWidth, wantsLessMotion } from "../core/util.js";
 import { cardNextBill, usageRing } from "./card-header.js";
@@ -41,6 +42,7 @@ function wcCard(card, selected) {
             el("span", { className: "wc-left" }, ...[el("span", { className: "wc-chip", ariaHidden: "true" }), ring].filter(Boolean)),
             el("span", { className: "wc-owed-block" }, el("span", { className: "wc-owed-label", textContent: "Outstanding" }), el("span", { className: "wc-owed", textContent: rupees(balanceInr(card)) }),
                 el("span", { className: "wc-line", textContent: limit > 0 ? `${rupees(usage.available)} available of ${rupees(limit)}` : "No credit limit set" }))));
+    paintCard(button, card.id);
     if (limit > 0) button.append(wcBar("wc-" + card.id, usage));
     if (days.length) button.append(el("span", { className: "wc-days", textContent: days.join(" · ") }));
     button.setAttribute("aria-expanded", String(selected));
@@ -77,11 +79,11 @@ function wcColumns(grid) {
 export function creditCardWallet(cards, renderDetail) {
     if (!cards.some(c => c.id === wcSelected)) wcSelected = null;
     const grid = el("div", { className: "wc-grid" });
-    const buttons = new Map();
+    const buttons = new Map(), cells = new Map();   // the card button, and the cell round it that also holds its colour control
     let panel = null;
 
     const arrange = () => {
-        const nodes = cards.map(c => buttons.get(c.id));
+        const nodes = cards.map(c => cells.get(c.id));
         if (panel && wcSelected !== null) {
             const at = cards.findIndex(c => c.id === wcSelected), columns = wcColumns(grid);
             nodes.splice(Math.min(Math.floor(at / columns) * columns + columns, nodes.length), 0, panel);   // after the last card of the selected card's row
@@ -129,6 +131,7 @@ export function creditCardWallet(cards, renderDetail) {
             button.focus();
         });
         buttons.set(c.id, button);
+        cells.set(c.id, el("div", { className: "wc-cell" }, button, cardPaintControl(c.id, () => paintCard(button, c.id))));   // a control cannot sit inside the button
     }
     if (wcSelected !== null) { setLiabilityOpen(wcSelected, true); openPanel(wcSelected, false); } else arrange();
 

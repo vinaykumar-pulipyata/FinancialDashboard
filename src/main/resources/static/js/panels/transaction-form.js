@@ -111,6 +111,8 @@ export async function openTransaction(kind, existing = null, date = null) {
     $("txnModal").className = "modal txn-" + kind.toLowerCase();
     $("txnError").textContent = "";
     $("txnSave").disabled = false;
+    $("txnSave").classList.remove("hidden");   // the Pay window swaps it for the swipe, and drops Cancel (its X is enough)
+    $("txnCancel").classList.remove("hidden");
     const body = $("txnBody");
     body.innerHTML = "";
 

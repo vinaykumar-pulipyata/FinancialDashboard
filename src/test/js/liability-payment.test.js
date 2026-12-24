@@ -4,7 +4,7 @@ const { createPage } = require("./harness");
 
 /* The Pay button on a loan or card: an expense from a bank or cash account into the liability, in the fixed Liability Payments category. */
 function page() {
-    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/transaction-tags.js", "core/split-calc.js", "panels/split-form.js", "panels/transaction-form.js", "panels/liability-payment.js");
+    const p = createPage().load("core/constants.js", "core/util.js", "core/state.js", "core/currency.js", "panels/transaction-tags.js", "core/split-calc.js", "panels/split-form.js", "panels/transaction-form.js", "core/icons.js", "panels/card-colors.js", "panels/swipe-to-pay.js", "panels/liability-payment.js");
     p.run(`var calls = [], refreshed = 0, answer = true;
         function isPortfolioAccount() { return false; } function isJewelleryAccount() { return false; } function isRecurringDepositAccount() { return false; }
         function clientLog() {}  function describeError() { return ""; }
@@ -128,4 +128,40 @@ test("editing an old transaction still lists the account it already uses, even o
     p.run(`api = path => Promise.resolve([]); loans = { borrowers: [] }`);
     await p.raw(`openTransaction("EXPENSE", { id: 9, kind: "EXPENSE", date: "2026-10-01", amount: 5, fromAccountId: 6, toAccountId: null, categoryId: null })`);
     assert.ok(p.run("txn.fields.account.children.some(o => o.textContent.startsWith('Gold'))"));
+});
+
+test("a new payment is confirmed by swiping (Save is hidden); editing one keeps Save", async () => {
+    const p = page();
+    p.run(`txn.fields = {}`);
+    await p.raw(`openLiabilityPayment(accounts[2])`);
+    assert.equal(p.node("txnSave").classList.contains("hidden"), true);
+    const thumb = p.node("txnBody").find(n => n.className === "swipe-thumb")[0];
+    assert.ok(thumb, "the swipe thumb is in the window");
+    p.run(`txn.fields.account.value = "1"`);
+    thumb.fire("keydown", { key: "Enter", preventDefault() {} });   // the keyboard way to confirm
+    await new Promise(r => setTimeout(r, 20));
+    assert.equal(p.run("calls.length"), 1, "the swipe saves the payment once");
+    assert.equal(p.run("calls[0].body.toAccountId"), 3);
+    await p.raw(`openLiabilityPayment(accounts[2], { id: 9, date: "2026-10-01", amount: 5, fromAccountId: 1 })`);
+    assert.equal(p.node("txnSave").classList.contains("hidden"), false);
+    assert.equal(p.node("txnBody").find(n => n.className === "swipe-thumb").length, 0);
+});
+
+test("the Pay window has no Cancel button (its X closes it), the card shows beside the swipe, and other forms bring Cancel back", async () => {
+    const p = page();
+    await p.raw(`openLiabilityPayment(accounts[2])`);
+    assert.equal(p.node("txnCancel").classList.contains("hidden"), true);
+    assert.deepEqual(p.node("txnBody").find(n => n.className === "swipe-card-name").map(n => n.textContent), ["Car loan"]);
+    p.run(`txn.fields.amount.value = "1500"; txn.fields.amount.fire("input")`);
+    assert.match(p.node("txnBody").find(n => n.className === "swipe-card-amount")[0].textContent, /1,500/);
+});
+
+test("the card in the Pay window has the colour chosen for that card in the wallet", async () => {
+    const p = page();
+    p.run(`setCardColor(4, "#14305f")`);
+    await p.raw(`openLiabilityPayment(accounts[3])`);
+    const face = p.node("txnBody").find(n => n.className.startsWith("swipe-card"))[0];
+    assert.ok(face.className.includes("wc-custom"), "painted with the card's colour (its variables are set on it)");
+    await p.raw(`openLiabilityPayment(accounts[2])`);
+    assert.equal(p.node("txnBody").find(n => n.className.startsWith("swipe-card"))[0].className.includes("wc-custom"), false, "a card with no colour keeps the theme's");
 });
