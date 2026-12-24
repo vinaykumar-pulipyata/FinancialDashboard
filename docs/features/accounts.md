@@ -31,3 +31,5 @@ Account types, levels, foreign currency, loans you owe, credit cards and how a s
 
 - **Selling an investment or gold** is a transfer from that account to a bank or cash account (an (i) on the Investment and
   Gold rows and on the Transfer form says so); Mutual Funds and Shares have a Withdraw button on their cards.
+
+**Paying a card or loan, and the card's colour.** The Pay window confirms with a **swipe**: drag the thumb along the track (the card above it slides into the slot) and release past 90% of the way; Enter or Space on the thumb does the same. Editing an existing payment keeps the Save button. Each card in the wallet has a small round swatch (bottom-left) that opens the colour picker, so the card can match the real or digital one; the same colour is used on the card in the Pay window. The colour is stored in this browser only. The statement cycles strip shows a year (12 cycles) at a time, with ‹ › for the years before and after.
