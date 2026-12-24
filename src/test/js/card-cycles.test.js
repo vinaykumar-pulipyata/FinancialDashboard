@@ -242,3 +242,19 @@ test("the bill line words, and the ring of the limit used", () => {
     assert.match(p.raw("usageRing(45, 'k3')").getAttribute("class"), /mid/);
     assert.match(p.raw("usageRing(95, 'k4')").getAttribute("class"), /high/);
 });
+
+test("the strip shows a year (12 cycles) at a time, and ‹ › move to the year before or after", () => {
+    const p = view();
+    p.raw("liabilityToggle(card, redraw)").fire("click");
+    const block = () => p.raw("cardCyclesBlock(card, redraw)");
+    const chips = () => block().find(n => String(n.className).startsWith("cc-chip") && !String(n.className).startsWith("cc-chip-"));
+    const nav = label => block().find(n => n.tag === "button" && n.getAttribute("aria-label") === label)[0];
+    assert.equal(chips().length, 12, "at most a year of chips");
+    assert.equal(nav("Later year of statements").disabled, true, "already on the newest year");
+    nav("Earlier year of statements").fire("click");
+    assert.equal(chips().length, 12);
+    assert.equal(chips().some(c => c.getAttribute("aria-pressed") === "true"), false, "the running cycle is in the newer year");
+    assert.equal(nav("Later year of statements").disabled, false);
+    nav("Later year of statements").fire("click");
+    assert.equal(chips()[11].getAttribute("aria-pressed"), "true");
+});

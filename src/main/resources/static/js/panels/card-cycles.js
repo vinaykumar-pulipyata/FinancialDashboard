@@ -85,12 +85,17 @@ function transactionsOf(card, cycle, redraw) {
 
 /* One chip per cycle, oldest at the left: its statement day, its bill (what is owed so far for the running one) and the state in words
    (Paid, Part, Due, Overdue, Open). The chosen cycle is marked and scrolled into view; clicking another shows it. */
+const STRIP_CYCLES = 12;       // a year of statements at a time; ‹ › move to the year before or after
+const stripWindow = new Map();  // card id -> which year of cycles the strip shows (0 = the newest), kept until reload
+
 function cycleStrip(card, cycles, index, redraw) {
+    const windows = Math.ceil(cycles.length / STRIP_CYCLES);
+    const win = Math.min(stripWindow.get(card.id) ?? Math.floor(index / STRIP_CYCLES), windows - 1);
     const strip = el("div", { className: "cc-strip" });
     strip.setAttribute("role", "group");
     strip.setAttribute("aria-label", "Statement cycles");
     let chosen = null;
-    for (let i = cycles.length - 1; i >= 0; i--) {
+    for (let i = Math.min(cycles.length, (win + 1) * STRIP_CYCLES) - 1; i >= win * STRIP_CYCLES; i--) {
         const c = cycles[i], status = cycleStatus(c);
         const word = c.open ? "Open" : { paid: "Paid", part: "Part paid", due: "Due", overdue: "Overdue", none: "Nothing due" }[c.bill.state];
         const chip = el("button", { className: `cc-chip ${c.open ? "open" : c.bill.state}`, type: "button" },
@@ -104,7 +109,15 @@ function cycleStrip(card, cycles, index, redraw) {
         strip.append(chip);
     }
     if (chosen && typeof requestAnimationFrame === "function") requestAnimationFrame(() => { strip.scrollLeft = chosen.offsetLeft - (strip.clientWidth - chosen.offsetWidth) / 2; });
-    return strip;
+    if (windows < 2) return strip;
+    const move = (label, text, to) => {
+        const b = el("button", { className: "cc-strip-nav", type: "button", textContent: text });
+        b.setAttribute("aria-label", label);
+        b.disabled = to < 0 || to >= windows;
+        b.addEventListener("click", () => { stripWindow.set(card.id, to); redraw(); });
+        return b;
+    };
+    return el("div", { className: "cc-strip-row" }, move("Earlier year of statements", "‹", win + 1), strip, move("Later year of statements", "›", win - 1));
 }
 
 /* The cycle on show: ‹ dates › with the place in the list, its bill status and totals, then its transactions. */

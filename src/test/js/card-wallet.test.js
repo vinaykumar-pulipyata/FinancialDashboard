@@ -99,6 +99,16 @@ test("every card given is drawn as a button card with its own name, what is owed
     assert.ok(node.allText.includes("3 cards") && node.allText.includes("Credit cards"));
 });
 
+test("the bar of a card is filled to its use of the limit (and is a block, or the width would be ignored)", () => {
+    const p = wallet();
+    const node = p.raw("creditCardWallet(cards, detail)");
+    const fills = node.find(n => String(n.className).startsWith("usage-fill"));
+    assert.ok(fills.map(f => f.style.width).includes("25%"), "Travel Card: 25 % of its limit");
+    assert.ok(fills.map(f => f.style.width).includes("80%"));
+    const css = require("node:fs").readFileSync(require("node:path").join(__dirname, "../../main/resources/static/css/card-wallet.css"), "utf8");
+    assert.match(css, /\.wc-bar \.usage-fill \{ display: block; \}/);
+});
+
 test("the summary above the cards adds them up", () => {
     const p = wallet();
     const text = p.raw("creditCardWallet(cards, detail)").allText;

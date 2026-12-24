@@ -26,6 +26,7 @@
 .wc-upcoming.overdue { color: var(--red); font-weight: var(--fw-semibold); }
 .wc-use { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .wc-bar { display: block; height: 8px; }
+.wc-bar .usage-fill { display: block; }   /* a span is inline, and an inline element ignores its width: the bar showed empty */
 
 /* The cards: three to a row when there is room (two or one when a third of the width is under 270px), each no wider than 400px. The tracks
    fill the whole width, so the panel that opens under a row (grid-column: 1 / -1) is as wide as the section, not as wide as the cards. */
